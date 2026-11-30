@@ -1,0 +1,6 @@
+{
+	"name": "habbo-template",
+	"description": "The default Octane CMS look: a classic hotel front page with a blue hero, login panel, news grid and info boxes.",
+	"author": "Octane CMS",
+	"extends": "Atom-Theme"
+}

@@ -1,0 +1,94 @@
+# Octane CMS
+
+The hotel website in **SvelteKit** (Svelte 5, Node), a port of AtomCMS without PHP. It stands on its own: it
+brings its own images and sets up its own tables in the hotel database (the one Polaris uses) on first start.
+Table names match AtomCMS', so a hotel moving from AtomCMS keeps its players, articles and settings.
+
+## Run
+
+```sh
+cp .env.example .env        # fill in DB_*, ORIGIN and APP_KEY (see the comments in the file)
+npm install
+npm run build
+node --env-file=.env build  # listens on PORT (default 3000)
+```
+
+Development: `npm run dev` (reads the same variables from the environment).
+
+| Command | What |
+|---|---|
+| `npm run dev` | dev server with hot reload |
+| `npm run build` | production build into `build/` |
+| `npm run check` | type check (svelte-check) |
+| `npm test` | unit tests (Vitest) |
+| `npm run theme:new -- My-Theme` | start a theme (see [docs/THEMES.md](docs/THEMES.md)) |
+
+## How it fits the hotel
+
+- **Database**: on start Octane CMS runs its migrations (`src/lib/server/migrations.ts`, recorded in
+  `octane_cms_migrations`): its `website_*` tables, its sessions table, the default website settings and
+  permissions, and a few columns on the emulator's `users`, `permissions` and `camera_web`. The emulator's own tables
+  (`users`, `bans`, `users_currency`, ...) are read and written as they are. A change to the database is a new
+  numbered migration.
+- **Passwords**: bcrypt in PHP's `$2y$` form (what Polaris / AtomCMS databases hold). An old plain-text password is
+  upgraded to a hash at the next login.
+- **Two-factor**: secrets are stored encrypted with `APP_KEY` (Laravel's format, so AtomCMS setups carry over when
+  its `APP_KEY` is reused); codes are accepted once.
+- **Sessions**: a random token in an HttpOnly, SameSite=Lax cookie; only its SHA-256 is stored.
+- **Settings**: `website_settings` (hotel name, logo, header, RCON address, ...), read every 30 seconds.
+- **Files**: images, icons and the game page scripts are bundled (`static/assets`). Uploads live in `STORAGE_DIR`
+  (`storage/`, served as `/storage/...`).
+- **Badge drawer**: drawn badges are written as GIFs into `DRAWN_BADGES_DIR` (the hotel's badge folder) and wait in the
+  housekeeping (Drawn badges) until staff publish them; publishing gives the badge and, with
+  `NITRO_EXTERNAL_TEXTS_FILE`, writes its name into the client's texts. The price is the website settings
+  `drawbadge_currency_value` / `drawbadge_currency_type`; players pay while offline.
+- **PayPal top-ups**: the shop's "Top up account" card creates a PayPal order (`PAYPAL_*` in `.env`); the balance is
+  credited when the player returns or when PayPal's webhook (`/api/paypal/webhook`, signature checked with PayPal)
+  reports the capture, exactly once and only for the ordered amount. Housekeeping > Shop > PayPal top-ups lists them
+  and checks open ones at PayPal again.
+- **Log in with Google, Facebook or Apple** (`GOOGLE_*`, `FACEBOOK_*`, `APPLE_*` in `.env`; each button appears once
+  its keys are set). A known sign-in logs straight in (two-factor still asked); a new one picks a hotel name and look
+  under the normal registration rules. An existing account is never taken over because the mail matches: its owner
+  connects the sign-in under Account settings > Connected accounts.
+- **Translations**: `src/lib/server/i18n/lang/*.json`, keyed by the English text (`?lang=nl` switches).
+
+## Clean install on a database AtomCMS used
+
+AtomCMS leaves its tables (and two-factor secrets encrypted with its own key) in the hotel database. To start
+clean, back up the database, then:
+
+```sh
+npm run db:clean-atomcms            # lists what would be removed, changes nothing
+npm run db:clean-atomcms -- --yes   # removes it
+sudo systemctl restart octane-cms   # Octane CMS sets up its tables fresh
+```
+
+Only tables AtomCMS creates are removed (never the emulator's), and two-factor is switched off for players who
+had it in AtomCMS.
+
+## Housekeeping
+
+`/housekeeping`, for ranks that have the website permission `housekeeping_access` (7 by default; staff see a link
+in the top bar). Each section has its own permission (`housekeeping_settings`, `housekeeping_articles`,
+`housekeeping_users`, `housekeeping_bans`, `housekeeping_community`, `housekeeping_applications`,
+`housekeeping_security`, `housekeeping_payments`, `housekeeping_audit`, `housekeeping_achievements`,
+`housekeeping_wordfilter`, `housekeeping_ads`, `housekeeping_currencies`, ...), editable under Website settings. Everyone else
+gets "not found". Staff only change players below their own rank and never give a rank above their own; every
+change is kept in the housekeeping log. Simple tables are described once in `src/lib/server/housekeeping/resources.ts` (fields, checks, section) and
+share one editor; adding a table there adds its list, form and log entries. Uploaded images are checked by content (PNG, JPEG, GIF, WebP, 5 MB) and
+stored under random names; set `BODY_SIZE_LIMIT=6M`.
+
+Hotel tools change the emulator's own tables and then ask it to reload that part over RCON (`reloadcontent`), so a
+change works without a restart: ranks, emulator settings and texts, achievements (levels, rewards, points), the
+hotel chat word filter. Room ad pictures go into `ROOM_ADS_DIR`. The catalogue is not edited here: Polaris keeps it
+in versioned drafts that its in-hotel Catalog Studio publishes.
+
+## Themes
+
+The look lives in `themes/`; the default is **habbo-template** (a classic hotel front page), built on
+**Atom-Theme** (`THEME=Atom-Theme` for the atom look). A theme only holds the files it changes and is picked at build
+time with `THEME=<name>`. See [docs/THEMES.md](docs/THEMES.md).
+
+## Status
+
+See [docs/PORT_PLAN.md](docs/PORT_PLAN.md).

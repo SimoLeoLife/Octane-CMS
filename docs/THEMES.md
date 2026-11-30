@@ -1,0 +1,82 @@
+# Themes
+
+Everything you see lives in `themes/<name>/`. Everything the site *does* (database, logins, permissions, forms)
+lives in `src/` and is shared by every theme. A theme therefore only changes looks, and cannot break or bypass
+the site's rules.
+
+The default theme is **habbo-template**: a classic hotel front page (sticky top bar with a join / enter-hotel
+button, a hero with the hotel picture and a login panel with the social sign-ins, a navigation strip, the latest
+news as one featured article and six more, info boxes, footer). It holds its own `Layout.svelte`, `pages/Home.svelte`,
+`components/HeroLogin.svelte`, `components/NavIcon.svelte` and `theme.css`; every other page comes from Atom-Theme
+and is shown on a light background. Its colours are CSS variables (`--hb-*` in its `theme.css`).
+
+**Atom-Theme** (the AtomCMS atom look) is the base every theme builds on: a theme only contains the files it
+changes, and every file it leaves out comes from Atom-Theme. So a new theme can start as a single CSS file. Build
+with `THEME=Atom-Theme` to use the atom look itself.
+
+## Make a theme
+
+```sh
+npm run theme:new -- My-Theme
+```
+
+This creates:
+
+```
+themes/My-Theme/
+  theme.json   name, description, author
+  theme.css    @import "../Atom-Theme/theme.css"; then your own styles
+```
+
+Build the site with it (themes are built in, so switching means building again):
+
+```sh
+THEME=My-Theme npm run build      # or put THEME=My-Theme in .env
+```
+
+## Change more than colours
+
+Copy the files you want to change from Atom-Theme, either by hand or when creating the theme:
+
+```sh
+npm run theme:new -- My-Theme --copy Layout.svelte pages/Home.svelte components/ArticleCard.svelte
+```
+
+Then edit the copies. Files you never copy keep following Atom-Theme, including its future updates.
+
+| File | What it is |
+|---|---|
+| `theme.css` | all styles (Tailwind 4; `@import "tailwindcss"` comes with Atom-Theme's file) |
+| `Layout.svelte` | the frame of every page: top bar, header, navigation, footer |
+| `pages/*.svelte` | one file per page (`Home`, `Register`, `ForgotPassword`, `ResetPassword`, `Banned`, `Maintenance`, `TwoFactorChallenge`, `TwoFactorSettings`, `Me`, `SettingsAccount`, `SettingsPassword`, `SettingsSessionLogs`, `Game`, `Articles`, `Article`, `Staff`, `Teams`, `Photos`, `Leaderboard`, `Rules`, `Applications`, `Apply`, `RareValues`, `RareValue`, `HelpCenter`, `TicketForm`, `Ticket`, `Tickets`, `Shop`, ...); `Maintenance` and `Game` are full screen, without `Layout.svelte`. `Game` is plain HTML (no Svelte in the browser): its buttons run on `/assets/js/client-overlay.js` and `client-pay.js`, which read the `data-*` attributes, so keep those |
+| `components/*.svelte` | pieces the pages share (`ArticleCard`, `ContentCard`, `GroupList`, `Pagination`, `Notice`, `SettingsMenu`, `LoginForm`, `Modal`, `form/Input`, ...) |
+
+Inside a theme, import other theme files with `#theme/...` (for example
+`import Input from '#theme/components/form/Input.svelte'`), never with a relative path into Atom-Theme: `#theme/`
+picks your copy when you have one and Atom-Theme's otherwise.
+
+## What a page gets
+
+Each page receives `data` (and `form` after a form was sent), typed in `src/lib/theme.ts`, for example
+`HomeData`, `RegisterData` / `RegisterForm`. Every page also has the layout data: `data.user`, `data.wallet`,
+`data.site` (hotel name, logo, header, imager), `data.online`, `data.locale`, `data.locales`.
+
+Texts go through the translator, so they follow the visitor's language:
+
+```svelte
+<script lang="ts">
+	import { useTranslator } from '#lib/i18n.ts';
+	const t = useTranslator();
+</script>
+
+<h1>{t()('Latest news')}</h1>
+<p>{t()(':online users online', { online: data.online })}</p>
+```
+
+Forms post to the same addresses as in Atom-Theme (`/login`, `/register`, ...) with the same field names; keep
+those, and the site's checks do the rest.
+
+## Images
+
+`/assets/...` is AtomCMS' `public/assets` folder (badges, flags, icons). Put a theme's own images in
+`static/themes/<name>/` and use them as `/themes/<name>/...`.

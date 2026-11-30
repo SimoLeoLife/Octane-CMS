@@ -1,0 +1,366 @@
+/* Game page "Pay a player" window (resources/views/components/client/pay-button.blade.php). The button itself uses
+   .atom-client-overlay__toggle from client-overlay.css. */
+.atom-client-pay {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: calc(4rem + env(safe-area-inset-top)) 1rem 1rem;
+    background: rgb(0 0 0 / 0.35);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.atom-client-pay[hidden] {
+    display: none;
+}
+
+.atom-client-pay__card {
+    width: min(360px, 100%);
+    border: 2px solid var(--atom-client-accent-border);
+    border-radius: 0.375rem;
+    background: #fff;
+    color: #1f2937;
+    box-shadow: 0 10px 25px rgb(0 0 0 / 0.35);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    text-align: left;
+}
+
+.atom-client-pay__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.375rem 0.5rem 0.375rem 0.75rem;
+    background: var(--atom-client-accent);
+    color: #fff;
+}
+
+.atom-client-pay__title {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 700;
+}
+
+.atom-client-pay__x {
+    width: 32px;
+    height: 32px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0.25rem;
+    background: transparent;
+    color: #fff;
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.atom-client-pay__x:hover {
+    background: var(--atom-client-accent-hover);
+}
+
+.atom-client-pay__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0.75rem;
+}
+
+.atom-client-pay__field {
+    position: relative;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.atom-client-pay__label {
+    display: block;
+    margin: 0 0 0.25rem;
+    padding: 0;
+    font-weight: 700;
+}
+
+.atom-client-pay__input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 36px;
+    margin: 0;
+    padding: 0.375rem 0.5rem;
+    border: 2px solid #d1d5db;
+    border-radius: 0.25rem;
+    background: #fff;
+    color: inherit;
+    font: inherit;
+    font-size: 16px; /* no zoom on focus in iOS Safari */
+}
+
+.atom-client-pay__input:focus {
+    border-color: var(--atom-client-accent-border);
+    outline: none;
+}
+
+.atom-client-pay__results {
+    position: absolute;
+    top: calc(100% + 2px);
+    right: 0;
+    left: 0;
+    z-index: 1;
+    max-height: 220px;
+    margin: 0;
+    padding: 0.25rem 0;
+    overflow-y: auto;
+    border: 2px solid var(--atom-client-accent-border);
+    border-radius: 0.25rem;
+    background: #fff;
+    box-shadow: 0 6px 16px rgb(0 0 0 / 0.25);
+    list-style: none;
+}
+
+.atom-client-pay__results[hidden] {
+    display: none;
+}
+
+.atom-client-pay__result {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 40px;
+    padding: 0.25rem 0.5rem;
+    cursor: pointer;
+}
+
+.atom-client-pay__result:hover,
+.atom-client-pay__result[aria-selected="true"] {
+    background: var(--atom-client-accent-soft);
+}
+
+.atom-client-pay__hint {
+    margin: 0.25rem 0 0;
+    color: #6b7280;
+    font-size: 0.75rem;
+}
+
+.atom-client-pay__hint:empty {
+    display: none;
+}
+
+.atom-client-pay__picked {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 40px;
+    padding: 0.25rem 0.5rem;
+    border: 2px solid var(--atom-client-accent-soft-strong);
+    border-radius: 0.25rem;
+    background: var(--atom-client-accent-tint);
+}
+
+.atom-client-pay__picked[hidden] {
+    display: none;
+}
+
+.atom-client-pay__picked .atom-client-overlay__name {
+    flex: 1;
+    min-width: 0;
+}
+
+.atom-client-pay__currencies {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+    gap: 0.375rem;
+}
+
+.atom-client-pay__currency {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.125rem;
+    min-height: 64px;
+    margin: 0;
+    padding: 0.375rem 0.25rem;
+    border: 2px solid #e5e7eb;
+    border-radius: 0.25rem;
+    background: #f9fafb;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.atom-client-pay__currency[aria-pressed="true"] {
+    border-color: var(--atom-client-accent-border);
+    background: var(--atom-client-accent-soft-strong);
+}
+
+.atom-client-pay__currency img {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+.atom-client-pay__currency-name {
+    font-weight: 700;
+}
+
+.atom-client-pay__currency-balance {
+    color: #6b7280;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    overflow-wrap: anywhere;
+}
+
+.atom-client-pay__amount {
+    display: flex;
+    gap: 0.375rem;
+}
+
+.atom-client-pay__small,
+.atom-client-pay__button {
+    min-height: 36px;
+    margin: 0;
+    padding: 0.25rem 0.75rem;
+    border: 2px solid #d1d5db;
+    border-radius: 0.25rem;
+    background: #f3f4f6;
+    color: #1f2937;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+    white-space: nowrap;
+}
+
+.atom-client-pay__button--primary {
+    border-color: var(--atom-client-accent-border);
+    background: var(--atom-client-accent);
+    color: #fff;
+}
+
+.atom-client-pay__button--primary:hover:not(:disabled) {
+    background: var(--atom-client-accent-hover);
+}
+
+.atom-client-pay__small:disabled,
+.atom-client-pay__button:disabled,
+.atom-client-pay__currency:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.atom-client-pay__x:focus-visible,
+.atom-client-pay__small:focus-visible,
+.atom-client-pay__button:focus-visible,
+.atom-client-pay__currency:focus-visible {
+    outline: 2px solid var(--atom-client-accent-border);
+    outline-offset: 2px;
+}
+
+.atom-client-pay__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+}
+
+.atom-client-pay__actions[hidden],
+.atom-client-pay__confirm[hidden] {
+    display: none;
+}
+
+.atom-client-pay__confirm {
+    padding: 0.5rem;
+    border: 2px solid var(--atom-client-accent-border);
+    border-radius: 0.25rem;
+    background: var(--atom-client-accent-tint);
+}
+
+.atom-client-pay__confirm-text {
+    margin: 0 0 0.5rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.atom-client-pay__status {
+    margin: 0;
+    color: #6b7280;
+}
+
+.atom-client-pay__status:empty {
+    display: none;
+}
+
+.atom-client-pay__status.is-error {
+    color: #b91c1c;
+}
+
+.atom-client-pay__status.is-success {
+    color: #15803d;
+    font-weight: 700;
+}
+
+/* Phones: a full-width card at the top of the screen. */
+@media (max-width: 480px) {
+    .atom-client-pay {
+        padding: calc(3.5rem + env(safe-area-inset-top)) 0.5rem 0.5rem;
+    }
+
+    .atom-client-pay__card {
+        width: 100%;
+    }
+}
+
+@media (prefers-color-scheme: dark) {
+    .atom-client-pay__card,
+    .atom-client-pay__results,
+    .atom-client-pay__input {
+        background: #1f2937;
+        color: #f3f4f6;
+    }
+
+    .atom-client-pay__input {
+        border-color: #4b5563;
+    }
+
+    .atom-client-pay__result:hover,
+    .atom-client-pay__result[aria-selected="true"] {
+        background: #374151;
+    }
+
+    .atom-client-pay__picked,
+    .atom-client-pay__confirm {
+        border-color: var(--atom-client-accent-dark);
+        background: #2b2410;
+    }
+
+    .atom-client-pay__currency,
+    .atom-client-pay__small,
+    .atom-client-pay__button:not(.atom-client-pay__button--primary) {
+        border-color: #4b5563;
+        background: #374151;
+        color: #f3f4f6;
+    }
+
+    .atom-client-pay__currency[aria-pressed="true"] {
+        border-color: var(--atom-client-accent-border);
+        background: var(--atom-client-accent-dark);
+    }
+
+    .atom-client-pay__hint,
+    .atom-client-pay__status,
+    .atom-client-pay__currency-balance {
+        color: #9ca3af;
+    }
+
+    .atom-client-pay__status.is-error {
+        color: #f87171;
+    }
+
+    .atom-client-pay__status.is-success {
+        color: #4ade80;
+    }
+}

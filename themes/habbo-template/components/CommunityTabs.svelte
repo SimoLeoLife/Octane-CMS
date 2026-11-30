@@ -1,0 +1,21 @@
+<script lang="ts">
+	import { page } from '$app/state';
+	import { useTranslator } from '#lib/i18n.ts';
+
+	/** The tabs of the Community section, drawn by the layout above each of its pages. */
+	const COMMUNITY_TABS = [
+		{ href: '/community', label: 'Community' },
+		{ href: '/community/photos', label: 'Photos' },
+		{ href: '/community/rooms', label: 'Rooms' },
+		{ href: '/community/fansites', label: 'Fansites' },
+		{ href: '/community/articles', label: 'News' }
+	] as const;
+
+	const t = useTranslator();
+</script>
+
+<nav class="hb-tabs hb-condensed col-span-12" aria-label={t()('Community')}>
+	{#each COMMUNITY_TABS as tab (tab.href)}
+		<a href={tab.href} aria-current={page.url.pathname === tab.href ? 'page' : undefined}>{t()(tab.label)}</a>
+	{/each}
+</nav>

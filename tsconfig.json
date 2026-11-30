@@ -1,0 +1,29 @@
+{
+	"extends": "$app/tsconfig",
+	"compilerOptions": {
+		"allowJs": true,
+		"checkJs": true,
+		"esModuleInterop": true,
+		"forceConsistentCasingInFileNames": true,
+		"resolveJsonModule": true,
+		"skipLibCheck": true,
+		"sourceMap": true,
+		"strict": true,
+		"paths": {
+			"#theme/*": [
+				"./themes/habbo-template/*",
+				"./themes/Atom-Theme/*"
+			]
+		}
+	},
+	"include": [
+		"src",
+		"themes",
+		"tools",
+		"test",
+		"*"
+	],
+	"exclude": [
+		"src/service-worker"
+	]
+}

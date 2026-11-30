@@ -1,0 +1,6 @@
+{
+	"name": "Atom-Theme",
+	"description": "The default look, ported from the AtomCMS atom theme (MIT).",
+	"author": "Octane CMS",
+	"extends": null
+}
