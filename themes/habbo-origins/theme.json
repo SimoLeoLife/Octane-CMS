@@ -57,43 +57,85 @@
 			"key": "section_image_1",
 			"label": "Picture: welcome",
 			"type": "image",
-			"default": "/themes/habbo-template/safety/tip1.png",
+			"default": "/themes/habbo-origins/guide-luggage.png",
 			"help": "Front page, beside the welcome text."
 		},
 		{
 			"key": "section_image_2",
 			"label": "Picture: more than a game",
 			"type": "image",
-			"default": "/themes/habbo-template/safety/tip2.png",
+			"default": "/themes/habbo-origins/kids.png",
 			"help": "Front page, beside 'More than just a game'."
 		},
 		{
 			"key": "section_image_3",
 			"label": "Picture: help and safety",
 			"type": "image",
-			"default": "/themes/habbo-template/safety/tip3.png",
+			"default": "/themes/habbo-origins/habbo-101.png",
 			"help": "Front page, beside 'Help and safety'."
 		},
 		{
 			"key": "section_image_4",
 			"label": "Picture: questions",
 			"type": "image",
-			"default": "/themes/habbo-template/safety/tip4.png",
+			"default": "/themes/habbo-origins/guide-hello.png",
 			"help": "Front page, beside 'Questions?'."
 		},
 		{
 			"key": "section_image_5",
 			"label": "Picture: credits",
 			"type": "image",
-			"default": "/themes/habbo-template/safety/tip5.png",
-			"help": "Front page, beside the credits text."
+			"default": "/themes/habbo-origins/credits.png",
+			"help": "Front page, credits block: beside the credits text."
 		},
 		{
 			"key": "section_image_6",
 			"label": "Picture: club",
 			"type": "image",
-			"default": "/themes/habbo-template/safety/tip6.png",
-			"help": "Front page, beside the club text."
+			"default": "/themes/habbo-origins/club.png",
+			"help": "Front page, credits block: beside the club text."
+		},
+		{
+			"key": "warning_image",
+			"label": "Picture: help warning",
+			"type": "image",
+			"default": "/themes/habbo-origins/warning.png",
+			"help": "Front page, beside the line about the help button."
+		},
+		{
+			"key": "polling_image",
+			"label": "Picture: polls",
+			"type": "image",
+			"default": "/themes/habbo-origins/polling.png",
+			"help": "Front page, in the yellow block."
+		},
+		{
+			"key": "pet_image",
+			"label": "Picture: pets",
+			"type": "image",
+			"default": "/themes/habbo-origins/pet.png",
+			"help": "Front page, credits block: beside the pets text."
+		},
+		{
+			"key": "furni_image",
+			"label": "Picture: furni",
+			"type": "image",
+			"default": "/themes/habbo-origins/furni.png",
+			"help": "Front page, credits block: beside the furni text."
+		},
+		{
+			"key": "games_image",
+			"label": "Picture: games",
+			"type": "image",
+			"default": "/themes/habbo-origins/games.png",
+			"help": "Front page, credits block: beside the games text."
+		},
+		{
+			"key": "today_paper",
+			"label": "News paper",
+			"type": "image",
+			"default": "/themes/habbo-origins/today-paper.png",
+			"help": "The paper of the news block (241 x 58: title and dotted bar on top, torn edge at the bottom; it is stretched by its middle)."
 		}
 	]
 }

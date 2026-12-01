@@ -581,8 +581,8 @@
 }
 
 .ho-section-image {
-	max-width: 54px;
-	max-height: 64px;
+	max-width: 64px;
+	max-height: 76px;
 	image-rendering: pixelated;
 }
 
@@ -624,65 +624,45 @@
 	font-weight: 700;
 }
 
-/* Hotel Today: a cream note with torn edges and a red pixel title. */
+/* Hotel Today: the news on a paper (the today_paper picture, 241 x 58, stretched by its middle: its title and dotted
+   bar on top and its torn edge at the bottom stay as they are; the middle 120 px repeat, an even width inside the dots). */
 .ho-today {
 	position: relative;
-	padding: 14px 12px 22px;
+	padding: 40px 18px 26px;
 	background: var(--ho-paper);
-	box-shadow: 0 2px 0 rgb(0 0 0 / 0.15);
-	--ho-tear: radial-gradient(circle at 6px -2px, transparent 5px, var(--ho-paper) 5.5px) 0 0 / 12px 8px repeat-x;
+	border: 1px solid #000;
 }
 
-.ho-today::after {
-	content: '';
-	position: absolute;
-	left: 0;
-	right: 0;
-	bottom: -7px;
-	height: 8px;
-	background: var(--ho-tear);
-	transform: scaleY(-1);
+@supports (border-image-source: url("")) {
+	.ho-today {
+		border: 0;
+		background: none;
+	}
+
+	.ho-today::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		border-style: solid;
+		border-width: 30px 11px 14px 110px;
+		border-image-source: var(--ho-paper-image, none);
+		border-image-slice: 30 11 14 110 fill;
+		border-image-repeat: repeat stretch;
+		image-rendering: pixelated;
+		pointer-events: none;
+	}
 }
 
-.ho-today::before {
-	content: '';
-	position: absolute;
-	top: 0;
-	left: 0;
-	width: 14px;
-	height: 14px;
-	background: linear-gradient(135deg, var(--ho-orange) 50%, #fff3a8 50%);
-}
-
-.ho-today-head {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	padding: 0 4px 8px;
-	margin-bottom: 14px;
-	border-bottom: 3px solid #b0a800;
-}
-
-.ho-today-title {
-	color: var(--ho-red);
-	font-size: 18px;
-	font-weight: 700;
-	font-style: italic;
-	text-transform: uppercase;
-	white-space: nowrap;
-}
-
-.ho-today-dots {
-	flex: 1;
-	height: 12px;
-	background: radial-gradient(circle, #b9b200 1px, transparent 1.4px) 0 0 / 4px 4px;
+.ho-today > * {
+	position: relative;
+	z-index: 1;
 }
 
 .ho-today-list {
 	display: flex;
 	flex-direction: column;
-	gap: 14px;
-	padding: 0 4px;
+	gap: 12px;
 }
 
 .ho-article p {
@@ -692,7 +672,7 @@
 }
 
 .ho-article-date {
-	color: var(--ho-brown);
+	color: #000;
 	font-weight: 700;
 }
 
@@ -707,33 +687,47 @@
 	color: #ff3300;
 }
 
-.ho-today-more {
-	display: inline-block;
-	margin: 14px 4px 0;
-	color: var(--ho-red);
-	font-weight: 700;
-	text-decoration: underline;
-}
-
 .ho-credits {
-	margin-top: 34px;
+	margin-top: 26px;
 	padding: 14px 16px;
 	background: var(--ho-cream);
 	color: var(--ho-brown);
 }
 
-.ho-credits p {
+.ho-extra {
 	line-height: 1.2;
 }
 
-.ho-credits p + p {
+.ho-extra + .ho-extra {
 	margin-top: 14px;
 }
 
-.ho-credits::after {
+.ho-extra::after {
 	content: '';
 	display: block;
 	clear: both;
+}
+
+/* The line about the help button, with its warning sign. */
+.ho-note {
+	display: flex;
+	align-items: flex-start;
+	gap: 6px;
+	margin-top: 10px;
+	clear: both;
+}
+
+.ho-note-image {
+	flex: none;
+	width: 28px;
+	image-rendering: pixelated;
+}
+
+.ho-highlight-image {
+	float: right;
+	max-width: 130px;
+	margin: 0 0 4px 10px;
+	image-rendering: pixelated;
 }
 
 /* Right column: a steel-blue frame around the banner. */
