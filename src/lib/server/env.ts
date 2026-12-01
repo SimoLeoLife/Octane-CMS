@@ -28,6 +28,18 @@ export const env = {
 	get roomAdsDir() { return read('ROOM_ADS_DIR'); },
 	/** The client's ExternalTexts.json; drawn badges' names are written into it when published (optional). */
 	get externalTextsFile() { return read('NITRO_EXTERNAL_TEXTS_FILE'); },
+	/** Avatar imager: FigureData.json, FigureMap.json and (optional) HabboAvatarActions.json, each a file on this machine or an http(s) URL. */
+	get avatarFigureData() { return read('AVATAR_FIGUREDATA'); },
+	get avatarFigureMap() { return read('AVATAR_FIGUREMAP'); },
+	get avatarActions() { return read('AVATAR_ACTIONS'); },
+	/** Avatar imager: the folder holding the clothes' .hab files, or a URL with %libname% (the client's avatar.asset.url). */
+	get avatarClothes() { return read('AVATAR_CLOTHES'); },
+	/** Memory for figure libraries the imager keeps loaded, in MB. */
+	get avatarLibraryCacheMb() { return Math.max(16, number('AVATAR_LIBRARY_CACHE_MB', 256)); },
+	/** Rendered avatars kept on disk (STORAGE_DIR/avatars) before the oldest are removed. */
+	get avatarCacheFiles() { return Math.max(100, number('AVATAR_CACHE_FILES', 50000)); },
+	/** New (not yet cached) avatars one visitor may have drawn per minute. */
+	get avatarRendersPerMinute() { return Math.max(1, number('AVATAR_RENDERS_PER_MINUTE', 60)); },
 	get defaultLocale() { return read('APP_LOCALE', 'en'); },
 	get rconSecret() { return read('RCON_SECRET').trim(); },
 	get rconConnectTimeout() { return Math.max(0.1, number('RCON_CONNECT_TIMEOUT', 1)); },
