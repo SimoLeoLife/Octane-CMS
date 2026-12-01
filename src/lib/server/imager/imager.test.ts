@@ -201,6 +201,45 @@ describe('drawing', () => {
 	});
 });
 
+describe('trimmed sprite sheets', () => {
+	/**
+	 * The same 6 x 8 body sprite, once whole and once trimmed by the packer to its 2 x 3 visible pixels (at 3, 4): both
+	 * must draw the same, unmirrored and mirrored. (Habbo's converted libraries are trimmed: hair was drawn too high.)
+	 */
+	const library = (trimmed: boolean) => {
+		const sheet = trimmed ? solid(2, 3, [200, 40, 40, 255]) : (() => {
+			const image = solid(6, 8, [0, 0, 0, 0]);
+			for (let y = 4; y < 7; y++) for (let x = 3; x < 5; x++) image.data.set([200, 40, 40, 255], (y * 6 + x) * 4);
+			image.data.set([200, 40, 40, 255], (4 * 6 + 3) * 4);
+			return image;
+		})();
+		if (trimmed) sheet.data.set([10, 200, 10, 255], 0);
+		else sheet.data.set([10, 200, 10, 255], (4 * 6 + 3) * 4);
+		const assets: Record<string, { x: number; y: number }> = {};
+		const frames: Record<string, object> = {};
+		for (const direction of [0, 1, 2, 3, 7]) {
+			assets[`h_std_bd_1_${direction}_0`] = { x: -20, y: 60 };
+			frames[`test_lib_h_std_bd_1_${direction}_0`] = trimmed
+				? { frame: { x: 0, y: 0, w: 2, h: 3 }, rotated: false, trimmed: true, spriteSourceSize: { x: 3, y: 4, w: 2, h: 3 }, sourceSize: { w: 6, h: 8 } }
+				: { frame: { x: 0, y: 0, w: 6, h: 8 }, rotated: false, trimmed: false, spriteSourceSize: { x: 0, y: 0, w: 6, h: 8 }, sourceSize: { w: 6, h: 8 } };
+		}
+		const manifest = { documentClass: 'test_lib', assets, spritesheet: { frames, meta: { image: 'test_lib.png' } } };
+		return new FigureLibrary(hab('test_lib', [{ name: 'test_lib.json', bytes: Buffer.from(JSON.stringify(manifest)) }, { name: 'test_lib.png', bytes: encodePng(sheet) }]));
+	};
+	const render = (trimmed: boolean, direction: number) => {
+		const { sprites } = placeSprites({ figure: parseFigure('hd-180-1')!, direction, headDirection: direction, actions: [], headOnly: false, frame: 0 }, { structure, figureData, figureMap, libraries: [library(trimmed)] });
+		return compose(sprites, 64, 110, 33, 100);
+	};
+
+	it('draws a trimmed sprite where the whole one would be', () => {
+		for (const direction of [2, 4]) {
+			const whole = render(false, direction);
+			expect(opaque(whole).length, `direction ${direction}`).toBe(6);
+			expect(render(true, direction), `direction ${direction}`).toEqual(whole);
+		}
+	});
+});
+
 describe('sizes', () => {
 	it('doubles exactly and halves to half the size', () => {
 		const image = solid(3, 3, [0, 0, 0, 255]);
@@ -233,6 +272,22 @@ describe('effects', () => {
 	};
 
 	const board = { sprites: [{ id: 'board', member: 'board' }] };
+
+	it('uses an override while the action it replaces runs (ice skating on walking)', () => {
+		const animation = new EffectAnimation(
+			{ name: 'fx.38', sprites: [{ id: 'avatar' }], overrides: [{ name: 'iceskate', override: 'mv', frames: [{ bodyparts: [{ id: 'torso', action: 'Move', items: [{ id: 'sh', base: 'fx38_1' }] }, { id: 'rightarm', action: 'std' }] }, { bodyparts: [{ id: 'torso', frame: 1, action: 'Move' }] }] }] },
+			(id) => structure.actionById(id),
+			(state) => structure.actionByState(state)
+		);
+		expect(animation.overrideFor(['std'])).toBeNull();
+		expect(animation.overrideFor(['fx', 'mv'])).toBe('mv');
+		expect(animation.frameCount()).toBe(0);
+		expect(animation.frameCount('mv')).toBe(2);
+		expect(animation.layer(0, 'torso')).toBeNull();
+		expect(animation.layer(0, 'torso', 'mv')?.items.get('sh')).toBe('fx38_1');
+		expect(animation.layer(0, 'rightarm', 'mv')?.action?.state).toBe('std');
+		expect(animation.animatedBodyParts(0, 'mv')).toEqual(['torso', 'rightarm']);
+	});
 
 	it('reads the effect map by type and id, with plain library names only', () => {
 		const map = new EffectMap({ effects: [{ id: '4', lib: 'Fireworks' }, { id: '1', lib: 'Dance1', type: 'dance' }, { id: '5', lib: '../evil' }, { id: '4', lib: 'FireworksExtra', type: 'fx' }] });

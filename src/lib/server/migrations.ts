@@ -70,6 +70,7 @@ export const DEFAULT_SETTINGS: [key: string, value: string, comment: string][] =
 	['min_staff_rank', '4', 'The lowest rank counted as staff'],
 	['min_rank_to_see_hidden_staff', '6', 'The lowest rank that sees hidden staff'],
 	['badges_path', '/c_images/album1584/', 'Where badge images are (URL)'],
+	['leaderboard_show_staff', '0', '1 = staff (min_staff_rank and up) are on the leaderboards too'],
 	['reception_images_path', '/c_images/reception/', 'Where the reception images are (URL; the client login screen look of simple-theme)'],
 	['maintenance_enabled', '0', '1 = maintenance on'],
 	['min_maintenance_login_rank', '5', 'The lowest rank that may use the site during maintenance'],
@@ -459,6 +460,14 @@ export const MIGRATIONS: Migration[] = [
 		up: async (db) => {
 			await sql`INSERT IGNORE INTO website_settings (\`key\`, \`value\`, \`comment\`)
 				VALUES ('reception_images_path', '/c_images/reception/', 'Where the reception images are (URL; the client login screen look of simple-theme)')`.execute(db);
+		}
+	},
+	{
+		id: 24,
+		name: 'leaderboard staff',
+		up: async (db) => {
+			await sql`INSERT IGNORE INTO website_settings (\`key\`, \`value\`, \`comment\`)
+				VALUES ('leaderboard_show_staff', '0', '1 = staff (min_staff_rank and up) are on the leaderboards too')`.execute(db);
 		}
 	}
 ];

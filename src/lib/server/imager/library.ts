@@ -8,11 +8,17 @@ import { decodePng, type RgbaImage } from './png';
 
 export interface Sprite {
 	sheet: RgbaImage;
-	/** Where the sprite sits on the sheet. */
+	/** Where the sprite's pixels sit on the sheet. */
 	x: number;
 	y: number;
+	/** The sprite's whole size, before the packer trimmed its transparent edges: what it is placed and mirrored by. */
 	width: number;
 	height: number;
+	/** The trimmed pixels: their place inside that whole size, and their size (on the sheet). */
+	trimX: number;
+	trimY: number;
+	cropWidth: number;
+	cropHeight: number;
 	/** The asset's offset from the manifest (the registration point inside the sprite). */
 	offsetX: number;
 	offsetY: number;
@@ -24,6 +30,11 @@ interface Frame {
 	y: number;
 	w: number;
 	h: number;
+	/** A trimmed frame: where its pixels were in the untrimmed picture, and that picture's size. */
+	trimX: number;
+	trimY: number;
+	sourceW: number;
+	sourceH: number;
 }
 
 interface AssetEntry {
@@ -58,7 +69,9 @@ export class FigureLibrary {
 			documentClass?: string;
 			assets?: Record<string, { x?: number; y?: number; source?: string; flipH?: boolean }>;
 			aliases?: Record<string, { link?: string }>;
-			spritesheet?: { frames?: Record<string, { frame?: Frame; rotated?: boolean }> };
+			spritesheet?: {
+				frames?: Record<string, { frame?: { x: number; y: number; w: number; h: number }; rotated?: boolean; trimmed?: boolean; spriteSourceSize?: { x?: number; y?: number }; sourceSize?: { w?: number; h?: number } }>;
+			};
 			animations?: Record<string, unknown>;
 		};
 
@@ -73,7 +86,25 @@ export class FigureLibrary {
 			if (!frame || value.rotated || !key.startsWith(prefix)) continue;
 			const { x, y, w, h } = frame;
 			if (![x, y, w, h].every(Number.isInteger) || x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > this.sheet.width || y + h > this.sheet.height) continue;
-			this.frames.set(key.slice(prefix.length), { x, y, w, h });
+			// The packer cut the transparent edges off: the pixels belong at spriteSourceSize inside sourceSize (as Pixi
+			// places a trimmed texture), or every trimmed sprite is drawn shifted up and to the left.
+			let trimX = 0;
+			let trimY = 0;
+			let sourceW = w;
+			let sourceH = h;
+			if (value.trimmed) {
+				const tx = value.spriteSourceSize?.x ?? 0;
+				const ty = value.spriteSourceSize?.y ?? 0;
+				const sw = value.sourceSize?.w ?? w;
+				const sh = value.sourceSize?.h ?? h;
+				if ([tx, ty, sw, sh].every(Number.isInteger) && tx >= 0 && ty >= 0 && tx + w <= sw && ty + h <= sh && sw <= 4096 && sh <= 4096) {
+					trimX = tx;
+					trimY = ty;
+					sourceW = sw;
+					sourceH = sh;
+				}
+			}
+			this.frames.set(key.slice(prefix.length), { x, y, w, h, trimX, trimY, sourceW, sourceH });
 		}
 
 		for (const [key, value] of Object.entries(manifest.assets ?? {})) {
@@ -108,8 +139,12 @@ export class FigureLibrary {
 					sheet: this.sheet,
 					x: frame.x,
 					y: frame.y,
-					width: frame.w,
-					height: frame.h,
+					width: frame.sourceW,
+					height: frame.sourceH,
+					trimX: frame.trimX,
+					trimY: frame.trimY,
+					cropWidth: frame.w,
+					cropHeight: frame.h,
 					offsetX: asset.x,
 					offsetY: asset.y,
 					flipH: !!(asset.flipH && asset.source)

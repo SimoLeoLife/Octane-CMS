@@ -1,6 +1,7 @@
 import type { AvatarSize } from './params';
 import type { RgbaImage } from './png';
-import { compose, placeSprites, tintAvatar, type ActionRequest, type Assets, type FigureParts, type PlacedAvatar, type PlacedSprite } from './render';
+import type { Sprite } from './library';
+import { compose, placeSprites, spriteImage, tintAvatar, type ActionRequest, type Assets, type FigureParts, type PlacedAvatar, type PlacedSprite } from './render';
 import { double, halve, place } from './scale';
 
 /**
@@ -54,7 +55,10 @@ const frameCount = (request: DrawRequest, assets: Assets): number => {
 	let count = ACTION_FRAMES;
 	for (const action of request.actions) {
 		const animation = assets.animations?.get(`${action.state}.${action.parameter || '1'}`);
-		if (animation && animation.frameCount > 1) count = Math.min(MAX_FRAMES, (count * animation.frameCount) / gcd(count, animation.frameCount));
+		if (!animation) continue;
+		const states = request.actions.map((other) => assets.structure.actionByState(other.state)?.state ?? other.state);
+		const frames = animation.frameCount(animation.overrideFor(states));
+		if (frames > 1) count = Math.min(MAX_FRAMES, (count * frames) / gcd(count, frames));
 	}
 	return count;
 };
@@ -68,6 +72,32 @@ const boundsOf = (sprites: PlacedSprite[], into: number[]) => {
 		into[3] = Math.max(into[3], placed.y + placed.sprite.height);
 	}
 };
+
+/** A picture used as a sprite (drawn whole, at its place). */
+const wholeSprite = (image: RgbaImage): Sprite => ({ sheet: image, x: 0, y: 0, width: image.width, height: image.height, trimX: 0, trimY: 0, cropWidth: image.width, cropHeight: image.height, offsetX: 0, offsetY: 0, flipH: false });
+
+/** Half-size sprites, made once per sprite, mirroring and grid padding (the sheets live as long as their library). */
+const halves = new WeakMap<Sprite, Map<number, RgbaImage>>();
+
+/**
+ * Small pictures as the renderer makes them from libraries without small ("sh") sprites (AvatarImageCache
+ * getSmallScaleFallbackAsset): every part halved on its own, before its colour, its 2x2 blocks on the canvas' even
+ * grid, and then coloured and laid on the half-size canvas. Halving the finished picture instead mixes neighbouring
+ * parts (eyes into the face) and finds outlines in coloured pixels.
+ */
+const halvePlaced = (sprites: PlacedSprite[], originX: number, originY: number): PlacedSprite[] =>
+	sprites.map((placed) => {
+		const left = originX + placed.x;
+		const top = originY + placed.y;
+		const padX = ((left % 2) + 2) % 2;
+		const padY = ((top % 2) + 2) % 2;
+		const key = (placed.flipH ? 4 : 0) + padX * 2 + padY;
+		let byKey = halves.get(placed.sprite);
+		if (!byKey) halves.set(placed.sprite, (byKey = new Map()));
+		let half = byKey.get(key);
+		if (!half) byKey.set(key, (half = halve(spriteImage(placed.sprite, placed.flipH), padX, padY)));
+		return { ...placed, sprite: wholeSprite(half), x: (left - padX) / 2, y: (top - padY) / 2, flipH: false };
+	});
 
 export const drawAvatar = (request: DrawRequest, assets: Assets): RgbaImage[] => {
 	const placeAt = (frame: number): PlacedAvatar =>
@@ -86,22 +116,27 @@ export const drawAvatar = (request: DrawRequest, assets: Assets): RgbaImage[] =>
 	const canvas = { width: bounds[2] - bounds[0], height: bounds[3] - bounds[1], x: -bounds[0], y: -bounds[1] };
 	const grown = canvas.width !== standard.width || canvas.height !== standard.height;
 
+	// Small: every part halved on its own onto a half-size canvas (origin 0, the parts' places already halved).
+	const small = request.size === 's';
+	const out = small ? { width: Math.ceil(canvas.width / 2), height: Math.ceil(canvas.height / 2), x: 0, y: 0 } : canvas;
+	const ready = (sprites: PlacedSprite[]) => (small ? halvePlaced(sprites, canvas.x, canvas.y) : sprites);
+
 	const images = frames.map((placed) => {
-		if (!placed.behind.length && !placed.front.length && !placed.avatarData) return compose(placed.sprites, canvas.width, canvas.height, canvas.x, canvas.y);
+		if (!placed.behind.length && !placed.front.length && !placed.avatarData) return compose(ready(placed.sprites), out.width, out.height, out.x, out.y);
 
 		// The effect's colour is for the avatar only: drawn on its own, tinted, then laid between the effect's sprites.
-		let avatar = compose(placed.sprites, canvas.width, canvas.height, canvas.x, canvas.y);
+		let avatar = compose(ready(placed.sprites), out.width, out.height, out.x, out.y);
 		if (placed.avatarData) avatar = tintAvatar(avatar, placed.avatarData);
-		const avatarSprite: PlacedSprite = { sprite: { sheet: avatar, x: 0, y: 0, width: avatar.width, height: avatar.height, offsetX: 0, offsetY: 0, flipH: false }, x: -canvas.x, y: -canvas.y, flipH: false, color: null };
-		return compose([...placed.behind, avatarSprite, ...placed.front], canvas.width, canvas.height, canvas.x, canvas.y);
+		const avatarSprite: PlacedSprite = { sprite: wholeSprite(avatar), x: -out.x, y: -out.y, flipH: false, color: null };
+		return compose([...ready(placed.behind), avatarSprite, ...ready(placed.front)], out.width, out.height, out.x, out.y);
 	});
 
 	const sized = (image: RgbaImage): RgbaImage => {
 		if (request.size === 'l') return double(image);
-		if (request.size === 's') {
-			if (grown) return halve(image);
-			const small = SMALL[kind];
-			return place(halve(image), small.width, small.height, small.x, small.y);
+		if (small) {
+			if (grown) return image;
+			const offset = SMALL[kind];
+			return place(image, offset.width, offset.height, offset.x, offset.y);
 		}
 		return image;
 	};

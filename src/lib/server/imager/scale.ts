@@ -22,9 +22,10 @@ const OUTLINE_CONTRAST = 60;
  * HalfSizeTexture.halvePixels): every 2x2 block becomes one pixel, a block keeps its darkest pixel when it holds a 1px
  * outline, others are averaged, and a block with one pixel of four is left out.
  */
-export const halve = (image: RgbaImage): RgbaImage => {
-	const width = Math.ceil(image.width / 2);
-	const height = Math.ceil(image.height / 2);
+export const halve = (image: RgbaImage, padX = 0, padY = 0): RgbaImage => {
+	// padX / padY transparent pixels in front, so the 2x2 blocks line up with even positions on the canvas.
+	const width = Math.ceil((image.width + padX) / 2);
+	const height = Math.ceil((image.height + padY) / 2);
 	const data = new Uint8Array(width * height * 4);
 	const source = image.data;
 	const block: number[] = [];
@@ -33,11 +34,11 @@ export const halve = (image: RgbaImage): RgbaImage => {
 		for (let x = 0; x < width; x++) {
 			block.length = 0;
 			for (let dy = 0; dy < 2; dy++) {
-				const sy = y * 2 + dy;
-				if (sy >= image.height) continue;
+				const sy = y * 2 + dy - padY;
+				if (sy < 0 || sy >= image.height) continue;
 				for (let dx = 0; dx < 2; dx++) {
-					const sx = x * 2 + dx;
-					if (sx >= image.width) continue;
+					const sx = x * 2 + dx - padX;
+					if (sx < 0 || sx >= image.width) continue;
 					const index = (sy * image.width + sx) * 4;
 					if (source[index + 3] > 0) block.push(index);
 				}

@@ -114,7 +114,8 @@ in versioned drafts that its in-hotel Catalog Studio publishes.
 
 The look lives in `themes/`; the default is **habbo-template** (a classic hotel front page), built on
 **Atom-Theme** (`THEME=Atom-Theme` for the atom look); **simple-theme** (`THEME=simple-theme`) is the Octane
-client's own login screen as the front page. A theme only holds the files it changes and is picked at build
+client's own login screen as the front page; **habbo-origins** (`THEME=habbo-origins`) a classic hotel website in
+the Origins style. A theme only holds the files it changes and is picked at build
 time with `THEME=<name>`. See [docs/THEMES.md](docs/THEMES.md).
 
 ## Status

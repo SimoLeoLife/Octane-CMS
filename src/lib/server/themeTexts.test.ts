@@ -15,7 +15,8 @@ const themeTexts = (theme: string) => {
 
 describe.each([
 	['habbo-template', 300],
-	['simple-theme', 40]
+	['simple-theme', 40],
+	['habbo-origins', 40]
 ])('%s texts', (theme, least) => {
 	it('finds the texts of the theme', () => {
 		expect(themeTexts(theme).length).toBeGreaterThan(least);

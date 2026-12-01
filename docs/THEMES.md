@@ -21,6 +21,13 @@ the rest of the site. The reception pictures come from the client's `reception/`
 (a site session already lasts), and registering has two steps (the site's preset looks, no starter rooms) with the
 terms checkbox on the second.
 
+**habbo-origins** (`THEME=habbo-origins`) is a classic hotel website in the style of the Origins pages: the logo
+and the login on top, a left column with the Check-in button and a box for new visitors (or the player with their
+wallet), tabs above the page, content blocks with pictures, a highlighted block, "<hotel> Today" with the latest
+articles, and a banner column on the right. Every page sits in this frame (Atom-Theme's pages in its content area).
+Its pictures (logo, check-in, banners, the six front page pictures) and its colours are Theme settings. It uses the
+hotel's own name, logo and articles, and ships no pictures or texts of Habbo's own Origins site.
+
 **Atom-Theme** (the AtomCMS atom look) is the base every theme builds on: a theme only contains the files it
 changes, and every file it leaves out comes from Atom-Theme. So a new theme can start as a single CSS file. Build
 with `THEME=Atom-Theme` to use the atom look itself.
@@ -40,8 +47,8 @@ for those with `housekeeping_settings`), without a new build. It lists them in i
 `type` is `image` (a path on the site or an http(s) address, or a picture uploaded in the housekeeping), `color`
 (`#rrggbb`) or `text`. Pages read the values as `data.themeSettings['<theme>'].<key>`: the hotel's value, or the
 default when none was set. They are stored in website_settings as `theme:<theme>:<key>`. Atom-Theme (header image,
-page backgrounds), habbo-template (hotel picture, colours) and simple-theme (the reception pictures and colour) have
-settings; the theme in use is marked with ★.
+page backgrounds), habbo-template (hotel picture, colours), simple-theme (the reception pictures and colour) and
+habbo-origins (logo, banners, front page pictures, colours) have settings; the theme in use is marked with ★.
 
 ## Make a theme
 

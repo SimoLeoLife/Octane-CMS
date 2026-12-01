@@ -133,10 +133,24 @@
 .hk-crumbs [aria-current="page"] { color: var(--hk-text); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hk-crumb-sep { color: var(--hk-faint); }
 .hk-topbar-end { margin-left: auto; display: flex; align-items: center; gap: 8px; }
-.hk-user { display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border: 1px solid var(--hk-border); border-radius: 999px; }
-.hk-user img { width: 30px; height: 30px; border-radius: 999px; background: var(--hk-surface-2); object-fit: none; object-position: center 28%; }
-.hk-user-name { font-weight: 600; font-size: 13px; line-height: 1.1; }
-.hk-user-rank { display: block; color: var(--hk-muted); font-size: 11px; font-weight: 500; }
+/* The signed-in staff member: a round avatar with name and rank, opening a small menu. */
+.hk-user { position: relative; }
+.hk-user > summary { display: flex; align-items: center; gap: 10px; padding: 4px 12px 4px 4px; border: 1px solid var(--hk-border); border-radius: 999px; background: var(--hk-surface); cursor: pointer; list-style: none; transition: border-color 0.15s, box-shadow 0.15s; }
+.hk-user > summary::-webkit-details-marker { display: none; }
+.hk-user > summary:hover, .hk-user[open] > summary { border-color: var(--hk-accent); box-shadow: 0 0 0 3px var(--hk-accent-soft); }
+.hk-user-avatar { position: relative; flex: none; width: 38px; height: 38px; overflow: hidden; border-radius: 999px; background: radial-gradient(circle at 50% 35%, rgb(255 255 255 / 0.7), transparent 70%), var(--hk-accent-soft); box-shadow: 0 0 0 1px var(--hk-border); }
+:root.dark .hk-user-avatar { background: radial-gradient(circle at 50% 35%, rgb(255 255 255 / 0.14), transparent 70%), var(--hk-accent-soft); }
+/* The head (54 x 62) is drawn whole, pixel sharp, its face in the middle of the circle. */
+.hk-user-avatar img { position: absolute; left: 50%; top: 50%; width: 54px; height: 62px; max-width: none; transform: translate(-50%, -52%) scale(0.72); image-rendering: pixelated; }
+.hk-user-text { display: flex; flex-direction: column; min-width: 0; }
+.hk-user-name { font-weight: 650; font-size: 13px; line-height: 1.15; }
+.hk-user-rank { display: inline-block; width: fit-content; margin-top: 2px; padding: 0 7px; border-radius: 999px; background: var(--hk-accent-soft); color: var(--hk-accent-text); font-size: 10.5px; font-weight: 600; line-height: 17px; }
+.hk-user-caret { width: 7px; height: 7px; margin: 0 2px 3px 2px; border-right: 2px solid var(--hk-muted); border-bottom: 2px solid var(--hk-muted); transform: rotate(45deg); }
+.hk-user[open] .hk-user-caret { transform: rotate(225deg); margin-bottom: -4px; }
+.hk-user-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 50; min-width: 190px; padding: 6px; background: var(--hk-surface); border: 1px solid var(--hk-border); border-radius: 12px; box-shadow: 0 12px 32px rgb(15 23 42 / 0.14); }
+.hk-user-menu a, .hk-user-menu button { display: block; width: 100%; padding: 8px 10px; border-radius: 8px; color: inherit; font-size: 13px; text-align: left; text-decoration: none; background: none; border: 0; cursor: pointer; }
+.hk-user-menu a:hover, .hk-user-menu button:hover { background: var(--hk-accent-soft); color: var(--hk-accent-text); }
+.hk-user-menu hr { margin: 6px 4px; border: 0; border-top: 1px solid var(--hk-border); }
 .hk-content { width: 100%; max-width: 1320px; margin: 0 auto; padding: 24px 20px 48px; }
 @media (min-width: 768px) { .hk-content { padding: 28px 32px 56px; } }
 
