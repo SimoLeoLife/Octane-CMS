@@ -1,4 +1,5 @@
 import type { FigureData, FigureMap } from './figureData';
+import type { EffectAnimation, EffectAvatarData } from './effects';
 import type { FigureLibrary, Sprite } from './library';
 import type { RgbaImage } from './png';
 import { DIRECTION_IS_FLIPPED, DIRECTION_TO_ANGLE, type ActionDefinition, type AnimationFrame, type AvatarStructure } from './structure';
@@ -33,6 +34,8 @@ export interface Assets {
 	figureMap: FigureMap;
 	/** The loaded libraries this figure needs, searched in order for an asset. */
 	libraries: FigureLibrary[];
+	/** Loaded effect and dance animations by name (fx.4, dance.1). */
+	animations?: Map<string, EffectAnimation>;
 }
 
 interface ActiveAction {
@@ -56,6 +59,8 @@ export interface PlacedSprite {
 	y: number;
 	flipH: boolean;
 	color: number | null;
+	/** Ink 33: the sprite is added to what is below it (a glow). */
+	blend?: 'normal' | 'add';
 }
 
 const RIGHT_HAND = 'rh';
@@ -108,9 +113,25 @@ export const librariesFor = (figure: FigureParts, actions: ActionRequest[], asse
 	return [...found].map(([name, revision]) => ({ name, revision }));
 };
 
+/** What placeSprites gives back: the avatar's sprites, an effect's sprites behind and in front of it, and its tint. */
+export interface PlacedAvatar {
+	sprites: PlacedSprite[];
+	/** Effect sprites drawn behind the avatar, and in front of it (back to front). */
+	behind: PlacedSprite[];
+	front: PlacedSprite[];
+	/** An effect's colour for the avatar itself (not its sprites), or null. */
+	avatarData: EffectAvatarData | null;
+	geometryType: string;
+}
+
+/** The effect animation of an action (fx.<id>, dance.<id>), when it is loaded. */
+const effectOf = (definition: ActionDefinition, parameter: string, assets: Assets): EffectAnimation | null =>
+	definition.isAnimation ? (assets.animations?.get(`${definition.state}.${parameter}`) ?? null) : null;
+
 /** The figure's sprites in drawing order (back to front), placed around the avatar's origin. */
-export const placeSprites = (request: RenderRequest, assets: Assets): { sprites: PlacedSprite[]; geometryType: string } => {
+export const placeSprites = (request: RenderRequest, assets: Assets): PlacedAvatar => {
 	const { structure, figureData, libraries } = assets;
+	const counter = request.frame;
 
 	// AvatarImage.appendAction / sortActions (filterActions: what an action prevents is left out).
 	let mainDirection = request.direction;
@@ -118,31 +139,63 @@ export const placeSprites = (request: RenderRequest, assets: Assets): { sprites:
 	const appended: ActiveAction[] = [];
 	for (const action of request.actions) {
 		const definition = structure.actionByState(action.state);
-		if (!definition || definition.isAnimation) continue;
+		if (!definition) continue;
 		let parameter = action.parameter;
+		// An animation (effect, dance) is only drawn when its library is loaded; else it is left out, as the client does until it arrives.
+		if (definition.isAnimation) {
+			if (!parameter) parameter = '1';
+			if (!effectOf(definition, parameter, assets)) continue;
+		}
 		if (definition.state === 'lay') mainDirection = headDirection = mainDirection === 0 ? 4 : 2;
 		if ((definition.state === 'cri' || definition.state === 'usei') && definition.params.size) parameter = definition.params.get(parameter) ?? definition.defaultParameter;
 		if (!appended.some((other) => other.definition === definition && other.parameter === parameter)) appended.push({ definition, parameter });
 	}
-	const prevented = new Set(appended.flatMap((action) => action.definition.prevents));
+	const preventsOf = (action: ActiveAction) => [...action.definition.prevents, ...(action.definition.types.get(action.parameter)?.prevents ?? [])];
+	const prevented = new Set(appended.flatMap(preventsOf));
 	const actions = appended.filter((action) => !prevented.has(action.definition.state)).sort((a, b) => b.definition.precedence - a.definition.precedence);
-	if (actions.some((action) => action.definition.preventHeadTurn)) headDirection = mainDirection;
+
+	// The effect running: its direction offset turns the whole avatar, its sprites and colour come with it.
+	const effects = actions.map((action) => ({ action, animation: effectOf(action.definition, action.parameter, assets) })).filter((entry): entry is { action: ActiveAction; animation: EffectAnimation } => !!entry.animation);
+	const turning = effects.find((entry) => entry.animation.hasDirectionData);
+	if (turning) {
+		const offset = turning.animation.directionOffsetAt(counter);
+		mainDirection = (((mainDirection + offset) % 8) + 8) % 8;
+		headDirection = (((headDirection + offset) % 8) + 8) % 8;
+	}
+	if (actions.some((action) => action.definition.preventHeadTurn || action.definition.types.get(action.parameter)?.preventHeadTurn)) headDirection = mainDirection;
 
 	// AvatarImageCache: every body part starts on the default action; each action then takes over the body parts of its
-	// active part set (the last one wins), and a main action decides the geometry.
+	// active part set (the last one wins), and a main action decides the geometry. An animation takes the body parts it
+	// moves (AvatarStructure.getActiveBodyPartIds).
 	let mainAction: ActiveAction = { definition: structure.defaultAction, parameter: '' };
+	for (const action of actions) if (action.definition.assetPartDefinition !== '' && action.definition.isMain) mainAction = action;
+	const geometryType = mainAction.definition.geometryType || 'vertical';
+
 	const bodyPartActions = new Map<string, ActiveAction>();
+	/** Parts effects add, by the body part they are aligned to. */
+	const added = new Map<string, string[]>();
 	for (const action of actions) {
 		if (action.definition.assetPartDefinition === '') continue;
-		if (action.definition.isMain) mainAction = action;
-		const geometryType = action.definition.geometryType || mainAction.definition.geometryType || 'vertical';
-		for (const partType of structure.activeParts(action.definition)) {
-			const bodyPart = structure.geometry.bodyPartOfItem(geometryType, partType);
-			if (bodyPart) bodyPartActions.set(bodyPart.id, action);
+		const type = action.definition.geometryType || geometryType;
+		const animation = effectOf(action.definition, action.parameter, assets);
+		const ids = new Set<string>();
+		if (animation) {
+			for (const add of animation.adds) {
+				if (!structure.geometry.hasBodyPart(type, add.align)) continue;
+				added.set(add.align, [...(added.get(add.align) ?? []), add.id]);
+				ids.add(add.align);
+			}
+			for (const id of animation.animatedBodyParts(0)) if (structure.geometry.hasBodyPart(type, id)) ids.add(id);
 		}
+		if (!ids.size) {
+			for (const partType of structure.activeParts(action.definition)) {
+				const bodyPart = structure.geometry.bodyPartOfItem(type, partType);
+				if (bodyPart) ids.add(bodyPart.id);
+			}
+		}
+		for (const id of ids) bodyPartActions.set(id, action);
 	}
 
-	const geometryType = mainAction.definition.geometryType || 'vertical';
 	const defaultState = geometryType === 'horizontal' ? 'lay' : 'std';
 	const avatarSet = request.headOnly ? 'head' : 'full';
 	const headParts = new Set(structure.geometry.bodyPartIdsInSet('head'));
@@ -151,31 +204,103 @@ export const placeSprites = (request: RenderRequest, assets: Assets): { sprites:
 
 	for (let index = bodyParts.length - 1; index >= 0; index--) {
 		const bodyPartId = bodyParts[index];
-		const action = bodyPartActions.get(bodyPartId) ?? { definition: structure.defaultAction, parameter: '' };
-		const direction = headParts.has(bodyPartId) ? headDirection : mainDirection;
-		const containers = partsOf(bodyPartId, action, geometryType, direction, request.figure, assets);
+		const active = bodyPartActions.get(bodyPartId) ?? { definition: structure.defaultAction, parameter: '' };
+		let direction = headParts.has(bodyPartId) ? headDirection : mainDirection;
+
+		// AvatarImageCache.getImageContainer: an animation's layer for this body part turns it, moves it, picks its frame
+		// and the action it shows.
+		let action = active;
+		let partsAction = active;
+		let frame = counter;
+		let dx = 0;
+		let dy = 0;
+		let removes: string[] = [];
+		let items = new Map<string, string>();
+		const animation = effectOf(active.definition, active.parameter, assets);
+		if (animation) {
+			const layer = animation.layer(counter, bodyPartId);
+			if (layer) {
+				direction = (((direction + layer.dd) % 8) + 8) % 8;
+				dx = layer.dx;
+				dy = layer.dy;
+				if (!layer.usesFrameCounter) frame = layer.frame;
+				if (layer.action) {
+					action = { definition: layer.action, parameter: layer.parameter };
+					if (layer.type === 'bodypart') partsAction = action;
+				}
+				items = layer.items;
+			}
+			removes = animation.removes;
+		}
+
+		const containers = partsOf(bodyPartId, partsAction, geometryType, direction, request.figure, removes, items, assets);
 		const first = sprites.length;
 
-		collectBodyPartData(direction, containers, request.frame, action, defaultState, libraries, sprites);
+		collectBodyPartData(direction, containers, frame, action, defaultState, libraries, sprites);
 
-		const offset = structure.animationOf(action.definition)?.bodyPartOffset(direction, request.frame, bodyPartId) ?? { dx: 0, dy: 0 };
+		const offset = structure.animationOf(partsAction.definition)?.bodyPartOffset(direction, frame, bodyPartId) ?? { dx: 0, dy: 0 };
 		for (let at = first; at < sprites.length; at++) {
-			sprites[at].x = Math.trunc(sprites[at].x + offset.dx);
-			sprites[at].y = Math.trunc(sprites[at].y + offset.dy);
+			sprites[at].x = Math.trunc(sprites[at].x + offset.dx + dx);
+			sprites[at].y = Math.trunc(sprites[at].y + offset.dy + dy);
 		}
 	}
 
-	return { sprites, geometryType };
+	// AvatarVisualization: the effect's own sprites (a board, a cloud, sparkles), placed around the avatar in the room.
+	const behind: PlacedSprite[] = [];
+	const front: PlacedSprite[] = [];
+	let avatarData: EffectAvatarData | null = null;
+	for (const { animation } of effects) {
+		if (animation.avatarData) avatarData = animation.avatarData;
+		if (request.headOnly) continue;
+		for (const effectSprite of animation.sprites) {
+			const layer = animation.layer(counter, effectSprite.id);
+			let offsetX = effectSprite.dx[mainDirection] ?? 0;
+			let offsetY = effectSprite.dy[mainDirection] ?? 0;
+			if (layer) {
+				offsetX += layer.dx;
+				offsetY += layer.dy;
+			}
 
-	function partsOf(bodyPartId: string, active: ActiveAction, geometry: string, dir: number, figure: FigureParts, all: Assets): PartContainer[] {
-		const activeTypes = structure.activeParts(active.definition);
-		const visibleTypes = structure.geometry.partsOf(geometry, bodyPartId, dir);
-		const animation = structure.animationOf(active.definition);
+			// The "avatar" sprite moves the avatar itself (it floats, jumps).
+			if (effectSprite.id === 'avatar') {
+				for (const placed of sprites) {
+					placed.x += offsetX;
+					placed.y += offsetY;
+				}
+				continue;
+			}
+
+			let dd = effectSprite.hasDirections ? mainDirection : 0;
+			if (layer) dd += layer.dd;
+			dd = ((dd % 8) + 8) % 8;
+			const sprite = findSprite(libraries, `h_${effectSprite.member}_${dd}_${layer ? layer.frame : 0}`);
+			if (!sprite) continue;
+
+			// Room sprite: offset = asset offset (the manifest's, negated) - 32 + the sprite's offset, from the avatar's feet,
+			// which are at (32, 100) of the 64 x 110 canvas; placed sprites count from (33, 100). Mirrored art is drawn
+			// leftwards from its offset, as a room sprite with a negative scale.
+			const width = sprite.width;
+			const left = sprite.flipH ? sprite.offsetX + offsetX - width : -sprite.offsetX + offsetX;
+			const placed: PlacedSprite = { sprite, x: left - 33, y: -sprite.offsetY + offsetY, flipH: sprite.flipH, color: null, blend: effectSprite.ink === 33 ? 'add' : 'normal' };
+			((effectSprite.dz[mainDirection] ?? 0) < 0 ? behind : front).push(placed);
+		}
+	}
+
+	return { sprites, behind, front, avatarData, geometryType };
+
+	function partsOf(bodyPartId: string, active: ActiveAction, geometry: string, dir: number, figure: FigureParts, effectRemoves: string[], itemOverrides: Map<string, string>, all: Assets): PartContainer[] {
+		const animation = effectOf(active.definition, active.parameter, all);
+		const activeTypes = [...structure.activeParts(active.definition), ...(animation ? (added.get(bodyPartId) ?? []) : [])];
+		const visibleTypes = structure.geometry.partsOf(geometry, bodyPartId, dir, added.get(bodyPartId) ?? []);
+		const actionAnimation = structure.animationOf(active.definition);
+		// An effect's parts run through its frames (AvatarStructure.getParts: defaultFrames).
+		const defaultFrames = animation && animation.frameCount > 1 ? Array.from({ length: animation.frameCount }, (_, index) => index) : null;
 		const containers: PartContainer[] = [];
-		let removes: string[] = [];
+		let removes: string[] = [...effectRemoves];
 		let partColor: number | null = null;
 
 		for (const [type, figurePart] of figure) {
+			if (itemOverrides.get(type)) continue;
 			const setType = figureData.getSetType(type);
 			const set = setType?.sets.get(figurePart.setId);
 			if (!setType || !set) continue;
@@ -184,8 +309,8 @@ export const placeSprites = (request: RenderRequest, assets: Assets): { sprites:
 			for (const part of set.parts) {
 				if (!visibleTypes.includes(part.type)) continue;
 
-				const animationFrames = animation?.parts.get(part.type);
-				const frames = animationFrames ?? figurePartFrames(active.definition.assetPartDefinition, part.type, part.id, dir, all.libraries);
+				const animationFrames = actionAnimation?.parts.get(part.type);
+				const frames = animationFrames ?? defaultFrames ?? figurePartFrames(active.definition.assetPartDefinition, part.type, part.id, dir, all.libraries);
 				const definition = structure.partDefinition(part.type);
 				const flipped = definition?.flippedSetType || part.type;
 
@@ -204,14 +329,25 @@ export const placeSprites = (request: RenderRequest, assets: Assets): { sprites:
 				found = true;
 				if (!removes.includes(visibleType)) sorted.push(container);
 			}
+			if (found) continue;
 
-			// An item the action holds (ri / li): drawn with the action's parameter as its id.
-			if (!found && activeTypes.includes(visibleType)) {
-				const owner = structure.geometry.bodyPartOfItem(geometry, visibleType);
-				const definition = structure.partDefinition(visibleType);
-				if (owner?.id === bodyPartId && definition?.appendToFigure) {
-					sorted.push({ partType: visibleType, flippedPartType: visibleType, partId: active.parameter || '1', color: null, isColorable: false, frames: animation?.parts.get(visibleType) ?? [0] });
-				}
+			const item = itemOverrides.get(visibleType);
+			if (item) {
+				sorted.push({ partType: visibleType, flippedPartType: visibleType, partId: item, color: null, isColorable: false, frames: actionAnimation?.parts.get(visibleType) ?? defaultFrames ?? [0] });
+				continue;
+			}
+
+			// An item the action holds (ri / li), or a part an effect adds: drawn with the action's parameter as its id.
+			if (!activeTypes.includes(visibleType)) continue;
+			const effectAdd = animation?.adds.find((add) => add.id === visibleType);
+			if (effectAdd) {
+				sorted.push({ partType: visibleType, flippedPartType: visibleType, partId: effectAdd.base === '' ? '1' : active.parameter || '1', color: null, isColorable: false, frames: defaultFrames ?? [0] });
+				continue;
+			}
+			const owner = structure.geometry.bodyPartOfItem(geometry, visibleType);
+			const definition = structure.partDefinition(visibleType);
+			if (owner?.id === bodyPartId && definition?.appendToFigure) {
+				sorted.push({ partType: visibleType, flippedPartType: visibleType, partId: active.parameter || '1', color: null, isColorable: false, frames: actionAnimation?.parts.get(visibleType) ?? defaultFrames ?? [0] });
 			}
 		}
 
@@ -303,8 +439,8 @@ const collectBodyPartData = (direction: number, containers: PartContainer[], fra
 };
 
 /** Draws the placed sprites onto a canvas with the avatar's origin at (originX, originY). Colour is AIR's multiply. */
-export const compose = (sprites: PlacedSprite[], width: number, height: number, originX: number, originY: number): RgbaImage => {
-	const data = new Uint8Array(width * height * 4);
+export const compose = (sprites: PlacedSprite[], width: number, height: number, originX: number, originY: number, onto?: RgbaImage): RgbaImage => {
+	const data = onto && onto.width === width && onto.height === height ? onto.data : new Uint8Array(width * height * 4);
 
 	for (const placed of sprites) {
 		const { sprite } = placed;
@@ -331,6 +467,19 @@ export const compose = (sprites: PlacedSprite[], width: number, height: number, 
 				const green = (sheet[from + 1] * g) / 255;
 				const blue = (sheet[from + 2] * b) / 255;
 
+				if (placed.blend === 'add') {
+					// Additive (ink 33), on premultiplied colour as the client's blend mode.
+					const a = alpha / 255;
+					const below = data[to + 3] / 255;
+					const out = Math.min(1, a + below);
+					const channel = (source: number, at: number) => Math.round(Math.min(255, source * a + data[at] * below) / out);
+					data[to] = channel(red, to);
+					data[to + 1] = channel(green, to + 1);
+					data[to + 2] = channel(blue, to + 2);
+					data[to + 3] = Math.round(out * 255);
+					continue;
+				}
+
 				if (alpha === 255 || data[to + 3] === 0) {
 					data[to] = Math.round(red);
 					data[to + 1] = Math.round(green);
@@ -351,4 +500,37 @@ export const compose = (sprites: PlacedSprite[], width: number, height: number, 
 	}
 
 	return { width, height, data };
+};
+
+/**
+ * An effect's colour for the avatar (AvatarDataContainer as the client applies it): each channel multiplied by the
+ * foreground colour, then the red channel looked up on a background-to-foreground gradient; ink 37 instead keeps the
+ * colours and draws the avatar at half opacity.
+ */
+export const tintAvatar = (image: RgbaImage, avatarData: EffectAvatarData): RgbaImage => {
+	const fr = (avatarData.foreground >> 16) & 0xff;
+	const fg = (avatarData.foreground >> 8) & 0xff;
+	const fb = avatarData.foreground & 0xff;
+	const br = (avatarData.background >> 16) & 0xff;
+	const bg = (avatarData.background >> 8) & 0xff;
+	const bb = avatarData.background & 0xff;
+	const grayscale = avatarData.ink !== 37;
+	const step = (from: number, to: number, index: number) => Math.max(0, Math.min(255, Math.round(from + ((to - from) * (index + 1)) / 255)));
+
+	const data = image.data;
+	for (let at = 0; at < data.length; at += 4) {
+		if (!data[at + 3]) continue;
+		const red = Math.round((data[at] * fr) / 255);
+		if (grayscale) {
+			data[at] = step(br, fr, red);
+			data[at + 1] = step(bg, fg, red);
+			data[at + 2] = step(bb, fb, red);
+		} else {
+			data[at] = red;
+			data[at + 1] = Math.round((data[at + 1] * fg) / 255);
+			data[at + 2] = Math.round((data[at + 2] * fb) / 255);
+			data[at + 3] = Math.round(data[at + 3] / 2);
+		}
+	}
+	return image;
 };

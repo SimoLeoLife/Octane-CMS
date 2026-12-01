@@ -32,7 +32,7 @@ const USERNAME = /^[A-Za-z0-9_.:,=!?@-]{1,50}$/;
  */
 export const PLACEHOLDER_FIGURE = 'hd-180-14.lg-270-63';
 const MAX_ACTIONS = 5;
-const MAX_FRAME = 23;
+const MAX_FRAME = 239;
 
 /** Gestures: Habbo's names to the action state of HabboAvatarActions. */
 const GESTURES: Record<string, string> = { std: '', sml: 'sml', sad: 'sad', agr: 'agr', srp: 'srp', sur: 'srp', spk: 'talk', eyb: 'Sleep' };
@@ -54,7 +54,9 @@ const ACTIONS: Record<string, { state: string; item?: boolean }> = {
 	sign: { state: 'sign', item: true },
 	respect: { state: 'respect' },
 	blw: { state: 'blow' },
-	blow: { state: 'blow' }
+	blow: { state: 'blow' },
+	dance: { state: 'dance', item: true },
+	fx: { state: 'fx', item: true }
 };
 
 const direction = (value: string | null, fallback: number): number => {
@@ -95,6 +97,18 @@ export const parseQuery = (params: URLSearchParams): AvatarQuery => {
 	}
 	if (gesture) actions.push({ state: gesture, parameter: '' });
 
+	// Effects (effect=<id>, as the client's avatar effects) and dances (dance=1-4).
+	const effect = params.get('effect') ?? params.get('fx');
+	if (effect !== null && effect !== '' && effect !== '0') {
+		if (!/^\d{1,6}$/.test(effect)) throw new QueryError('effect must be a number');
+		actions.push({ state: 'fx', parameter: String(Number(effect)) });
+	}
+	const dance = params.get('dance');
+	if (dance !== null && dance !== '' && dance !== '0') {
+		if (!/^[1-9]$/.test(dance)) throw new QueryError('dance must be 1-9');
+		actions.push({ state: 'dance', parameter: dance });
+	}
+
 	const sizeText = (params.get('size') ?? 'n').toLowerCase();
 	const size: AvatarSize | undefined = ({ s: 's', n: 'n', m: 'n', b: 'n', l: 'l' } as const)[sizeText as 's'];
 	if (!size) throw new QueryError('size must be s, n or l');
@@ -102,7 +116,7 @@ export const parseQuery = (params: URLSearchParams): AvatarQuery => {
 	const headOnly = ['1', 'true'].includes((params.get('headonly') ?? '').toLowerCase());
 
 	const frameText = params.get('frame');
-	if (frameText !== null && frameText !== '' && (!/^\d{1,2}$/.test(frameText) || Number(frameText) > MAX_FRAME)) throw new QueryError('frame must be 0-23');
+	if (frameText !== null && frameText !== '' && (!/^\d{1,3}$/.test(frameText) || Number(frameText) > MAX_FRAME)) throw new QueryError('frame must be 0-239');
 	const frame = frameText === null || frameText === '' ? null : Number(frameText);
 
 	const format = (params.get('img_format') ?? 'png').toLowerCase();

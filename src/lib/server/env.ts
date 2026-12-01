@@ -34,6 +34,9 @@ export const env = {
 	get avatarActions() { return read('AVATAR_ACTIONS'); },
 	/** Avatar imager: the folder holding the clothes' .hab files, or a URL with %libname% (the client's avatar.asset.url). */
 	get avatarClothes() { return read('AVATAR_CLOTHES'); },
+	/** Avatar imager effects: the client's effectmap.json (file or URL), and the folder or URL (%libname%) of the effects' .hab files (the client's avatar.asset.effect.url; default: AVATAR_CLOTHES). */
+	get avatarEffectMap() { return read('AVATAR_EFFECTMAP'); },
+	get avatarEffects() { return read('AVATAR_EFFECTS') || read('AVATAR_CLOTHES'); },
 	/** Memory for figure libraries the imager keeps loaded, in MB. */
 	get avatarLibraryCacheMb() { return Math.max(16, number('AVATAR_LIBRARY_CACHE_MB', 256)); },
 	/** Rendered avatars kept on disk (STORAGE_DIR/avatars) before the oldest are removed. */
