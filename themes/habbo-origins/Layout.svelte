@@ -1,6 +1,7 @@
 <script lang="ts">
 	import '@fontsource/ubuntu/400.css';
 	import '@fontsource/ubuntu/700.css';
+	import '@fontsource/ubuntu-condensed/400.css';
 	import { applyAction, enhance } from '$app/forms';
 	import { page } from '$app/state';
 	import Captcha from '#lib/components/Captcha.svelte';
@@ -52,66 +53,24 @@
 	<title>{data.site.hotelName}</title>
 </svelte:head>
 
-<div class="ho" style:--ho-page={look.background_colour} style:--ho-accent={look.accent_colour}>
-	<header class="ho-top">
-		<div class="ho-wrap ho-top-inner">
+<div class="ho" style:--ho-page={look.background_colour} style:--ho-orange={look.container_colour} style:--ho-accent={look.accent_colour}>
+	<div class={['ho-wrap ho-columns', !look.side_banner && 'ho-no-right']}>
+		<aside class="ho-left">
 			<a href={data.user ? '/user/me' : '/'} class="ho-logo" aria-label={data.site.hotelName}>
 				{#if logo}<img src={logo} alt={data.site.hotelName} />{:else}<span class="ho-logo-text">{data.site.hotelName}</span>{/if}
 			</a>
 
-			{#if data.user}
-				<div class="ho-user">
-					<span class="ho-user-name">{t('Hello, :name!', { name: data.user.username })}</span>
-					<a href="/user/settings/account" class="ho-button ho-button-grey">{t('Settings')}</a>
-					{#if data.housekeeping}<a href="/housekeeping" data-sveltekit-reload class="ho-button ho-button-grey">{t('Housekeeping')}</a>{/if}
-					<form method="POST" action="/logout"><button class="ho-button ho-button-grey">{t('Logout')}</button></form>
-					<a href="/game/nitro" target="hotel-client" data-sveltekit-reload class="ho-button">{t('Play')}</a>
-				</div>
-			{:else}
-				<div class="ho-login">
-					<form
-						method="POST"
-						action="/login"
-						use:enhance={() => {
-							busy = true;
-							failure = null;
-							return async ({ result }) => {
-								busy = false;
-								if (result.type === 'failure') {
-									failure = (result.data as typeof failure) ?? { loginError: t('These credentials do not match our records.') };
-									captcha?.reset();
-								} else await applyAction(result);
-							};
-						}}
-					>
-						<input class="ho-input" name="username" autocomplete="username" placeholder={t('Name of your Habbo')} aria-label={t('Name of your Habbo')} value={failure?.username ?? ''} required />
-						<input class="ho-input" name="password" type="password" autocomplete="current-password" placeholder={t('Password')} aria-label={t('Password')} required />
-						<button class="ho-button" disabled={busy}>{t("Let's go!")}</button>
-						{#if hasCaptcha}<div class="w-full"><Captcha bind:this={captcha} config={data.captcha} locale={data.locale} /></div>{/if}
-					</form>
-					{#if failure?.loginError}<p class="ho-login-error" role="alert">{failure.loginError}</p>{/if}
-					<div class="ho-login-links">
-						<a href="/forgot-password">{t("I've forgotten my password")}</a>
-						<a href="/register">{t('Create an account')}</a>
-					</div>
-				</div>
-			{/if}
-		</div>
-	</header>
-
-	<div class={['ho-wrap ho-columns', !look.side_banner && 'ho-no-right']}>
-		<aside class="ho-left">
-			<div class="ho-checkin">
+			<div class="ho-checkin ho-frame">
 				{#if look.checkin_image}<img src={look.checkin_image} alt="" />{/if}
 				{#if data.user}
-					<a href="/game/nitro" target="hotel-client" data-sveltekit-reload class="ho-checkin-button">{t('Enter :hotel', { hotel: data.site.hotelName })}</a>
+					<a href="/game/nitro" target="hotel-client" data-sveltekit-reload class="ho-checkin-link">{t('Enter :hotel', { hotel: data.site.hotelName })}</a>
 				{:else}
-					<a href="/register" class="ho-checkin-button">{t('Check-in!')}</a>
+					<a href="/register" class="ho-checkin-link">{t('Check-in!')}</a>
 				{/if}
 			</div>
 
 			{#if data.user}
-				<div class="ho-box">
+				<div class="ho-box ho-frame">
 					<div class="ho-box-head">{data.user.username}</div>
 					<div class="ho-box-body ho-player">
 						<img src={`${data.site.avatarImager}${data.user.look}&direction=2&head_direction=3&gesture=sml&size=n`} alt="" />
@@ -126,13 +85,13 @@
 					</div>
 				</div>
 			{:else}
-				<div class="ho-box">
+				<div class="ho-box ho-frame">
 					<div class="ho-box-head">{t('New to :hotel?', { hotel: data.site.hotelName })}</div>
 					<div class="ho-box-body">
 						<p>{t('Join :hotel and become part of a friendly online community.', { hotel: data.site.hotelName })}</p>
 						<p><b>{t('How to get started:')}</b></p>
 						<ol class="ho-steps">
-							<li><a href="/register" class="underline">{t('Check-in!')}</a></li>
+							<li><a href="/register">{t('Check-in!')}</a></li>
 							<li>{t('Choose your clothes and a name for your Habbo, enter your email address and accept the rules: then you are a Habbo!')}</li>
 						</ol>
 					</div>
@@ -148,12 +107,52 @@
 		</aside>
 
 		<main class="ho-main">
+			<div class="ho-topbar">
+				{#if data.user}
+					<div class="ho-user">
+						<span class="ho-user-name">{t('Hello, :name!', { name: data.user.username })}</span>
+						<a href="/user/settings/account" class="ho-button ho-button-grey">{t('Settings')}</a>
+						{#if data.housekeeping}<a href="/housekeeping" data-sveltekit-reload class="ho-button ho-button-grey">{t('Housekeeping')}</a>{/if}
+						<form method="POST" action="/logout"><button class="ho-button ho-button-grey">{t('Logout')}</button></form>
+						<a href="/game/nitro" target="hotel-client" data-sveltekit-reload class="ho-button ho-button-green">{t('Play')}</a>
+					</div>
+				{:else}
+					<div class="ho-login">
+						<form
+							method="POST"
+							action="/login"
+							use:enhance={() => {
+								busy = true;
+								failure = null;
+								return async ({ result }) => {
+									busy = false;
+									if (result.type === 'failure') {
+										failure = (result.data as typeof failure) ?? { loginError: t('These credentials do not match our records.') };
+										captcha?.reset();
+									} else await applyAction(result);
+								};
+							}}
+						>
+							<input class="ho-input" name="username" autocomplete="username" placeholder={t('Name of your Habbo')} aria-label={t('Name of your Habbo')} value={failure?.username ?? ''} required />
+							<input class="ho-input" name="password" type="password" autocomplete="current-password" placeholder={t('Password')} aria-label={t('Password')} required />
+							<button class="ho-button" disabled={busy}>{t("Let's go!")}</button>
+							{#if hasCaptcha}<div class="w-full"><Captcha bind:this={captcha} config={data.captcha} locale={data.locale} /></div>{/if}
+						</form>
+						{#if failure?.loginError}<p class="ho-login-error" role="alert">{failure.loginError}</p>{/if}
+						<div class="ho-login-links">
+							<a href="/forgot-password">{t("I've forgotten my password")}</a>
+							<a href="/register">{t('Create an account')}</a>
+						</div>
+					</div>
+				{/if}
+			</div>
+
 			<nav class="ho-tabs" aria-label={t('Menu')}>
 				{#each tabs as tab (tab.href)}
 					<a href={tab.href} class="ho-tab" aria-current={tab.href === active ? 'page' : undefined}>{t(tab.label)}</a>
 				{/each}
 			</nav>
-			<div class="ho-page">
+			<div class="ho-page ho-frame">
 				<div class="ho-content">
 					{#if page.url.searchParams.has('reset')}
 						<p class="col-span-12 rounded bg-green-600 p-3 text-white">{t('Your password has been successfully reset!')}</p>
@@ -164,7 +163,7 @@
 		</main>
 
 		{#if look.side_banner}
-			<aside class="ho-right-column" aria-hidden="true"><img src={look.side_banner} alt="" /></aside>
+			<aside class="ho-right-column ho-frame" aria-hidden="true"><div><img src={look.side_banner} alt="" /></div></aside>
 		{/if}
 	</div>
 

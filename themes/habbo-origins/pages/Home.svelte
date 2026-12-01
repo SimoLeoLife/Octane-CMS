@@ -34,13 +34,13 @@
 	<div class="ho-sections">
 		{#each sections as section, index (index)}
 			<section class="ho-section">
-				<h2 class="ho-title">{section.title}</h2>
+				<h2 class={['ho-title', index === 0 && 'ho-title-big']}>{section.title}</h2>
 				{#if section.image}<img class={['ho-section-image', section.side]} src={section.image} alt="" />{/if}
 				<p>{section.text}</p>
 			</section>
 		{/each}
 
-		<section class="ho-highlight">
+		<section class="ho-highlight ho-frame">
 			<h2 class="ho-title">{t('Join the community')}</h2>
 			<p>{t('Events, competitions and polls every week: keep an eye on the news and take part!')} <a href="/community">{t('Community')}</a></p>
 		</section>
@@ -48,28 +48,26 @@
 
 	<div>
 		<section class="ho-today" aria-labelledby="ho-today-title">
-			<div class="ho-today-head"><h2 id="ho-today-title" class="ho-today-title">{t(':hotel Today', { hotel })}</h2></div>
+			<div class="ho-today-head"><h2 id="ho-today-title" class="ho-today-title">{t(':hotel Today', { hotel })}</h2><span class="ho-today-dots"></span></div>
 			<div class="ho-today-list">
 				{#each articles as article (article.id)}
-					<a class="ho-article" href={`/community/article/${encodeURIComponent(article.slug)}`}>
-						{#if article.image}<img class="ho-article-image" src={/^(https?:)?\/\/|^\//.test(article.image) ? article.image : `/storage/${article.image}`} alt="" />{:else}<span class="ho-article-image"></span>{/if}
-						<span>
-							<span class="ho-article-title block">{article.title}</span>
-							{#if article.date}<span class="ho-article-date block">{date(article.date)}</span>{/if}
-							{#if article.summary}<span class="ho-article-summary">{article.summary}</span>{/if}
-						</span>
-					</a>
+					<article class="ho-article">
+						<div>
+							{#if article.date}<span class="ho-article-date">{date(article.date)} -</span>{/if}
+							<a class="ho-article-title" href={`/community/article/${encodeURIComponent(article.slug)}`}>{article.title}</a>
+						</div>
+						{#if article.summary}<p>{article.summary}</p>{/if}
+					</article>
 				{:else}
-					<p class="p-3">{t('There is no news yet.')}</p>
+					<p>{t('There is no news yet.')}</p>
 				{/each}
 			</div>
 			<a class="ho-today-more" href="/community/articles">{t('All news')}</a>
 		</section>
 
-		<section class="ho-section ho-credits">
+		<section class="ho-credits ho-frame">
 			{#if look.section_image_5}<img class="ho-section-image ho-right" src={look.section_image_5} alt="" />{/if}
 			<p>{t('Credits buy furni and games in :hotel. Diamonds and duckets get you even more.', { hotel })}</p>
-			<div class="clear-both"></div>
 			{#if look.section_image_6}<img class="ho-section-image ho-left" src={look.section_image_6} alt="" />{/if}
 			<p>{t('Join the club for exclusive furni, clothes and commands.')} <a class="underline" href="/shop">{t('Shop')}</a></p>
 		</section>
