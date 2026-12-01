@@ -38,6 +38,8 @@ export const env = {
 	get avatarEffectMap() { return read('AVATAR_EFFECTMAP'); },
 	get avatarEffects() { return read('AVATAR_EFFECTS') || read('AVATAR_CLOTHES'); },
 	/** Memory for figure libraries the imager keeps loaded, in MB. */
+	/** Worker threads that draw avatars (0: draw on the main thread). */
+	get avatarWorkers() { return Math.min(16, Math.max(0, Math.trunc(number('AVATAR_WORKERS', 2)))); },
 	get avatarLibraryCacheMb() { return Math.max(16, number('AVATAR_LIBRARY_CACHE_MB', 256)); },
 	/** Rendered avatars kept on disk (STORAGE_DIR/avatars) before the oldest are removed. */
 	get avatarCacheFiles() { return Math.max(100, number('AVATAR_CACHE_FILES', 50000)); },
