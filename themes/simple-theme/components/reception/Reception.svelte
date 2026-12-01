@@ -62,7 +62,15 @@
 	let failure = $state<{ loginError?: string; username?: string } | null>(null);
 	let username = $state('');
 	let captcha = $state<{ reset: () => void }>();
-	const info = $derived(page.url.searchParams.has('reset') ? t('Your password has been successfully reset!') : null);
+	// The housekeeping button: the next login goes to the housekeeping (a guest cannot open it, it shows "not found").
+	let toHousekeeping = $state(page.url.searchParams.get('next') === '/housekeeping');
+	const openHousekeeping = () => {
+		toHousekeeping = true;
+		document.getElementById(username ? 'login-password' : 'login-username')?.focus();
+	};
+	const info = $derived(
+		toHousekeeping ? t('Log in to open the housekeeping.') : page.url.searchParams.has('reset') ? t('Your password has been successfully reset!') : null
+	);
 </script>
 
 <div class="octane-login-view" style="background: #6eadc8;">
@@ -134,6 +142,7 @@
 					<label for="login-password"><T text={t('Password')} /></label>
 					<input id="login-password" name="password" autocomplete="current-password" type="password" maxlength="128" />
 				</div>
+				{#if toHousekeeping}<input type="hidden" name="next" value="/housekeeping" />{/if}
 				{#if data.captcha.turnstile || data.captcha.recaptcha}
 					<div class="turnstile-slot"><Captcha bind:this={captcha} config={data.captcha} locale={data.locale} /></div>
 				{/if}
@@ -143,6 +152,13 @@
 					<button type="submit" class="ok-button" disabled={busy}><T text={busy ? t('Checking…') : t('Log in')} /></button>
 				</div>
 				<button type="button" class="forgot" onclick={() => goto('/forgot-password')}><T text={t('Forgotten your password?')} /></button>
+				{#if !toHousekeeping}
+					<div class="submit-row">
+						<button type="button" class="ok-button back-button" style="min-height: 0; height: 22px; padding: 0 10px; font-size: 11px;" onclick={openHousekeeping}
+							><T text={t('Housekeeping')} /></button
+						>
+					</div>
+				{/if}
 			</form>
 		</div>
 
