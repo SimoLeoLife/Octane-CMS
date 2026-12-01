@@ -54,6 +54,57 @@
 </svelte:head>
 
 <div class="ho" style:--ho-page={look.background_colour} style:--ho-orange={look.container_colour} style:--ho-accent={look.accent_colour}>
+	<!-- The Origins top bar: the login (or the player's buttons) and Play, over the whole width. -->
+	<header class="ho-topbar">
+		<div class="ho-wrap ho-topbar-inner">
+			{#if data.user}
+				<div class="ho-user">
+					<span class="ho-user-name">{t('Hello, :name!', { name: data.user.username })}</span>
+					<a href="/user/settings/account" class="ho-button">{t('Settings')}</a>
+					{#if data.housekeeping}<a href="/housekeeping" data-sveltekit-reload class="ho-button">{t('Housekeeping')}</a>{/if}
+					<form method="POST" action="/logout"><button class="ho-button">{t('Logout')}</button></form>
+				</div>
+			{:else}
+				<div class="ho-login">
+					<form
+						method="POST"
+						action="/login"
+						use:enhance={() => {
+							busy = true;
+							failure = null;
+							return async ({ result }) => {
+								busy = false;
+								if (result.type === 'failure') {
+									failure = (result.data as typeof failure) ?? { loginError: t('These credentials do not match our records.') };
+									captcha?.reset();
+								} else await applyAction(result);
+							};
+						}}
+					>
+						<div class="ho-login-fields">
+							<input class="ho-input" name="username" autocomplete="username" placeholder={t('Name of your Habbo')} aria-label={t('Name of your Habbo')} value={failure?.username ?? ''} required />
+							<input class="ho-input" name="password" type="password" autocomplete="current-password" placeholder={t('Password')} aria-label={t('Password')} required />
+							<a href="/forgot-password" class="ho-forgot">{t("I've forgotten my password")}</a>
+						</div>
+						<button class="ho-button" disabled={busy}>{t("Let's go!")}</button>
+						{#if hasCaptcha}<div class="ho-captcha"><Captcha bind:this={captcha} config={data.captcha} locale={data.locale} /></div>{/if}
+					</form>
+					{#if failure?.loginError}<p class="ho-login-error" role="alert">{failure.loginError}</p>{/if}
+				</div>
+			{/if}
+			<a href="/game/nitro" target={data.user ? 'hotel-client' : undefined} data-sveltekit-reload class="ho-play">
+				<span>{t('Play')}</span>
+				<svg viewBox="0 0 20 24" aria-hidden="true">
+					<path fill="#7a4a16" d="M3 6h14v17H3z" />
+					<path fill="#f2a33a" d="M4 7h12v15H4z" />
+					<path fill="#c0392b" d="M2 3h16l-1 4H3z" />
+					<path fill="#ffe27a" d="M6 9h3v3H6zm5 0h3v3h-3zM6 14h3v3H6zm5 0h3v3h-3z" />
+					<path fill="#7a4a16" d="M8.5 18h3v4h-3zM9 0h2v3H9z" />
+				</svg>
+			</a>
+		</div>
+	</header>
+
 	<div class={['ho-wrap ho-columns', !look.side_banner && 'ho-no-right']}>
 		<aside class="ho-left">
 			<a href={data.user ? '/user/me' : '/'} class="ho-logo" aria-label={data.site.hotelName}>
@@ -114,46 +165,6 @@
 		</aside>
 
 		<main class="ho-main">
-			<div class="ho-topbar">
-				{#if data.user}
-					<div class="ho-user">
-						<span class="ho-user-name">{t('Hello, :name!', { name: data.user.username })}</span>
-						<a href="/user/settings/account" class="ho-button ho-button-grey">{t('Settings')}</a>
-						{#if data.housekeeping}<a href="/housekeeping" data-sveltekit-reload class="ho-button ho-button-grey">{t('Housekeeping')}</a>{/if}
-						<form method="POST" action="/logout"><button class="ho-button ho-button-grey">{t('Logout')}</button></form>
-						<a href="/game/nitro" target="hotel-client" data-sveltekit-reload class="ho-button ho-button-green">{t('Play')}</a>
-					</div>
-				{:else}
-					<div class="ho-login">
-						<form
-							method="POST"
-							action="/login"
-							use:enhance={() => {
-								busy = true;
-								failure = null;
-								return async ({ result }) => {
-									busy = false;
-									if (result.type === 'failure') {
-										failure = (result.data as typeof failure) ?? { loginError: t('These credentials do not match our records.') };
-										captcha?.reset();
-									} else await applyAction(result);
-								};
-							}}
-						>
-							<input class="ho-input" name="username" autocomplete="username" placeholder={t('Name of your Habbo')} aria-label={t('Name of your Habbo')} value={failure?.username ?? ''} required />
-							<input class="ho-input" name="password" type="password" autocomplete="current-password" placeholder={t('Password')} aria-label={t('Password')} required />
-							<button class="ho-button" disabled={busy}>{t("Let's go!")}</button>
-							{#if hasCaptcha}<div class="w-full"><Captcha bind:this={captcha} config={data.captcha} locale={data.locale} /></div>{/if}
-						</form>
-						{#if failure?.loginError}<p class="ho-login-error" role="alert">{failure.loginError}</p>{/if}
-						<div class="ho-login-links">
-							<a href="/forgot-password">{t("I've forgotten my password")}</a>
-							<a href="/register">{t('Create an account')}</a>
-						</div>
-					</div>
-				{/if}
-			</div>
-
 			<nav class="ho-tabs" aria-label={t('Menu')}>
 				{#each tabs as tab (tab.href)}
 					<a href={tab.href} class="ho-tab" aria-current={tab.href === active ? 'page' : undefined}>{t(tab.label)}</a>
