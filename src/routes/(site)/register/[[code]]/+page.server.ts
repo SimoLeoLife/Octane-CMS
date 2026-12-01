@@ -12,7 +12,7 @@ import {
 } from '#lib/server/auth/registration.ts';
 import { captchaConfig, verifyCaptchas } from '#lib/server/captcha.ts';
 import { translate } from '#lib/server/i18n/translate.ts';
-import { hit } from '#lib/server/ratelimit.ts';
+import { hit, ipBucket } from '#lib/server/ratelimit.ts';
 import { setting } from '#lib/server/settings.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -53,7 +53,7 @@ export const actions: Actions = {
 			return failed(400, { registration: 'Your IP address seems to be invalid' });
 		}
 
-		if (!hit(`register:${ip}`, 5, 60_000)) {
+		if (!hit(`register:${ipBucket(ip)}`, 5, 60_000)) {
 			return failed(429, { registration: 'Too many attempts. Please wait a minute and try again.' });
 		}
 

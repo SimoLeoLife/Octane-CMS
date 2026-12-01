@@ -4,11 +4,22 @@
  *
  * Memory stays bounded whatever a script sends: each key keeps at most `limit` timestamps, keys whose window has
  * passed are dropped, and past MAX_KEYS the oldest keys go first (a flood of new addresses cannot grow it).
+ *
+ * Every kind of limit (the key's text before the first ":": page, login, two-factor, ...) has its own table, so a
+ * flood of one kind (pages from many addresses) cannot push out the counters of another (wrong two-factor codes).
  */
-const buckets = new Map<string, number[]>();
+const tables = new Map<string, Map<string, number[]>>();
 const MAX_KEYS = 50_000;
 
+const tableOf = (key: string): Map<string, number[]> => {
+	const kind = key.slice(0, Math.max(0, key.indexOf(':')));
+	let table = tables.get(kind);
+	if (!table) tables.set(kind, (table = new Map()));
+	return table;
+};
+
 export const hit = (key: string, limit: number, windowMs: number, nowMs = Date.now()): boolean => {
+	const buckets = tableOf(key);
 	const recent = (buckets.get(key) ?? []).filter((at) => nowMs - at < windowMs);
 
 	if (recent.length >= limit) {
@@ -50,4 +61,7 @@ export const ipBucket = (ip: string): string => {
 	return `${groups.slice(0, 4).map((group) => group.replace(/^0+(?=.)/, '')).join(':')}::/64`;
 };
 
-export const resetLimits = (): void => buckets.clear();
+/** How many hits a key has had in the window, without counting one more. */
+export const hitsOf = (key: string, windowMs: number, nowMs = Date.now()): number => (tableOf(key).get(key) ?? []).filter((at) => nowMs - at < windowMs).length;
+
+export const resetLimits = (): void => tables.clear();

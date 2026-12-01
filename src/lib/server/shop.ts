@@ -1,8 +1,9 @@
-import { sql, type Transaction } from 'kysely';
+import { sql, type Kysely, type Transaction } from 'kysely';
 import { db } from './database';
 import type { Database } from './db/schema';
 import { env } from './env';
 import { dispatchCommand, rconReachable, sendCommand } from './rcon';
+import { hit } from './ratelimit';
 
 /**
  * The shop, as AtomCMS' PurchaseShopPackage / FulfillPackage / RedeemVoucher: packages bought with the website
@@ -171,6 +172,17 @@ const takeOffline = async (receiver: { id: number; username: string; online: str
 	throw new ShopError('Please logout before purchasing a package');
 };
 
+/** How often a player received this package: bought for themselves or as a gift (a gift counts for the recipient). */
+const receivedCount = async (executor: Kysely<Database>, receiverId: number, packageId: number): Promise<number> => {
+	const row = await executor
+		.selectFrom('website_shop_purchases')
+		.select((eb) => eb.fn.countAll<number>().as('count'))
+		.where('website_shop_package_id', '=', packageId)
+		.where((eb) => eb.or([eb('gifted_to', '=', receiverId), eb.and([eb('user_id', '=', receiverId), eb('gifted_to', 'is', null)])]))
+		.executeTakeFirst();
+	return Number(row?.count ?? 0);
+};
+
 export interface Receipt {
 	packageName: string;
 	receiver: string;
@@ -186,9 +198,25 @@ export const purchasePackage = async (buyerId: number, packageId: number, receiv
 
 	if (!receiver) throw new ShopError('Recipient not found');
 
-	const listed = await db().selectFrom('website_shop_packages').select(['is_giftable']).where('id', '=', packageId).executeTakeFirst();
-	if (!listed) throw new ShopError('This package is no longer available');
+	const listed = await db()
+		.selectFrom('website_shop_packages as p')
+		.select(['p.is_giftable', 'p.price', 'p.min_rank', 'p.max_rank', 'p.limit_per_user', 'p.stock', sql<number>`${available}`.as('open')])
+		.where('p.id', '=', packageId)
+		.executeTakeFirst();
+	if (!listed || Number(listed.open) !== 1) throw new ShopError('This package is no longer available');
 	if (gift && listed.is_giftable !== 1) throw new ShopError('This package is not giftable');
+
+	// Everything that can be checked without the recipient being offline, before anyone is disconnected: a gift
+	// that would fail anyway must not kick the recipient out of the hotel (checked again, locked, below).
+	if (receiver.online !== '0') {
+		const balance = Number((await db().selectFrom('users').select('website_balance').where('id', '=', buyer.id).executeTakeFirst())?.website_balance ?? 0);
+		if (balance < listed.price) throw new ShopError('You need to top-up your account with another :amount to purchase this package', { amount: money(listed.price - balance) });
+		if (listed.stock !== null && listed.stock <= 0) throw new ShopError('This package is out of stock');
+		if (listed.min_rank && receiver.rank < listed.min_rank) throw new ShopError(gift ? "The recipient's rank is too low to receive this package" : 'Your rank is too low to purchase this package');
+		if (listed.max_rank && receiver.rank > listed.max_rank) throw new ShopError(gift ? "The recipient's rank is too high to receive this package" : 'Your rank is too high to purchase this package');
+		if (listed.limit_per_user && (await receivedCount(db(), receiver.id, packageId)) >= listed.limit_per_user) throw new ShopError('You have already purchased this package the maximum number of times (:limit)', { limit: listed.limit_per_user });
+		if (gift && !hit(`gift-kick:${receiver.id}`, 3, 10 * 60_000)) throw new ShopError('Please logout before purchasing a package');
+	}
 
 	await takeOffline(receiver, disconnectMessage);
 
@@ -214,8 +242,7 @@ export const purchasePackage = async (buyerId: number, packageId: number, receiv
 			if (pack.max_rank && lockedReceiver.rank > pack.max_rank) throw new ShopError(gift ? "The recipient's rank is too high to receive this package" : 'Your rank is too high to purchase this package');
 
 			if (pack.limit_per_user) {
-				const bought = await trx.selectFrom('website_shop_purchases').select((eb) => eb.fn.countAll<number>().as('count')).where('user_id', '=', buyer.id).where('website_shop_package_id', '=', pack.id).executeTakeFirst();
-				if (Number(bought?.count ?? 0) >= pack.limit_per_user) throw new ShopError('You have already purchased this package the maximum number of times (:limit)', { limit: pack.limit_per_user });
+				if ((await receivedCount(trx, lockedReceiver.id, pack.id)) >= pack.limit_per_user) throw new ShopError('You have already purchased this package the maximum number of times (:limit)', { limit: pack.limit_per_user });
 			}
 
 			if (Number(lockedBuyer.website_balance) < pack.price) {

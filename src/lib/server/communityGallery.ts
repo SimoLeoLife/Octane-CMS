@@ -1,5 +1,6 @@
 import { sql } from 'kysely';
 import { db } from './database';
+import { memo } from './memo';
 import { settings } from './settings';
 
 /** The Room Gallery and the fansites list of the community section. */
@@ -22,7 +23,9 @@ export const thumbnailUrl = (pattern: string, roomId: number): string | null =>
 	/^(https?:\/\/|\/)[^\s"'<>()]*$/.test(pattern) && pattern.includes('%thumbnail%') ? pattern.replaceAll('%thumbnail%', String(roomId)) : null;
 
 /** Rooms anyone may see (open, doorbell or password, not invisible), busiest and best rated first. */
-export const roomGallery = async (page: number, perPage = 12) => {
+export const roomGallery = (page: number, perPage = 12) => memo(`rooms:${page}:${perPage}`, 30_000, () => loadRoomGallery(Math.min(Math.max(1, page), 500), perPage));
+
+const loadRoomGallery = async (page: number, perPage: number) => {
 	const [rows, total, values] = await Promise.all([
 		sql<{ id: number; name: string; description: string; users: number; username: string | null; look: string | null }>`
 			SELECT r.id, r.name, r.description, r.users, u.username, u.look FROM rooms r LEFT JOIN users u ON u.id = r.owner_id

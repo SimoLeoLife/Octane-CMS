@@ -4,6 +4,9 @@ import bcrypt from 'bcryptjs';
 /** Laravel's default bcrypt cost; AtomCMS and Polaris read these hashes too. */
 const COST = 12;
 
+/** A hash of nothing anyone types, compared against for unknown names. */
+const DUMMY_HASH = '$2b$12$.diCq0epy8yV/1xzVslCJunEf7EPRlVKokhijON0HIGy4OpOwD7Cu';
+
 const BCRYPT = /^\$2[abxy]\$(\d{2})\$/;
 
 /** A new hash in PHP's $2y$ form, so AtomCMS keeps accepting it. */
@@ -23,6 +26,8 @@ export interface PasswordCheck {
  */
 export const checkPassword = async (password: string, stored: string | null | undefined): Promise<PasswordCheck> => {
 	if (!stored) {
+		// As long as a real check, so the answer time does not tell whether the name exists.
+		await bcrypt.compare(password, DUMMY_HASH);
 		return { valid: false, rehash: false };
 	}
 

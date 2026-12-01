@@ -46,7 +46,7 @@
 	{#if ticket.can.reply}
 		<form method="POST" action="?/reply" use:enhance class="flex flex-col gap-2 rounded-lg bg-white p-5 shadow-sm dark:bg-gray-800 dark:text-gray-200">
 			<label for="content" class="font-semibold">{t()('Reply')}</label>
-			<textarea id="content" name="content" rows="5" minlength="10" maxlength="65000" required class="rounded border-4 border-gray-200 dark:border-gray-700 dark:bg-gray-900"></textarea>
+			<textarea id="content" name="content" rows="5" minlength="10" maxlength="10000" required class="rounded border-4 border-gray-200 dark:border-gray-700 dark:bg-gray-900"></textarea>
 			<PrimaryButton>{t()('Send reply')}</PrimaryButton>
 		</form>
 	{:else if !ticket.open}

@@ -1107,5 +1107,10 @@
     "Have you got a pet yet? Cuddly, loyal and almost brave enough to scare off intruders!": "Har du fået et kæledyr endnu? Nuttet, loyalt og næsten modigt nok til at skræmme ubudne gæster væk!",
     "Have your say": "Sig din mening",
     "Play games with your friends, or build your own and fill your room with players.": "Spil med dine venner, eller byg dit eget spil og fyld dit rum med spillere.",
-    "The help button is :hotel's emergency service: please only use it when you really need help.": "Hjælpeknappen er :hotels nødtjeneste: brug den kun, når du virkelig har brug for hjælp."
+    "The help button is :hotel's emergency service: please only use it when you really need help.": "Hjælpeknappen er :hotels nødtjeneste: brug den kun, når du virkelig har brug for hjælp.",
+    "Refunded": "Refunderet",
+    "Leave the hotel first: payments are checked against your saved balance.": "Forlad hotellet først: betalinger kontrolleres mod din gemte saldo.",
+    "This ticket has reached the maximum number of replies. Please open a new ticket.": "Denne sag har nået det maksimale antal svar. Opret venligst en ny sag.",
+    "You already have :count open tickets. Please wait until staff have answered them.": "Du har allerede :count åbne sager. Vent venligst, til personalet har besvaret dem.",
+    "You already have :count badges waiting for staff. Please wait until they are checked.": "Du har allerede :count badges, der venter på personalet. Vent venligst, til de er kontrolleret."
 }

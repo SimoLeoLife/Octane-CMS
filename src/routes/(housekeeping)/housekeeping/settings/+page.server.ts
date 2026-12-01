@@ -1,6 +1,7 @@
 import { fail } from '@sveltejs/kit';
 import { audit } from '#lib/server/housekeeping/audit.ts';
 import { allPermissions, allSettings, isFlag, isMultiline, savePermissions, saveSettings } from '#lib/server/housekeeping/settings.ts';
+import { isTopRank } from '#lib/server/housekeeping/users.ts';
 import { translate } from '#lib/server/i18n/translate.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -25,7 +26,7 @@ export const actions: Actions = {
 		// An unticked flag sends nothing: count it as 0.
 		for (const key of form.getAll('flags').map(String)) if (!values.has(key)) values.set(key, '0');
 
-		const result = await saveSettings(values);
+		const result = await saveSettings(values, await isTopRank(event.locals.user!.rank));
 
 		if (Object.keys(result.errors).length > 0) return fail(422, { action: 'settings', errors: result.errors });
 
@@ -34,7 +35,7 @@ export const actions: Actions = {
 		return { action: 'settings', success: translate(event.locals.locale, ':count settings saved.', { count: result.changed.length }) };
 	},
 	permissions: async (event) => {
-		const result = await savePermissions(formValues(await event.request.formData(), 'permission:'));
+		const result = await savePermissions(formValues(await event.request.formData(), 'permission:'), event.locals.user!.rank);
 
 		if (Object.keys(result.errors).length > 0) return fail(422, { action: 'permissions', errors: result.errors });
 

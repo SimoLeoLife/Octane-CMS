@@ -1,0 +1,25 @@
+/**
+ * Results of heavy public queries kept for a short while, and one query for many requests at once: a script loading a
+ * page in a loop then costs the database one query per period instead of one per request. At most MAX_ENTRIES
+ * results are kept (the oldest go first).
+ */
+const entries = new Map<string, { until: number; value: Promise<unknown> }>();
+const MAX_ENTRIES = 1000;
+
+export const memo = <T>(key: string, ms: number, load: () => Promise<T>): Promise<T> => {
+	const now = Date.now();
+	const entry = entries.get(key);
+	if (entry && entry.until > now) return entry.value as Promise<T>;
+
+	const value = load();
+	entries.delete(key);
+	entries.set(key, { until: now + ms, value });
+	// A failed query is not kept: the next request tries again.
+	value.catch(() => entries.get(key)?.value === value && entries.delete(key));
+
+	for (const name of entries.keys()) {
+		if (entries.size <= MAX_ENTRIES) break;
+		entries.delete(name);
+	}
+	return value;
+};

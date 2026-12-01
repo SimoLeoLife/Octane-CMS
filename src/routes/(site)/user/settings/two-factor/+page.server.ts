@@ -1,6 +1,7 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import { checkPassword } from '#lib/server/auth/password.ts';
 import { confirmTwoFactor, disableTwoFactor, enableTwoFactor, twoFactorState } from '#lib/server/auth/twoFactorSetup.ts';
+import { endOtherSessions } from '#lib/server/auth/session.ts';
 import { db } from '#lib/server/database.ts';
 import { translate } from '#lib/server/i18n/translate.ts';
 import { hit } from '#lib/server/ratelimit.ts';
@@ -51,6 +52,9 @@ export const actions: Actions = {
 		if (!hit(`confirm-2fa:${me.id}`, 5, 60_000) || !(await confirmTwoFactor(me.id, String((await event.request.formData()).get('code') ?? '')))) {
 			return fail(422, { action: 'confirm', error: t('The provided two factor authentication code was invalid.') });
 		}
+
+		// Sessions from before two-factor (another computer, a stolen cookie) end now: only this one stays.
+		await endOtherSessions(me.id, event.locals.sessionId ?? undefined);
 
 		return { action: 'confirm', success: t('Two-factor authentication has been confirmed.') };
 	},

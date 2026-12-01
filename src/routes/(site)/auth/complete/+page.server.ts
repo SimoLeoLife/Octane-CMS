@@ -6,7 +6,7 @@ import { containsFilteredWord, createPlayer, phpRegex, REGISTRATION_LOOKS, Regis
 import { link, linkedUser } from '#lib/server/auth/social.ts';
 import { clearSignup, pendingSignup } from '#lib/server/auth/socialFlow.ts';
 import { translate } from '#lib/server/i18n/translate.ts';
-import { hit } from '#lib/server/ratelimit.ts';
+import { hit, ipBucket } from '#lib/server/ratelimit.ts';
 import { setting } from '#lib/server/settings.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -69,7 +69,7 @@ export const actions: Actions = {
 		const ip = clientIp(event);
 
 		if (!ip) return failed(400, { registration: 'Your IP address seems to be invalid' });
-		if (!hit(`register:${ip}`, 5, 60_000)) return failed(429, { registration: 'Too many attempts. Please wait a minute and try again.' });
+		if (!hit(`register:${ipBucket(ip)}`, 5, 60_000)) return failed(429, { registration: 'Too many attempts. Please wait a minute and try again.' });
 
 		const errors = validateRegistration(input, phpRegex(await setting('username_regex')));
 

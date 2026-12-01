@@ -1,3 +1,4 @@
+import { memo } from './memo';
 import { db } from './database';
 import { settings } from './settings';
 
@@ -60,25 +61,27 @@ export const rareValue = async (id: number) => {
 	if (!row) return null;
 
 	const values = await settings();
-	const ttl = values.get('enable_caching') === '1' ? (Number(values.get('cache_timer')) || 5) * 60_000 : 0;
+	// Counting holders reads the hotel's whole items table: never more than once every 2 minutes per rare.
+	const ttl = Math.max(2 * 60_000, values.get('enable_caching') === '1' ? (Number(values.get('cache_timer')) || 5) * 60_000 : 0);
 	const cached = holdersCache.get(id);
 	let holders = cached && Date.now() - cached.at < ttl ? cached.rows : null;
 
 	if (!holders) {
+		const itemId = row.item_id;
 		holders =
-			row.item_id === null
+			itemId === null
 				? []
-				: (
+				: await memo(`rare-holders:${id}`, 10_000, async () => (
 						await db()
 							.selectFrom('items as i')
 							.innerJoin('users as u', 'u.id', 'i.user_id')
 							.select(['u.username', 'u.look', (eb) => eb.fn.countAll<number>().as('count')])
-							.where('i.item_id', '=', row.item_id)
+							.where('i.item_id', '=', itemId)
 							.groupBy(['u.id', 'u.username', 'u.look'])
 							.orderBy('count', 'desc')
 							.limit(100)
 							.execute()
-					).map((holder) => ({ username: holder.username, look: holder.look, count: Number(holder.count) }));
+					).map((holder) => ({ username: holder.username, look: holder.look, count: Number(holder.count) })));
 		holdersCache.set(id, { at: Date.now(), rows: holders });
 	}
 

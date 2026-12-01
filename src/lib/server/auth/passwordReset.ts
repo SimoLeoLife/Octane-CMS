@@ -35,6 +35,10 @@ export const requestPasswordReset = async (mail: string, texts: ResetMailTexts):
 
 	if (!user || !hit(`reset-mail:${user.id}`, 3, env.passwordResetMinutes * 60_000)) return;
 
+	// At most one mail a minute per account, also after a restart (the limit above lives in memory).
+	const last = await db().selectFrom('website_password_resets').select('created_at').where('email', '=', user.mail).executeTakeFirst();
+	if (last?.created_at && Date.now() - new Date(last.created_at).getTime() < 60_000) return;
+
 	const token = randomUUID();
 
 	await db().deleteFrom('website_password_resets').where('email', '=', user.mail).execute();

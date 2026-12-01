@@ -1,4 +1,5 @@
 import { sql } from 'kysely';
+import { memo } from './memo';
 import { db } from './database';
 import { settings } from './settings';
 
@@ -31,11 +32,12 @@ export const searchCommunity = async (query: string) => {
 };
 
 /** Rooms with players in them now, fullest first (invisible rooms left out). */
-export const busyRooms = async (limit = 5) =>
+export const busyRooms = (limit = 5) =>
+	memo(`busy-rooms:${limit}`, 30_000, async () =>
 	(
 		await sql<{ id: number; name: string; description: string; users: number; users_max: number; owner_name: string }>`
 			SELECT id, name, description, users, users_max, owner_name FROM rooms WHERE users > 0 AND state <> 'invisible' ORDER BY users DESC, id LIMIT ${limit}`.execute(db())
-	).rows.map((row) => ({ id: row.id, name: row.name, description: row.description, users: Number(row.users), max: Number(row.users_max), owner: row.owner_name }));
+	).rows.map((row) => ({ id: row.id, name: row.name, description: row.description, users: Number(row.users), max: Number(row.users_max), owner: row.owner_name })));
 
 let topCache: { at: number; rows: { username: string; look: string; online: boolean; score: number }[] } | null = null;
 
