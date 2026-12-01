@@ -5,7 +5,7 @@ import { FigureData, FigureMap } from './figureData';
 import { readHab } from './hab';
 import { FigureLibrary } from './library';
 import { parseQuery, queryKey, QueryError } from './params';
-import { decodePng, encodePng, type RgbaImage } from './png';
+import { decodePng, encodeApng, encodePng, type RgbaImage } from './png';
 import { compose, librariesFor, placeSprites } from './render';
 import { double, halve } from './scale';
 import { AvatarStructure } from './structure';
@@ -123,12 +123,27 @@ describe('figure strings', () => {
 	});
 });
 
+describe('animated png', () => {
+	it('writes every frame, looping, and reads back as its first frame', () => {
+		const frame = (value: number): RgbaImage => ({ width: 2, height: 1, data: new Uint8Array([value, 0, 0, 255, 0, value, 0, 255]) });
+		const apng = encodeApng([frame(10), frame(20)], 100);
+		const actl = apng.indexOf('acTL');
+		expect(actl).toBeGreaterThan(0);
+		expect(apng.readUInt32BE(actl + 4)).toBe(2);
+		expect(apng.readUInt32BE(actl + 8)).toBe(0);
+		expect(apng.includes('fdAT')).toBe(true);
+		expect([...decodePng(apng).data]).toEqual([...frame(10).data]);
+		expect(encodeApng([frame(10)], 100).includes('acTL')).toBe(false);
+	});
+});
+
 describe('query', () => {
 	const query = (text: string) => parseQuery(new URLSearchParams(text));
 
 	it('reads Habbo parameters with Habbo defaults', () => {
 		const q = query('figure=hd-180-1&gesture=sml&action=wav,crr=3&size=l&headonly=1');
-		expect(q).toMatchObject({ direction: 2, headDirection: 2, size: 'l', headOnly: true, frame: 0 });
+		expect(q).toMatchObject({ direction: 2, headDirection: 2, size: 'l', headOnly: true, frame: null });
+		expect(query('figure=hd-180-1&action=wav&frame=1').frame).toBe(1);
 		expect(q.actions).toEqual([{ state: 'wave', parameter: '' }, { state: 'cri', parameter: '3' }, { state: 'sml', parameter: '' }]);
 		expect(query('figure=hd-180-1&direction=4').headDirection).toBe(4);
 		expect(query('user=Boss').user).toBe('Boss');

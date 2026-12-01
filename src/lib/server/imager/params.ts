@@ -18,7 +18,8 @@ export interface AvatarQuery {
 	actions: ActionRequest[];
 	size: AvatarSize;
 	headOnly: boolean;
-	frame: number;
+	/** The frame asked for; null when none was: then an animated action is drawn as an animation, as Habbo does. */
+	frame: number | null;
 }
 
 export class QueryError extends Error {}
@@ -100,13 +101,14 @@ export const parseQuery = (params: URLSearchParams): AvatarQuery => {
 
 	const headOnly = ['1', 'true'].includes((params.get('headonly') ?? '').toLowerCase());
 
-	const frameText = params.get('frame') ?? '0';
-	if (!/^\d{1,2}$/.test(frameText) || Number(frameText) > MAX_FRAME) throw new QueryError('frame must be 0-23');
+	const frameText = params.get('frame');
+	if (frameText !== null && frameText !== '' && (!/^\d{1,2}$/.test(frameText) || Number(frameText) > MAX_FRAME)) throw new QueryError('frame must be 0-23');
+	const frame = frameText === null || frameText === '' ? null : Number(frameText);
 
 	const format = (params.get('img_format') ?? 'png').toLowerCase();
 	if (format !== 'png' && format !== 'gif') throw new QueryError('img_format must be png');
 
-	return { figure, user, direction: main, headDirection: head, gesture, actions, size, headOnly, frame: Number(frameText) };
+	return { figure, user, direction: main, headDirection: head, gesture, actions, size, headOnly, frame };
 };
 
 /** The request written in one fixed form, for the cache: two requests that draw the same avatar get the same key. */
@@ -118,5 +120,5 @@ export const queryKey = (query: AvatarQuery, figure: FigureParts): string =>
 		query.actions.map((action) => `${action.state}=${action.parameter}`).join(','),
 		query.size,
 		query.headOnly ? 1 : 0,
-		query.frame
+		query.frame ?? 'all'
 	].join('|');

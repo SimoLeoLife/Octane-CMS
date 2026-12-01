@@ -5,7 +5,7 @@ import { env } from '../env';
 import { FigureData, FigureMap } from './figureData';
 import { FigureLibrary } from './library';
 import type { AvatarQuery } from './params';
-import { encodePng, type RgbaImage } from './png';
+import { encodeApng, encodePng, type RgbaImage } from './png';
 import { compose, librariesFor, placeSprites, type FigureParts } from './render';
 import { double, halve, place } from './scale';
 import { AvatarStructure } from './structure';
@@ -21,7 +21,7 @@ import { AvatarStructure } from './structure';
  */
 
 /** Bumped when the drawing itself changes, so cached images are drawn again. */
-const IMAGER_VERSION = 1;
+const IMAGER_VERSION = 2;
 const MAX_DATA_BYTES = 64 * 1024 * 1024;
 const MAX_LIBRARY_BYTES = 48 * 1024 * 1024;
 const FETCH_TIMEOUT_MS = 15_000;
@@ -198,26 +198,56 @@ const SMALL = {
 	head: { width: 27, height: 30, x: -1, y: -1 }
 };
 
+/** How long each frame of an animation shows: the client's avatar animation speed. */
+const FRAME_MS = 100;
+/** The most frames looked at for an animation (a frame counter past this repeats in every action). */
+const ANIMATION_FRAMES = 24;
+
+const sameImage = (a: RgbaImage, b: RgbaImage) => a.width === b.width && a.height === b.height && Buffer.compare(Buffer.from(a.data.buffer, a.data.byteOffset, a.data.byteLength), Buffer.from(b.data.buffer, b.data.byteOffset, b.data.byteLength)) === 0;
+
+/** The shortest repeating run of frames: [a, b, a, b, ...] gives [a, b]; a still picture gives one frame. */
+const loopOf = (frames: RgbaImage[]): RgbaImage[] => {
+	for (let period = 1; period < frames.length; period++) {
+		if (frames.every((frame, index) => sameImage(frame, frames[index % period]))) return frames.slice(0, period);
+	}
+	return frames;
+};
+
 const draw = async (query: AvatarQuery, figure: FigureParts, data: Gamedata): Promise<Buffer> => {
 	const refs = librariesFor(figure, query.actions, data);
 	const loaded = (await Promise.all(refs.map((ref) => getLibrary(ref.name)))).filter((library): library is FigureLibrary => !!library);
 
-	const { sprites, geometryType } = placeSprites(
-		{ figure, direction: query.direction, headDirection: query.headDirection, actions: query.actions, headOnly: query.headOnly, frame: query.frame },
-		{ ...data, libraries: loaded }
-	);
+	const frameAt = (frame: number): { image: RgbaImage; kind: keyof typeof CANVAS } => {
+		const { sprites, geometryType } = placeSprites(
+			{ figure, direction: query.direction, headDirection: query.headDirection, actions: query.actions, headOnly: query.headOnly, frame },
+			{ ...data, libraries: loaded }
+		);
+		const kind = query.headOnly ? 'head' : geometryType === 'horizontal' ? 'lay' : 'full';
+		const canvas = CANVAS[kind];
+		return { image: compose(sprites, canvas.width, canvas.height, canvas.x, canvas.y), kind };
+	};
 
-	const kind = query.headOnly ? 'head' : geometryType === 'horizontal' ? 'lay' : 'full';
-	const canvas = CANVAS[kind];
-	let image: RgbaImage = compose(sprites, canvas.width, canvas.height, canvas.x, canvas.y);
+	const sized = (image: RgbaImage, kind: keyof typeof CANVAS): RgbaImage => {
+		if (query.size === 'l') return double(image);
+		if (query.size === 's') {
+			const small = SMALL[kind];
+			return place(halve(image), small.width, small.height, small.x, small.y);
+		}
+		return image;
+	};
 
-	if (query.size === 'l') image = double(image);
-	if (query.size === 's') {
-		const small = SMALL[kind];
-		image = place(halve(image), small.width, small.height, small.x, small.y);
+	// A frame asked for, or nothing that moves: one picture.
+	if (query.frame !== null || query.actions.length === 0) {
+		const { image, kind } = frameAt(query.frame ?? 0);
+		return encodePng(sized(image, kind));
 	}
 
-	return encodePng(image);
+	// No frame asked for: every frame of the animation, looped, as Habbo's imager does (a wave waves).
+	const first = frameAt(0);
+	const frames = [first.image];
+	for (let frame = 1; frame < ANIMATION_FRAMES; frame++) frames.push(frameAt(frame).image);
+	const loop = loopOf(frames);
+	return encodeApng(loop.map((image) => sized(image, first.kind)), FRAME_MS);
 };
 
 /** Drawn pictures in memory, least recently used first. */
