@@ -5,9 +5,10 @@ import { env } from '../env';
 import { FigureData, FigureMap } from './figureData';
 import { FigureLibrary } from './library';
 import type { AvatarQuery } from './params';
-import { encodePng, type RgbaImage } from './png';
-import { compose, librariesFor, placeSprites, type FigureParts } from './render';
-import { double, halve, place } from './scale';
+import { drawAvatar } from './draw';
+import { EffectAnimation, EffectMap } from './effects';
+import { encodeApng, encodePng } from './png';
+import { librariesFor, type FigureParts } from './render';
 import { AvatarStructure } from './structure';
 
 /**
@@ -21,7 +22,7 @@ import { AvatarStructure } from './structure';
  */
 
 /** Bumped when the drawing itself changes, so cached images are drawn again. */
-const IMAGER_VERSION = 1;
+const IMAGER_VERSION = 3;
 const MAX_DATA_BYTES = 64 * 1024 * 1024;
 const MAX_LIBRARY_BYTES = 48 * 1024 * 1024;
 const FETCH_TIMEOUT_MS = 15_000;
@@ -64,6 +65,8 @@ interface Gamedata {
 	structure: AvatarStructure;
 	figureData: FigureData;
 	figureMap: FigureMap;
+	/** The effect map, when AVATAR_EFFECTMAP is set and readable; without it effects are left out. */
+	effectMap: EffectMap | null;
 	version: string;
 }
 
@@ -72,14 +75,22 @@ let gamedataLoading: Promise<Gamedata> | null = null;
 let gamedataCheckedAt = 0;
 
 const loadGamedata = async (): Promise<Gamedata> => {
-	const [figureDataBytes, figureMapBytes, actionsBytes] = await Promise.all([
+	const [figureDataBytes, figureMapBytes, actionsBytes, effectMapBytes] = await Promise.all([
 		readSource(env.avatarFigureData, MAX_DATA_BYTES),
 		readSource(env.avatarFigureMap, MAX_DATA_BYTES),
-		env.avatarActions ? readSource(env.avatarActions, MAX_DATA_BYTES) : Promise.resolve(null)
+		env.avatarActions ? readSource(env.avatarActions, MAX_DATA_BYTES) : Promise.resolve(null),
+		// A missing or broken effect map only leaves effects out.
+		env.avatarEffectMap
+			? readSource(env.avatarEffectMap, MAX_DATA_BYTES).catch((error) => {
+					console.warn('[octane-cms] avatar imager: the effect map could not be read:', (error as Error).message);
+					return null;
+				})
+			: Promise.resolve(null)
 	]);
 
 	const hash = createHash('sha256').update(String(IMAGER_VERSION)).update(figureDataBytes).update(figureMapBytes);
 	if (actionsBytes) hash.update(actionsBytes);
+	if (effectMapBytes) hash.update(effectMapBytes);
 	const version = hash.digest('hex').slice(0, 16);
 	if (gamedata?.version === version) return gamedata;
 
@@ -87,13 +98,22 @@ const loadGamedata = async (): Promise<Gamedata> => {
 		structure: new AvatarStructure(actionsBytes ? JSON.parse(actionsBytes.toString('utf8')) : undefined),
 		figureData: new FigureData(JSON.parse(figureDataBytes.toString('utf8'))),
 		figureMap: new FigureMap(JSON.parse(figureMapBytes.toString('utf8'))),
+		effectMap: null,
 		version
 	};
+	if (effectMapBytes) {
+		try {
+			next.effectMap = new EffectMap(JSON.parse(effectMapBytes.toString('utf8')));
+		} catch (error) {
+			console.warn('[octane-cms] avatar imager: the effect map is not readable:', (error as Error).message);
+		}
+	}
 
 	// New figure data can mean new clothes: libraries are read again.
 	libraries.clear();
 	librariesBytes = 0;
 	missingLibraries.clear();
+	animationsOf = new WeakMap();
 	return next;
 };
 
@@ -125,13 +145,17 @@ let librariesBytes = 0;
 const librariesLoading = new Map<string, Promise<FigureLibrary | null>>();
 const missingLibraries = new Map<string, number>();
 
-const librarySource = (name: string): string => {
-	const clothes = env.avatarClothes;
+type LibraryKind = 'clothes' | 'effect';
+
+const librarySource = (name: string, kind: LibraryKind): string => {
+	const clothes = kind === 'effect' ? env.avatarEffects : env.avatarClothes;
 	if (isUrl(clothes)) return clothes.includes('%libname%') ? clothes.replaceAll('%libname%', encodeURIComponent(name)) : `${clothes.replace(/\/+$/, '')}/${encodeURIComponent(name)}.hab`;
 	return join(resolve(clothes), `${name}.hab`);
 };
 
-const getLibrary = async (name: string): Promise<FigureLibrary | null> => {
+const getLibrary = async (libraryName: string, kind: LibraryKind = 'clothes'): Promise<FigureLibrary | null> => {
+	// Clothes and effects can come from different places: kept apart.
+	const name = kind === 'effect' ? `fx:${libraryName}` : libraryName;
 	const loaded = libraries.get(name);
 	if (loaded) {
 		libraries.delete(name);
@@ -142,7 +166,7 @@ const getLibrary = async (name: string): Promise<FigureLibrary | null> => {
 
 	let loading = librariesLoading.get(name);
 	if (!loading) {
-		loading = readSource(librarySource(name), MAX_LIBRARY_BYTES)
+		loading = readSource(librarySource(libraryName, kind), MAX_LIBRARY_BYTES)
 			.then((bytes) => {
 				const library = new FigureLibrary(bytes);
 				libraries.set(name, library);
@@ -185,39 +209,49 @@ const withSlot = async <T>(work: () => Promise<T>): Promise<T> => {
 	}
 };
 
-/** The canvas Habbo uses for each picture, and where the avatar's feet go on it. */
-const CANVAS = {
-	full: { width: 64, height: 110, x: 33, y: 100 },
-	lay: { width: 110, height: 64, x: 25, y: 52 },
-	head: { width: 54, height: 62, x: 28, y: 93 }
-};
-/** Habbo's small pictures and where the halved normal picture sits on them. */
-const SMALL = {
-	full: { width: 33, height: 56, x: -1, y: 1 },
-	lay: { width: 56, height: 33, x: -3, y: 1 },
-	head: { width: 27, height: 30, x: -1, y: -1 }
+/** How long each frame of an animation shows: the client's avatar animation speed. */
+const FRAME_MS = 100;
+
+/** An effect library's animations, read once per library (and figure data). */
+let animationsOf = new WeakMap<FigureLibrary, EffectAnimation[]>();
+
+const animationsIn = (library: FigureLibrary, structure: AvatarStructure): EffectAnimation[] => {
+	let list = animationsOf.get(library);
+	if (!list) {
+		list = [];
+		for (const [key, raw] of Object.entries(library.animations ?? {})) {
+			const animation = new EffectAnimation(raw, (id) => structure.actionById(id));
+			// The animation's own name (fx.4, dance.1); the manifest's key when it has none.
+			list.push(animation.name ? animation : new EffectAnimation({ ...(raw as object), name: key }, (id) => structure.actionById(id)));
+		}
+		animationsOf.set(library, list);
+	}
+	return list;
 };
 
 const draw = async (query: AvatarQuery, figure: FigureParts, data: Gamedata): Promise<Buffer> => {
 	const refs = librariesFor(figure, query.actions, data);
 	const loaded = (await Promise.all(refs.map((ref) => getLibrary(ref.name)))).filter((library): library is FigureLibrary => !!library);
 
-	const { sprites, geometryType } = placeSprites(
-		{ figure, direction: query.direction, headDirection: query.headDirection, actions: query.actions, headOnly: query.headOnly, frame: query.frame },
-		{ ...data, libraries: loaded }
-	);
-
-	const kind = query.headOnly ? 'head' : geometryType === 'horizontal' ? 'lay' : 'full';
-	const canvas = CANVAS[kind];
-	let image: RgbaImage = compose(sprites, canvas.width, canvas.height, canvas.x, canvas.y);
-
-	if (query.size === 'l') image = double(image);
-	if (query.size === 's') {
-		const small = SMALL[kind];
-		image = place(halve(image), small.width, small.height, small.x, small.y);
+	// Effects and dances: their libraries from the effect map; their animations by name, their art searched with the clothes.
+	const animations = new Map<string, EffectAnimation>();
+	if (data.effectMap) {
+		for (const action of query.actions) {
+			if (action.state !== 'fx' && action.state !== 'dance') continue;
+			const key = `${action.state}.${action.parameter || '1'}`;
+			const effectLibraries = (await Promise.all(data.effectMap.librariesOf(key).map((name) => getLibrary(name, 'effect')))).filter((library): library is FigureLibrary => !!library);
+			for (const library of effectLibraries) {
+				loaded.push(library);
+				for (const animation of animationsIn(library, data.structure)) if (!animations.has(animation.name)) animations.set(animation.name, animation);
+			}
+		}
 	}
 
-	return encodePng(image);
+	const frames = drawAvatar(
+		{ figure, direction: query.direction, headDirection: query.headDirection, actions: query.actions, headOnly: query.headOnly, frame: query.frame, size: query.size },
+		{ ...data, libraries: loaded, animations }
+	);
+	return frames.length > 1 ? encodeApng(frames, FRAME_MS) : encodePng(frames[0]);
 };
 
 /** Drawn pictures in memory, least recently used first. */

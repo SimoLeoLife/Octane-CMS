@@ -5,7 +5,9 @@ import { FigureData, FigureMap } from './figureData';
 import { readHab } from './hab';
 import { FigureLibrary } from './library';
 import { parseQuery, queryKey, QueryError } from './params';
-import { decodePng, encodePng, type RgbaImage } from './png';
+import { decodePng, encodeApng, encodePng, type RgbaImage } from './png';
+import { drawAvatar } from './draw';
+import { EffectAnimation, EffectMap } from './effects';
 import { compose, librariesFor, placeSprites } from './render';
 import { double, halve } from './scale';
 import { AvatarStructure } from './structure';
@@ -123,12 +125,27 @@ describe('figure strings', () => {
 	});
 });
 
+describe('animated png', () => {
+	it('writes every frame, looping, and reads back as its first frame', () => {
+		const frame = (value: number): RgbaImage => ({ width: 2, height: 1, data: new Uint8Array([value, 0, 0, 255, 0, value, 0, 255]) });
+		const apng = encodeApng([frame(10), frame(20)], 100);
+		const actl = apng.indexOf('acTL');
+		expect(actl).toBeGreaterThan(0);
+		expect(apng.readUInt32BE(actl + 4)).toBe(2);
+		expect(apng.readUInt32BE(actl + 8)).toBe(0);
+		expect(apng.includes('fdAT')).toBe(true);
+		expect([...decodePng(apng).data]).toEqual([...frame(10).data]);
+		expect(encodeApng([frame(10)], 100).includes('acTL')).toBe(false);
+	});
+});
+
 describe('query', () => {
 	const query = (text: string) => parseQuery(new URLSearchParams(text));
 
 	it('reads Habbo parameters with Habbo defaults', () => {
 		const q = query('figure=hd-180-1&gesture=sml&action=wav,crr=3&size=l&headonly=1');
-		expect(q).toMatchObject({ direction: 2, headDirection: 2, size: 'l', headOnly: true, frame: 0 });
+		expect(q).toMatchObject({ direction: 2, headDirection: 2, size: 'l', headOnly: true, frame: null });
+		expect(query('figure=hd-180-1&action=wav&frame=1').frame).toBe(1);
 		expect(q.actions).toEqual([{ state: 'wave', parameter: '' }, { state: 'cri', parameter: '3' }, { state: 'sml', parameter: '' }]);
 		expect(query('figure=hd-180-1&direction=4').headDirection).toBe(4);
 		expect(query('user=Boss').user).toBe('Boss');
@@ -145,7 +162,7 @@ describe('query', () => {
 	});
 
 	it('refuses what it does not understand', () => {
-		for (const bad of ['', 'user=', 'figure=hd-180-1&user=x', 'figure=hd-180-1&direction=8', 'figure=hd-180-1&direction=-1', 'figure=hd-180-1&gesture=dance', 'figure=hd-180-1&action=fly', 'figure=hd-180-1&action=crr=abc', 'figure=hd-180-1&action=wav=1', 'figure=hd-180-1&size=xl', 'figure=hd-180-1&frame=99', 'figure=hd-180-1&img_format=svg', 'user=a/b', 'figure=hd-180-1&action=std,std,std,std,std,std']) {
+		for (const bad of ['', 'user=', 'figure=hd-180-1&user=x', 'figure=hd-180-1&direction=8', 'figure=hd-180-1&direction=-1', 'figure=hd-180-1&gesture=dance', 'figure=hd-180-1&action=fly', 'figure=hd-180-1&action=crr=abc', 'figure=hd-180-1&action=wav=1', 'figure=hd-180-1&size=xl', 'figure=hd-180-1&frame=999', 'figure=hd-180-1&effect=abc', 'figure=hd-180-1&dance=12', 'figure=hd-180-1&img_format=svg', 'user=a/b', 'figure=hd-180-1&action=std,std,std,std,std,std']) {
 			expect(() => query(bad), bad).toThrow(QueryError);
 		}
 	});
@@ -190,5 +207,89 @@ describe('sizes', () => {
 		expect(double(image).width).toBe(6);
 		expect(pixel(double(image), 5, 5)).toEqual([0, 0, 0, 255]);
 		expect(halve(solid(64, 110, [200, 100, 50, 255]))).toMatchObject({ width: 32, height: 55 });
+	});
+});
+
+describe('effects', () => {
+	/** An effect library: a 6 x 2 red board (member "board") and the animation given. */
+	const effectLibrary = (animation: object) => {
+		const sheet = solid(6, 2, [255, 0, 0, 255]);
+		const manifest = {
+			documentClass: 'fx_lib',
+			assets: { h_board_0_0: { x: -10, y: -5 } },
+			spritesheet: { frames: { fx_lib_h_board_0_0: { frame: { x: 0, y: 0, w: 6, h: 2 } } }, meta: { image: 'fx_lib.png' } },
+			animations: { 'fx.4': { name: 'fx.4', ...animation } }
+		};
+		return new FigureLibrary(hab('fx_lib', [{ name: 'fx_lib.json', bytes: Buffer.from(JSON.stringify(manifest)) }, { name: 'fx_lib.png', bytes: encodePng(sheet) }]));
+	};
+
+	const drawWith = (animation: object, frame: number | null, extra: { size?: 's' | 'n' | 'l'; effect?: string } = {}) => {
+		const library = effectLibrary(animation);
+		const animations = new Map(Object.entries(library.animations ?? {}).map(([name, raw]) => [name, new EffectAnimation(raw, (id) => structure.actionById(id))]));
+		return drawAvatar(
+			{ figure: parseFigure('hd-180-1')!, direction: 2, headDirection: 2, actions: [{ state: 'fx', parameter: extra.effect ?? '4' }], headOnly: false, frame, size: extra.size ?? 'n' },
+			{ structure, figureData, figureMap, libraries: [testLibrary(), library], animations }
+		);
+	};
+
+	const board = { sprites: [{ id: 'board', member: 'board' }] };
+
+	it('reads the effect map by type and id, with plain library names only', () => {
+		const map = new EffectMap({ effects: [{ id: '4', lib: 'Fireworks' }, { id: '1', lib: 'Dance1', type: 'dance' }, { id: '5', lib: '../evil' }, { id: '4', lib: 'FireworksExtra', type: 'fx' }] });
+		expect(map.librariesOf('fx.4')).toEqual(['Fireworks', 'FireworksExtra']);
+		expect(map.librariesOf('dance.1')).toEqual(['Dance1']);
+		expect(map.librariesOf('fx.5')).toEqual([]);
+		expect(() => new EffectMap({})).toThrow();
+	});
+
+	it('reads effect and dance from the address', () => {
+		const q = parseQuery(new URLSearchParams('figure=hd-180-1&effect=004&dance=2'));
+		expect(q.actions).toEqual([{ state: 'fx', parameter: '4' }, { state: 'dance', parameter: '2' }]);
+		expect(parseQuery(new URLSearchParams('figure=hd-180-1&effect=0')).actions).toEqual([]);
+	});
+
+	it('draws the effect sprite where the room puts it, in front of the avatar', () => {
+		const [image] = drawWith(board, 0);
+		expect(image.width).toBe(64);
+		expect(image.height).toBe(110);
+		// Asset offset (-10, -5): 10 right of the canvas edge (the feet at x 32 less the room's 32), 5 below the feet.
+		expect(pixel(image, 10, 105)).toEqual([255, 0, 0, 255]);
+		expect(pixel(image, 15, 106)).toEqual([255, 0, 0, 255]);
+		expect(pixel(image, 16, 105)[3]).toBe(0);
+	});
+
+	it('draws a sprite with a negative z behind the avatar, and leaves out an effect that is not loaded', () => {
+		// Moved onto the body (x 18-23, y 42-43; the body is x 20-23, y 40-45).
+		const behind = drawWith({ sprites: [{ id: 'board', member: 'board', directionList: [{ id: 2, dx: 8, dy: -63, dz: -1 }] }] }, 0)[0];
+		const inFront = drawWith({ sprites: [{ id: 'board', member: 'board', directionList: [{ id: 2, dx: 8, dy: -63, dz: 1 }] }] }, 0)[0];
+		const plain = draw('hd-180-1');
+		expect(pixel(plain, 21, 42)[3]).toBe(255);
+		expect(pixel(behind, 21, 42)).toEqual(pixel(plain, 21, 42));
+		expect(pixel(inFront, 21, 42)).toEqual([255, 0, 0, 255]);
+		expect(pixel(behind, 18, 42)).toEqual([255, 0, 0, 255]);
+		expect(drawWith(board, 0, { effect: '9' })[0]).toEqual(plain);
+	});
+
+	it('grows the canvas for a sprite past its edge', () => {
+		const [image] = drawWith({ sprites: [{ id: 'board', member: 'board', directionList: [{ id: 2, dx: -30, dy: 0 }] }] }, 0);
+		expect(image.width).toBe(84);
+		expect(pixel(image, 0, 105)).toEqual([255, 0, 0, 255]);
+		expect(drawWith({ sprites: [{ id: 'board', member: 'board', directionList: [{ id: 2, dx: -30, dy: 0 }] }] }, 0, { size: 's' })[0].width).toBe(42);
+	});
+
+	it('moves body parts frame by frame and loops the animation', () => {
+		const frames = drawWith({ frames: [{ bodyparts: [{ id: 'torso', action: 'Default', dy: -3 }] }, { bodyparts: [{ id: 'torso', action: 'Default' }] }] }, null);
+		expect(frames).toHaveLength(2);
+		const plain = opaque(draw('hd-180-1'));
+		expect(opaque(frames[1])).toEqual(plain);
+		expect(opaque(frames[0])).toEqual(plain.map(([x, y]) => [x, y - 3]).sort((a, b) => a[1] - b[1] || a[0] - b[0]));
+	});
+
+	it('tints the avatar, not the effect sprites', () => {
+		const [image] = drawWith({ ...board, avatars: [{ ink: 37, foreground: '#FFFFFF', background: '#000000' }] }, 0);
+		const plain = draw('hd-180-1');
+		const [x, y] = opaque(plain)[0];
+		expect(pixel(image, x, y)[3]).toBe(Math.round(pixel(plain, x, y)[3] / 2));
+		expect(pixel(image, 10, 105)).toEqual([255, 0, 0, 255]);
 	});
 });

@@ -39,6 +39,8 @@ export class FigureLibrary {
 	readonly name: string;
 	/** Bytes this library keeps in memory (the decoded sheet), for the library cache's budget. */
 	readonly size: number;
+	/** An effect library's animations (by name), as the manifest has them; null for clothes. */
+	readonly animations: Record<string, unknown> | null;
 	private readonly sheet: RgbaImage;
 	private readonly frames = new Map<string, Frame>();
 	private readonly assets = new Map<string, AssetEntry>();
@@ -49,17 +51,20 @@ export class FigureLibrary {
 		const { name, entries } = readHab(bundle);
 		const json = entries.find((entry) => entry.name.endsWith('.json'));
 		const png = entries.find((entry) => entry.name.endsWith('.png'));
-		if (!json || !png) throw new Error('library without manifest or sprite sheet');
+		// An effect library can be only an animation (the dances): no sprite sheet then.
+		if (!json) throw new Error('library without manifest');
 
 		const manifest = JSON.parse(json.bytes.toString('utf8')) as {
 			documentClass?: string;
 			assets?: Record<string, { x?: number; y?: number; source?: string; flipH?: boolean }>;
 			aliases?: Record<string, { link?: string }>;
 			spritesheet?: { frames?: Record<string, { frame?: Frame; rotated?: boolean }> };
+			animations?: Record<string, unknown>;
 		};
 
 		this.name = String(manifest.documentClass || name);
-		this.sheet = decodePng(png.bytes);
+		this.sheet = png ? decodePng(png.bytes) : { width: 0, height: 0, data: new Uint8Array(0) };
+		this.animations = manifest.animations && typeof manifest.animations === 'object' ? manifest.animations : null;
 		this.size = this.sheet.data.length;
 
 		const prefix = `${this.name}_`;

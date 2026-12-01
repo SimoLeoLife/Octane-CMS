@@ -160,8 +160,8 @@ const chunk = (type: string, body: Uint8Array): Buffer => {
 	return Buffer.concat([head, body, crc]);
 };
 
-/** An 8-bit RGBA PNG, every row with the filter that compresses best of none, sub and up. */
-export const encodePng = (image: RgbaImage): Buffer => {
+/** The filtered, deflated pixel rows of an 8-bit RGBA image: every row with the filter that compresses best of none, sub and up. */
+const imageData = (image: RgbaImage): Buffer => {
 	const { width, height, data } = image;
 	const stride = width * 4;
 	const raw = Buffer.alloc((stride + 1) * height);
@@ -194,11 +194,58 @@ export const encodePng = (image: RgbaImage): Buffer => {
 		}
 	}
 
+	return deflateSync(raw, { level: 9 });
+};
+
+const imageHeader = (width: number, height: number): Buffer => {
 	const header = Buffer.alloc(13);
 	header.writeUInt32BE(width, 0);
 	header.writeUInt32BE(height, 4);
 	header[8] = 8;
 	header[9] = 6;
+	return header;
+};
 
-	return Buffer.concat([SIGNATURE, chunk('IHDR', header), chunk('IDAT', deflateSync(raw, { level: 9 })), chunk('IEND', new Uint8Array(0))]);
+/** An 8-bit RGBA PNG. */
+export const encodePng = (image: RgbaImage): Buffer =>
+	Buffer.concat([SIGNATURE, chunk('IHDR', imageHeader(image.width, image.height)), chunk('IDAT', imageData(image)), chunk('IEND', new Uint8Array(0))]);
+
+/**
+ * An animated PNG (APNG) that loops forever: every frame the full canvas, shown for `delayMs`, cleared before the next
+ * one. Browsers play it like a GIF; a viewer without APNG shows the first frame. All frames must be the same size.
+ */
+export const encodeApng = (frames: RgbaImage[], delayMs: number): Buffer => {
+	if (frames.length < 2) return encodePng(frames[0]);
+	const { width, height } = frames[0];
+	if (frames.some((frame) => frame.width !== width || frame.height !== height)) throw new Error('APNG frames differ in size');
+
+	const control = Buffer.alloc(8);
+	control.writeUInt32BE(frames.length, 0);
+	control.writeUInt32BE(0, 4);
+
+	const parts = [SIGNATURE, chunk('IHDR', imageHeader(width, height)), chunk('acTL', control)];
+	let sequence = 0;
+	frames.forEach((frame, index) => {
+		const fc = Buffer.alloc(26);
+		fc.writeUInt32BE(sequence++, 0);
+		fc.writeUInt32BE(width, 4);
+		fc.writeUInt32BE(height, 8);
+		fc.writeUInt32BE(0, 12);
+		fc.writeUInt32BE(0, 16);
+		fc.writeUInt16BE(delayMs, 20);
+		fc.writeUInt16BE(1000, 22);
+		fc[24] = 1; // dispose: clear to transparent
+		fc[25] = 0; // blend: replace
+		parts.push(chunk('fcTL', fc));
+
+		const data = imageData(frame);
+		if (index === 0) parts.push(chunk('IDAT', data));
+		else {
+			const sequenceNumber = Buffer.alloc(4);
+			sequenceNumber.writeUInt32BE(sequence++, 0);
+			parts.push(chunk('fdAT', Buffer.concat([sequenceNumber, data])));
+		}
+	});
+	parts.push(chunk('IEND', new Uint8Array(0)));
+	return Buffer.concat(parts);
 };

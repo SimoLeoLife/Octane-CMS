@@ -111,6 +111,11 @@
 	letter-spacing: 0.3px;
 }
 
+/* The online count (or the empty-hotel joke) for players: smaller, so it fits on one line. */
+.hb-tagline-online {
+	font-size: 22px;
+}
+
 .hb-top-end {
 	display: flex;
 	align-items: center;
@@ -849,6 +854,10 @@
 @media (max-width: 1023px) {
 	.hb-tagline {
 		font-size: 18px;
+	}
+
+	.hb-tagline-online {
+		font-size: 16px;
 	}
 
 	.hb-hero-inner {

@@ -117,6 +117,10 @@ class Geometry {
 		return this.avatarSets.get(avatarSet)?.main ?? false;
 	}
 
+	hasBodyPart(geometryType: string, bodyPartId: string): boolean {
+		return !!this.types.get(geometryType)?.has(bodyPartId);
+	}
+
 	bodyPartOfItem(geometryType: string, itemId: string): GeometryBodyPart | null {
 		return this.itemToBodyPart.get(geometryType)?.get(itemId) ?? null;
 	}
@@ -150,11 +154,13 @@ class Geometry {
 	 * AvatarModelGeometry.getParts: the body part's items in drawing order. As in AIR (and the renderer), the items
 	 * are turned by the direction number itself, not its angle.
 	 */
-	partsOf(geometryType: string, bodyPartId: string, direction: number): string[] {
+	partsOf(geometryType: string, bodyPartId: string, direction: number, added: string[] = []): string[] {
 		const bodyPart = this.types.get(geometryType)?.get(bodyPartId);
 		if (!bodyPart) return [];
 
-		return bodyPart.items
+		// Parts an effect adds sit at the body part's centre (GeometryBodyPart.addPart: a point with radius 0.01).
+		const items = added.length ? [...bodyPart.items, ...added.map((id) => ({ id, point: { x: 0, y: 0, z: 0 }, radius: 0.01 }))] : bodyPart.items;
+		return items
 			.map((item) => ({ id: item.id, distance: distance(item.point, item.radius, direction, this.camera) }))
 			.sort((a, b) => a.distance - b.distance)
 			.map((item) => item.id);
@@ -176,6 +182,8 @@ export interface ActionDefinition {
 	params: Map<string, string>;
 	defaultParameter: string;
 	canvasOffsets: Map<string, number[]>;
+	/** Per parameter (an effect id): what else it prevents, and whether the head may still turn. */
+	types: Map<string, { prevents: string[]; preventHeadTurn: boolean }>;
 }
 
 const readAction = (raw: Record<string, unknown>): ActionDefinition => {
@@ -199,7 +207,12 @@ const readAction = (raw: Record<string, unknown>): ActionDefinition => {
 		preventHeadTurn: !!raw.preventHeadTurn,
 		params,
 		defaultParameter,
-		canvasOffsets: new Map()
+		canvasOffsets: new Map(),
+		types: new Map(
+			((raw.types as { id?: unknown; prevents?: unknown; preventHeadTurn?: unknown }[] | undefined) ?? [])
+				.filter((type) => type?.id !== undefined)
+				.map((type) => [String(type.id), { prevents: Array.isArray(type.prevents) ? type.prevents.map(String) : [], preventHeadTurn: !!type.preventHeadTurn }])
+		)
 	};
 };
 
@@ -256,6 +269,7 @@ export class AvatarStructure {
 	private readonly partDefinitions = new Map<string, { flippedSetType: string | null; appendToFigure: boolean }>();
 	private readonly activePartSets = new Map<string, string[]>();
 	private readonly actions = new Map<string, ActionDefinition>();
+	private readonly actionsById = new Map<string, ActionDefinition>();
 	private readonly animations = new Map<string, AnimationAction>();
 	readonly defaultAction: ActionDefinition;
 
@@ -292,6 +306,7 @@ export class AvatarStructure {
 			if (action.state === 'std') action.isDefault = true;
 			this.actions.set(action.state, action);
 			this.actions.set(action.state.toLowerCase(), action);
+			this.actionsById.set(action.id, action);
 		}
 		for (const entry of root?.actionOffsets ?? []) {
 			const action = this.actionByState(entry.action);
@@ -304,6 +319,11 @@ export class AvatarStructure {
 
 	actionByState(state: string): ActionDefinition | null {
 		return this.actions.get(state) ?? this.actions.get(state.toLowerCase()) ?? null;
+	}
+
+	/** An action by its id (Default, Wave, CarryItem, ...), as effect animations name them. */
+	actionById(id: string): ActionDefinition | null {
+		return this.actionsById.get(id) ?? null;
 	}
 
 	activeParts(action: ActionDefinition): string[] {
