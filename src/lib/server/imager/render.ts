@@ -451,6 +451,26 @@ const collectBodyPartData = (direction: number, containers: PartContainer[], fra
 	}
 };
 
+/** One sprite as a picture of its whole (untrimmed) size, mirrored if asked, without its colour. */
+export const spriteImage = (sprite: Sprite, flipH: boolean): RgbaImage => {
+	const width = Math.max(1, sprite.width);
+	const height = Math.max(1, sprite.height);
+	const data = new Uint8Array(width * height * 4);
+	const sheet = sprite.sheet.data;
+	const sheetWidth = sprite.sheet.width;
+	for (let sy = 0; sy < sprite.cropHeight; sy++) {
+		const ty = sprite.trimY + sy;
+		if (ty >= height) continue;
+		for (let sx = 0; sx < sprite.cropWidth; sx++) {
+			const tx = flipH ? width - 1 - (sprite.trimX + sx) : sprite.trimX + sx;
+			if (tx < 0 || tx >= width) continue;
+			const from = ((sprite.y + sy) * sheetWidth + sprite.x + sx) * 4;
+			data.set(sheet.subarray(from, from + 4), (ty * width + tx) * 4);
+		}
+	}
+	return { width, height, data };
+};
+
 /** Draws the placed sprites onto a canvas with the avatar's origin at (originX, originY). Colour is AIR's multiply. */
 export const compose = (sprites: PlacedSprite[], width: number, height: number, originX: number, originY: number, onto?: RgbaImage): RgbaImage => {
 	const data = onto && onto.width === width && onto.height === height ? onto.data : new Uint8Array(width * height * 4);

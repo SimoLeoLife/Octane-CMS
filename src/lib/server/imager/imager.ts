@@ -22,7 +22,7 @@ import { AvatarStructure } from './structure';
  */
 
 /** Bumped when the drawing itself changes, so cached images are drawn again. */
-const IMAGER_VERSION = 4;
+const IMAGER_VERSION = 5;
 const MAX_DATA_BYTES = 64 * 1024 * 1024;
 const MAX_LIBRARY_BYTES = 48 * 1024 * 1024;
 const FETCH_TIMEOUT_MS = 15_000;
