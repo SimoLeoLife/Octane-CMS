@@ -72,7 +72,8 @@ export const avatarImageResponse = async (event: RequestEvent): Promise<Response
 			// A look by name can change: shorter there.
 			'cache-control': query.user ? 'public, max-age=300' : 'public, max-age=86400, stale-while-revalidate=604800',
 			'x-content-type-options': 'nosniff',
-			'content-security-policy': "default-src 'none'",
+			// Nothing runs; the browser's own image viewer (opening the address directly) may style itself and show the image.
+			'content-security-policy': "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox",
 			'cross-origin-resource-policy': 'cross-origin',
 			'access-control-allow-origin': '*'
 		};
