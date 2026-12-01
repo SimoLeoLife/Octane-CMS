@@ -116,6 +116,8 @@
     "Join server": "Bli med på serveren",
     "Session logs": "Øktlogg",
     ":online :hotel online": ":online :hotel pålogget",
+    ":online Online": ":online pålogget",
+    "Only the furni is online right now...": "Akkurat nå er det bare møblene som er pålogget...",
     "Flash client": "Flash-klient",
     "AIR client": "AIR-klient",
     "Open AIR client": "Åpne AIR-klient",

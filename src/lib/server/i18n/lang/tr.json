@@ -113,6 +113,8 @@
     "Discord": "Discord",
     "Session logs": "Oturum kayıtları",
     ":online :hotel online": ":online :hotel çevrimiçi",
+    ":online Online": ":online Çevrimiçi",
+    "Only the furni is online right now...": "Şu an sadece mobilyalar çevrimiçi...",
     "Flash client": "Flash istemcisi",
     "AIR client": "AIR istemcisi",
     "Open AIR client": "AIR istemcisini aç",

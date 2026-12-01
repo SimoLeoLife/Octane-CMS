@@ -113,6 +113,8 @@
     "Discord": "Discord",
     "Session logs": "Kirjautumiset",
     ":online :hotel online": ":online hahmoa paikalla",
+    ":online Online": ":online paikalla",
+    "Only the furni is online right now...": "Juuri nyt vain kalusteet ovat paikalla...",
     "Flash client": "Flash",
     "AIR client": "AIR",
     "Open AIR client": "Avaa AIR-asiakasohjelma",
