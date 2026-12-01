@@ -36,17 +36,33 @@ export const draggable = (element: HTMLElement, id: string) => {
 	let drag: { pointerId: number; startX: number; startY: number; originX: number; originY: number } | null = null;
 	const handle = element.querySelector<HTMLElement>('.login-drag-handle') ?? element;
 
+	/**
+	 * Whole pixels: a window centred with translate(-50%) lands on a half pixel when its size is odd, and its pixel
+	 * font then looks blurred. This small shift (never stored) puts it back on the pixel grid.
+	 */
+	let snap = { x: 0, y: 0 };
+	const write = () => {
+		element.style.setProperty('--login-drag-x', `${offset.x + snap.x}px`);
+		element.style.setProperty('--login-drag-y', `${offset.y + snap.y}px`);
+	};
+	const resnap = () => {
+		snap = { x: 0, y: 0 };
+		write();
+		const rect = element.getBoundingClientRect();
+		snap = { x: Math.round(rect.left) - rect.left, y: Math.round(rect.top) - rect.top };
+		write();
+	};
+
 	const apply = (next: { x: number; y: number }) => {
 		offset = next;
-		element.style.setProperty('--login-drag-x', `${next.x}px`);
-		element.style.setProperty('--login-drag-y', `${next.y}px`);
+		resnap();
 	};
 
 	const clamp = (next: { x: number; y: number }) => {
 		const rect = element.getBoundingClientRect();
 		if (!rect.width || !rect.height) return next;
-		const baseLeft = rect.left - offset.x;
-		const baseTop = rect.top - offset.y;
+		const baseLeft = rect.left - offset.x - snap.x;
+		const baseTop = rect.top - offset.y - snap.y;
 		const minX = VIEWPORT_MARGIN - baseLeft;
 		const maxX = window.innerWidth - rect.width - VIEWPORT_MARGIN - baseLeft;
 		const minY = VIEWPORT_MARGIN - baseTop;
@@ -86,10 +102,15 @@ export const draggable = (element: HTMLElement, id: string) => {
 	const keepOnScreen = () => {
 		const clamped = clamp(offset);
 		if (clamped.x !== offset.x || clamped.y !== offset.y) apply(clamped);
+		else resnap();
 	};
 
 	apply(offset);
 	requestAnimationFrame(keepOnScreen);
+	// A new size (the next news item, a font that arrived) can move the window off the grid again.
+	const resized = new ResizeObserver(() => resnap());
+	resized.observe(element);
+	document.fonts?.ready.then(resnap);
 	handle.addEventListener('pointerdown', down);
 	handle.addEventListener('pointermove', move);
 	handle.addEventListener('pointerup', up);
@@ -105,6 +126,7 @@ export const draggable = (element: HTMLElement, id: string) => {
 			handle.removeEventListener('pointercancel', up);
 			handle.removeEventListener('dblclick', reset);
 			window.removeEventListener('resize', keepOnScreen);
+			resized.disconnect();
 		}
 	};
 };

@@ -1,0 +1,24 @@
+/* simple-theme: the news article window (Read more in Hotel News), in the colours of the client's news window. */
+.octane-login-view .simple-article-dialog { width: min(640px, calc(100vw - 32px)); }
+.octane-login-view .simple-article { gap: 8px; max-height: min(70vh, 620px); overflow-y: auto; color: rgb(10, 46, 69); }
+.octane-login-view .simple-article-image { display: flex; justify-content: center; border: 2px solid rgb(63, 106, 133); border-radius: 4px; overflow: hidden; background: linear-gradient(rgb(207, 225, 238) 0%, rgb(168, 197, 214) 100%); }
+.octane-login-view .simple-article-image img { max-width: 100%; max-height: 240px; display: block; image-rendering: pixelated; }
+.octane-login-view .simple-article-title { margin: 0; font-weight: 800; font-size: 17px; line-height: 1.25; text-shadow: rgba(255, 255, 255, 0.5) 0 1px; border-bottom: 1px dashed rgba(63, 106, 133, 0.4); padding-bottom: 4px; }
+.octane-login-view .simple-article-meta { display: flex; align-items: center; gap: 6px; font-size: 12px; color: rgb(16, 62, 93); }
+.octane-login-view .simple-article-meta img { height: 30px; image-rendering: pixelated; }
+.octane-login-view .simple-article-text { font-size: 13px; line-height: 1.5; color: rgb(16, 62, 93); word-break: break-word; }
+.octane-login-view .simple-article-text :where(p, ul, ol, blockquote, pre, table) { margin: 0 0 8px; }
+.octane-login-view .simple-article-text :where(ul) { list-style: disc; padding-left: 20px; }
+.octane-login-view .simple-article-text :where(ol) { list-style: decimal; padding-left: 20px; }
+.octane-login-view .simple-article-text :where(h1, h2, h3, h4) { margin: 10px 0 6px; font-weight: 800; font-size: 15px; }
+.octane-login-view .simple-article-text :where(a) { color: rgb(29, 107, 143); text-decoration: underline; }
+.octane-login-view .simple-article-text :where(img) { max-width: 100%; height: auto; image-rendering: pixelated; }
+.octane-login-view .simple-article-text :where(strong, b) { font-weight: 700; }
+.octane-login-view .simple-article-text :where(em, i) { font-style: italic; }
+/* One font, as in the news window: the client's pixel font for the title, the details and the whole text. */
+.octane-login-view .simple-article-title,
+.octane-login-view .simple-article-meta,
+.octane-login-view .simple-article-meta *,
+.octane-login-view .simple-article-text,
+.octane-login-view .simple-article-text * { font-family: Volter, "Volter (Goldfish)", monospace; }
+.octane-login-view .simple-article-title { font-size: 15px; }

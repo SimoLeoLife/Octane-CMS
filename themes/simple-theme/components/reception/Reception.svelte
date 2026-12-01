@@ -7,6 +7,7 @@
 	import type { LayoutData } from '#lib/theme.ts';
 	import type { Snippet } from 'svelte';
 	import { draggable } from './draggable';
+	import ArticleWindow from './ArticleWindow.svelte';
 	import NewsWindow, { type NewsItem } from './NewsWindow.svelte';
 	import T from './T.svelte';
 
@@ -55,6 +56,8 @@
 	});
 
 	let missing = $state<string[]>([]);
+	/** The news article open in its window (Read more), also from /?article=<slug>. */
+	let reading = $state<string | null>(page.url.searchParams.get('article'));
 
 	const dragHint = $derived(t('Drag to move, double-click to reset'));
 
@@ -82,7 +85,7 @@
 		{/if}
 	{/each}
 
-	<NewsWindow items={news} {dragHint} />
+	<NewsWindow items={news} {dragHint} onread={(slug) => (reading = slug)} />
 
 	<div class="login-language-picker octane-card-shell" use:draggable={'language'}>
 		<div class="login-language-header octane-card-header-shell login-drag-handle" title={dragHint}>
@@ -175,4 +178,6 @@
 	</div>
 
 	{@render children?.()}
+
+	{#if reading}<ArticleWindow slug={reading} imager={data.site.avatarImager} onclose={() => (reading = null)} />{/if}
 </div>

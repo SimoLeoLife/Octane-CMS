@@ -13,10 +13,12 @@
 		closeLabel,
 		dialogClass = '',
 		closeHref = '/',
+		onclose,
 		children
-	}: { title: string; titleId: string; closeLabel: string; dialogClass?: string; closeHref?: string; children: Snippet } = $props();
+	}: { title: string; titleId: string; closeLabel: string; dialogClass?: string; closeHref?: string; onclose?: () => void; children: Snippet } = $props();
 
-	const close = () => goto(closeHref);
+	/** Back to the reception page, or (`onclose`) just closing a window on the page. */
+	const close = () => (onclose ? onclose() : goto(closeHref));
 </script>
 
 <svelte:window onkeydown={(event) => event.key === 'Escape' && close()} />

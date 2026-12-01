@@ -6,6 +6,8 @@
 		image: string | null;
 		linkText: string;
 		linkUrl: string;
+		/** The article, for its window (Read more). */
+		slug?: string;
 	}
 </script>
 
@@ -20,7 +22,7 @@
 	 * comes from the site's articles: given by the page, or loaded from /api/news (as the client loads login.news.url).
 	 * Without news the window is not shown, as in the client.
 	 */
-	let { items: given, dragHint }: { items?: NewsItem[]; dragHint: string } = $props();
+	let { items: given, dragHint, onread }: { items?: NewsItem[]; dragHint: string; onread?: (slug: string) => void } = $props();
 
 	let loaded = $state<NewsItem[]>([]);
 	const items = $derived(given ?? loaded);
@@ -82,7 +84,7 @@
 					{#if current.body}<div class="news-text">{current.body}</div>{/if}
 					<div class="news-footer">
 						{#if current.linkText && current.linkUrl}
-							<button type="button" class="ok-button news-link-button" onclick={() => goto(current.linkUrl)}><T text={current.linkText} /></button>
+							<button type="button" class="ok-button news-link-button" onclick={() => (onread && current.slug ? onread(current.slug) : goto(current.linkUrl))}><T text={current.linkText} /></button>
 						{:else}
 							<span></span>
 						{/if}

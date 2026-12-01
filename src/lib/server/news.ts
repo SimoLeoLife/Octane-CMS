@@ -8,6 +8,8 @@ import { translate } from './i18n/translate';
  */
 export interface NewsItem {
 	id: number;
+	/** The article's address name, for /api/news/<slug>. */
+	slug: string;
 	title: string;
 	body: string;
 	image: string | null;
@@ -32,6 +34,7 @@ export const hotelNews = async (locale: string, limit = NEWS_LIMIT): Promise<New
 
 	return rows.map((row) => ({
 		id: Number(row.id),
+		slug: row.slug,
 		title: row.title,
 		body: plain(row.short_story ?? '').slice(0, 220),
 		// Article images are uploads (served from /storage) or full addresses.
