@@ -5,16 +5,18 @@ import { balances } from '#lib/server/currency.ts';
 import { canEnterHousekeeping, canUse } from '#lib/server/housekeeping/access.ts';
 import { locales, messagesFor } from '#lib/server/i18n/messages.ts';
 import { site } from '#lib/server/site.ts';
+import { themeValues } from '#lib/server/themeSettings.ts';
 import { onlineCount } from '#lib/server/users.ts';
 import type { LayoutServerLoad } from './$types';
 
 export const load: LayoutServerLoad = async ({ locals, cookies }) => {
-	const [siteInfo, online, wallet, housekeeping, logoGenerator] = await Promise.all([
+	const [siteInfo, online, wallet, housekeeping, logoGenerator, themeSettings] = await Promise.all([
 		site(),
 		onlineCount(),
 		locals.user ? balances(locals.user.id, locals.user.credits) : Promise.resolve(null),
 		canEnterHousekeeping(locals.user),
-		canUse(locals.user, 'logo')
+		canUse(locals.user, 'logo'),
+		themeValues()
 	]);
 
 	return {
@@ -31,6 +33,8 @@ export const load: LayoutServerLoad = async ({ locals, cookies }) => {
 		/** The visitor's cookie choice (null until they made one: the banner shows). */
 		consent: parseConsent(cookies.get(CONSENT_COOKIE)),
 		site: siteInfo,
+		/** Each theme's settings (housekeeping: Theme settings), by theme name: the hotel's value or the theme's default. */
+		themeSettings,
 		online,
 		locale: locals.locale,
 		locales: locales(),

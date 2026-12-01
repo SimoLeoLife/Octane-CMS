@@ -47,12 +47,14 @@
 		window.location.assign(`${url.pathname}${url.search}`);
 	};
 
-	// The client's default reception pictures (images.url/reception/...), from the reception_images_path setting.
+	// The pictures from the housekeeping's Theme settings; one left empty is the client's default reception picture
+	// (images.url/reception/...) from the reception_images_path setting.
+	const settings = $derived(data.themeSettings['simple-theme'] ?? {});
 	const images = $derived({
-		background: `${data.site.receptionPath}background_gradient_apr25.png`,
-		drape: `${data.site.receptionPath}drape.png`,
-		left: `${data.site.receptionPath}mute_reception_backdrop_left.png`,
-		right: `${data.site.receptionPath}background_right.png`
+		background: settings.background || `${data.site.receptionPath}background_gradient_apr25.png`,
+		drape: settings.drape || `${data.site.receptionPath}drape.png`,
+		left: settings.left || `${data.site.receptionPath}mute_reception_backdrop_left.png`,
+		right: settings.right || `${data.site.receptionPath}background_right.png`
 	});
 
 	let missing = $state<string[]>([]);
@@ -77,7 +79,7 @@
 	);
 </script>
 
-<div class="octane-login-view" style="background: #6eadc8;">
+<div class="octane-login-view" style:background={settings.background_colour || '#6eadc8'}>
 	<!-- A picture the hotel does not have is left out (no broken image over the reception). -->
 	{#each [['login-background', images.background], ['login-drape', images.drape], ['login-left', images.left], ['login-right', images.right]] as [layer, src] (layer)}
 		{#if !missing.includes(src)}

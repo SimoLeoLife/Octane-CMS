@@ -43,6 +43,10 @@
 		} catch {}
 	};
 
+	/** This theme's settings (housekeeping: Theme settings); the header image falls back to the cms_header setting. */
+	const look = $derived(data.themeSettings['Atom-Theme'] ?? {});
+	const header = $derived(look.header_image || data.site.header);
+
 	const languageHref = (code: string) => {
 		const url = new URL(page.url.href);
 		url.searchParams.set('lang', code);
@@ -78,7 +82,7 @@
 		</div>
 	{/if}
 
-	<div class="header-bg relative flex h-52 w-full items-center justify-center" style:background={data.site.header ? `url(${JSON.stringify(data.site.header)})` : undefined}>
+	<div class="header-bg relative flex h-52 w-full items-center justify-center" style:background={header ? `url(${JSON.stringify(header)})` : undefined}>
 		<div class="absolute h-full w-full bg-black/50"></div>
 
 		{#if data.user}
@@ -197,7 +201,11 @@
 		</div>
 	</nav>
 
-	<main class="site-bg overflow-hidden">
+	<main
+		class="site-bg overflow-hidden"
+		style:--atom-site-bg={look.background_light ? `url(${JSON.stringify(look.background_light)})` : undefined}
+		style:--atom-site-bg-dark={look.background_dark ? `url(${JSON.stringify(look.background_dark)})` : undefined}
+	>
 		<div class="mx-auto mt-10 grid max-w-7xl grid-cols-12 gap-x-3 gap-y-8 p-6 md:mt-0">
 			{#if page.url.searchParams.has('reset')}
 				<p class="col-span-12 rounded bg-green-600 p-3 text-white">{t('Your password has been successfully reset!')}</p>

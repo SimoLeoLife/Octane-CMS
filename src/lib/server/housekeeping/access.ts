@@ -8,6 +8,7 @@ import { hasPermission } from '../permissions';
 export const SECTIONS = {
 	dashboard: null,
 	settings: 'housekeeping_settings',
+	themes: 'housekeeping_settings',
 	articles: 'housekeeping_articles',
 	users: 'housekeeping_users',
 	bans: 'housekeeping_bans',

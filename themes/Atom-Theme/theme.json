@@ -2,5 +2,28 @@
 	"name": "Atom-Theme",
 	"description": "The default look, ported from the AtomCMS atom theme (MIT).",
 	"author": "Octane CMS",
-	"extends": null
+	"extends": null,
+	"settings": [
+		{
+			"key": "header_image",
+			"label": "Header image",
+			"type": "image",
+			"default": "",
+			"help": "The picture behind the logo at the top of every page. Empty: the cms_header website setting."
+		},
+		{
+			"key": "background_light",
+			"label": "Page background (light)",
+			"type": "image",
+			"default": "/assets/images/background-light.jpg",
+			"help": "The picture in the bottom right of the pages in the light mode."
+		},
+		{
+			"key": "background_dark",
+			"label": "Page background (dark)",
+			"type": "image",
+			"default": "/assets/images/background-dark.jpg",
+			"help": "The same in the dark mode."
+		}
+	]
 }

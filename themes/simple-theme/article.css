@@ -22,3 +22,7 @@
 .octane-login-view .simple-article-text,
 .octane-login-view .simple-article-text * { font-family: Volter, "Volter (Goldfish)", monospace; }
 .octane-login-view .simple-article-title { font-size: 15px; }
+
+/* News pictures fill their frame (cropped at the sides or top and bottom as needed) instead of floating in it. */
+.octane-login-view .octane-login-card.octane-news-card .news-image img { width: 100%; height: 146px; max-height: none; object-fit: cover; }
+.octane-login-view .simple-article-image img { width: 100%; height: 240px; max-height: none; object-fit: cover; }

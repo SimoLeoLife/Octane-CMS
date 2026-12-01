@@ -25,6 +25,24 @@ terms checkbox on the second.
 changes, and every file it leaves out comes from Atom-Theme. So a new theme can start as a single CSS file. Build
 with `THEME=Atom-Theme` to use the atom look itself.
 
+## Theme settings
+
+A theme can let the hotel change its pictures, colours and texts in the housekeeping (System → Theme settings,
+for those with `housekeeping_settings`), without a new build. It lists them in its `theme.json`:
+
+```json
+"settings": [
+	{ "key": "hero_image", "label": "Hotel picture", "type": "image", "default": "/themes/my-theme/hero.png", "help": "Shown on the front page." },
+	{ "key": "top_bar", "label": "Top bar colour", "type": "color", "default": "#0b2c40" }
+]
+```
+
+`type` is `image` (a path on the site or an http(s) address, or a picture uploaded in the housekeeping), `color`
+(`#rrggbb`) or `text`. Pages read the values as `data.themeSettings['<theme>'].<key>`: the hotel's value, or the
+default when none was set. They are stored in website_settings as `theme:<theme>:<key>`. Atom-Theme (header image,
+page backgrounds), habbo-template (hotel picture, colours) and simple-theme (the reception pictures and colour) have
+settings; the theme in use is marked with ★.
+
 ## Make a theme
 
 ```sh
