@@ -35,6 +35,12 @@ export const ranks = () => db().selectFrom('permissions').select(['id', 'rank_na
 
 export class StaffActionError extends Error {}
 
+/** The hotel's highest rank (the owner): the only one that may act on itself or its peers. */
+export const isTopRank = async (rank: number): Promise<boolean> => {
+	const top = await db().selectFrom('permissions').select((eb) => eb.fn.max('id').as('top')).executeTakeFirst();
+	return rank >= Number(top?.top ?? Number.MAX_SAFE_INTEGER);
+};
+
 /** Staff may only act on players below their own rank, and never give a rank above their own. */
 export const ensureBelow = (actorRank: number, targetRank: number): void => {
 	if (targetRank >= actorRank) throw new StaffActionError('You can only change players of a lower rank than your own.');
@@ -45,7 +51,9 @@ export const updateUser = async (actor: { id: number; rank: number }, id: number
 
 	if (!target) throw new StaffActionError('This player does not exist.');
 	if (target.id !== actor.id) ensureBelow(actor.rank, target.rank);
-	if (input.rank > actor.rank || (target.id === actor.id && input.rank !== target.rank)) throw new StaffActionError('You cannot give a rank above your own, or change your own rank.');
+	// A rank below one's own (the owner may also make co-owners): a rank equal to one's own would make a peer that
+	// can no longer be changed or banned.
+	if (input.rank !== target.rank && (input.rank > actor.rank || (input.rank === actor.rank && !(await isTopRank(actor.rank))) || target.id === actor.id)) throw new StaffActionError('You cannot give a rank above your own, or change your own rank.');
 	if (input.motto.length > 127) throw new StaffActionError('The motto may be at most 127 characters.');
 	if (input.mail.length > 255 || (input.mail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.mail))) throw new StaffActionError('The mail address is not valid.');
 	if (!(await db().selectFrom('permissions').select('id').where('id', '=', input.rank).executeTakeFirst())) throw new StaffActionError('This rank does not exist.');

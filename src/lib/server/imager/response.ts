@@ -62,7 +62,7 @@ export const avatarImageResponse = async (event: RequestEvent): Promise<Response
 	if (!figure) return text(400, 'figure is not valid');
 
 	try {
-		const image = await avatarImage(query, figure, queryKey(query, figure), () => !visitor || hit(`avatar:${visitor}`, env.avatarRendersPerMinute, 60_000));
+		const image = await avatarImage(query, figure, queryKey(query, figure), () => (!visitor || hit(`avatar:${visitor}`, env.avatarRendersPerMinute, 60_000)) && hit('avatar-all', env.avatarRendersGlobalPerMinute, 60_000));
 		if (!image) return text(429, 'Too many new avatars. Please wait a minute and try again.', { 'retry-after': '60' });
 
 		const headers = {

@@ -2,6 +2,7 @@ import { fail, redirect } from '@sveltejs/kit';
 import { BadgeError, buyDrawnBadge, DESCRIPTION_MAX, drawerPrice, drawerProblem, myDrawnBadges, NAME_MAX, readPixels } from '#lib/server/drawnBadges.ts';
 import { translate } from '#lib/server/i18n/translate.ts';
 import { hit } from '#lib/server/ratelimit.ts';
+import { db } from '#lib/server/database.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals }) => {
@@ -18,6 +19,10 @@ export const actions: Actions = {
 		const t = (text: string, replacements?: Record<string, string | number>) => translate(event.locals.locale, text, replacements);
 
 		if (!hit(`draw-badge:${user.id}`, 10, 60_000)) return fail(429, { error: t('Too many attempts. Please wait a minute and try again.') });
+
+		// At most 5 badges waiting for staff per player, so nobody fills the review queue.
+		const waiting = Number((await db().selectFrom('website_drawbadges').select((eb) => eb.fn.countAll<number>().as('count')).where('user_id', '=', user.id).where('published', '=', 0).executeTakeFirst())?.count ?? 0);
+		if (waiting >= 5) return fail(422, { error: t('You already have :count badges waiting for staff. Please wait until they are checked.', { count: waiting }) });
 
 		const form = await event.request.formData();
 		const pixels = readPixels(String(form.get('pixels') ?? ''));

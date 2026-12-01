@@ -1107,5 +1107,10 @@
     "Have you got a pet yet? Cuddly, loyal and almost brave enough to scare off intruders!": "Henüz bir evcil hayvanın var mı? Sevimli, sadık ve davetsiz misafirleri korkutacak kadar neredeyse cesur!",
     "Have your say": "Fikrini söyle",
     "Play games with your friends, or build your own and fill your room with players.": "Arkadaşlarınla oyun oyna ya da kendi oyununu kur ve odanı oyuncularla doldur.",
-    "The help button is :hotel's emergency service: please only use it when you really need help.": "Yardım butonu :hotel'in acil durum servisidir: lütfen sadece gerçekten yardıma ihtiyacın olduğunda kullan."
+    "The help button is :hotel's emergency service: please only use it when you really need help.": "Yardım butonu :hotel'in acil durum servisidir: lütfen sadece gerçekten yardıma ihtiyacın olduğunda kullan.",
+    "Refunded": "İade edildi",
+    "Leave the hotel first: payments are checked against your saved balance.": "Önce otelden çık: ödemeler kayıtlı bakiyene göre kontrol edilir.",
+    "This ticket has reached the maximum number of replies. Please open a new ticket.": "Bu destek talebi en fazla yanıt sayısına ulaştı. Lütfen yeni bir talep aç.",
+    "You already have :count open tickets. Please wait until staff have answered them.": "Zaten :count açık destek talebin var. Lütfen ekip yanıtlayana kadar bekle.",
+    "You already have :count badges waiting for staff. Please wait until they are checked.": "Zaten ekibi bekleyen :count rozetin var. Lütfen kontrol edilene kadar bekle."
 }

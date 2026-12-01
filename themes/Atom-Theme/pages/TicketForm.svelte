@@ -38,7 +38,7 @@
 				{#if errors.title}<span class="text-xs text-red-500">{errors.title}</span>{/if}
 			</label>
 			<label class="flex flex-col gap-1"><span class="font-semibold">{t()('Describe your question or problem')}</span>
-				<textarea name="content" rows="10" minlength="10" maxlength="65000" required class={field}>{values.content}</textarea>
+				<textarea name="content" rows="10" minlength="10" maxlength="10000" required class={field}>{values.content}</textarea>
 				{#if errors.content}<span class="text-xs text-red-500">{errors.content}</span>{/if}
 			</label>
 			<PrimaryButton>{data.ticket ? t()('Save') : t()('Submit ticket')}</PrimaryButton>

@@ -17,7 +17,7 @@ export const actions: Actions = {
 
 		if (userId === null) redirect(303, '/');
 
-		if (!hit(`two-factor:${userId}`, 5, 60_000)) {
+		if (!hit(`two-factor:${userId}`, 5, 60_000) || !hit(`two-factor-hour:${userId}`, 20, 3_600_000)) {
 			return fail(429, { error: t('Too many attempts. Please wait a minute and try again.') });
 		}
 

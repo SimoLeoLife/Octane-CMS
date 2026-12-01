@@ -1,7 +1,7 @@
 import { error, fail, type RequestEvent } from '@sveltejs/kit';
 import { canUse } from '#lib/server/housekeeping/access.ts';
 import { audit } from '#lib/server/housekeeping/audit.ts';
-import { BAN_TYPES, banUser, ranks, resetTwoFactor, StaffActionError, unbanUser, updateUser, userForEdit } from '#lib/server/housekeeping/users.ts';
+import { BAN_TYPES, banUser, isTopRank, ranks, resetTwoFactor, StaffActionError, unbanUser, updateUser, userForEdit } from '#lib/server/housekeeping/users.ts';
 import { badgesOf, giveBadge, HotelBadgeError, takeBadge } from '#lib/server/housekeeping/hotelBadges.ts';
 import { changeCurrency, MAX_CHANGE, walletOf, WalletError } from '#lib/server/housekeeping/wallet.ts';
 import { translate } from '#lib/server/i18n/translate.ts';
@@ -32,6 +32,15 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 
 const canChangeCurrencies = (rank: number) => hasPermission(rank, 'housekeeping_currencies');
 
+/**
+ * Gifts (badges, currency, shop balance): only to players below one's own rank. Giving to oneself is for the
+ * hotel's owner (top rank) only, so no other staff member can hand themselves credits or badges.
+ */
+const mayChange = async (event: RequestEvent, target: { id: number; rank: number }): Promise<boolean> => {
+	const me = event.locals.user!;
+	return target.id === me.id ? isTopRank(me.rank) : target.rank < me.rank;
+};
+
 const actor = (event: RequestEvent) => ({ id: event.locals.user!.id, rank: event.locals.user!.rank });
 const id = (event: RequestEvent) => Number(event.params.id) || 0;
 const failed = (event: RequestEvent, action: string, problem: unknown) => {
@@ -45,7 +54,7 @@ const badgeAction = (give: boolean) => async (event: RequestEvent) => {
 
 	const target = await userForEdit(id(event));
 	if (!target) error(404, 'Player not found');
-	if (target.id !== event.locals.user!.id && target.rank >= event.locals.user!.rank) return fail(403, { action: 'badge', error: translate(event.locals.locale, 'You can only change players of a lower rank than your own.') });
+	if (!(await mayChange(event, target))) return fail(403, { action: 'badge', error: translate(event.locals.locale, 'You can only change players of a lower rank than your own.') });
 
 	const code = String((await event.request.formData()).get('code') ?? '').trim();
 
@@ -73,7 +82,7 @@ export const actions: Actions = {
 
 		const target = await userForEdit(id(event));
 		if (!target) error(404, 'Player not found');
-		if (target.id !== event.locals.user!.id && target.rank >= event.locals.user!.rank) return fail(403, { action: 'currency', error: t('You can only change players of a lower rank than your own.') });
+		if (!(await mayChange(event, target))) return fail(403, { action: 'currency', error: t('You can only change players of a lower rank than your own.') });
 		if (!hit(`currency:${event.locals.user!.id}`, 30, 60_000)) return fail(429, { action: 'currency', error: t('Too many attempts. Please wait a minute and try again.') });
 
 		const form = await event.request.formData();
@@ -98,6 +107,10 @@ export const actions: Actions = {
 	takeBadge: badgeAction(false),
 	balance: async (event) => {
 		if (!(await canUse(event.locals.user, 'shop'))) error(403);
+
+		const target = await userForEdit(id(event));
+		if (!target) error(404, 'Player not found');
+		if (!(await mayChange(event, target))) return fail(403, { action: 'balance', error: translate(event.locals.locale, 'You can only change players of a lower rank than your own.') });
 
 		const cents = Math.round(Number(String((await event.request.formData()).get('amount') ?? '').replace(',', '.')) * 100);
 

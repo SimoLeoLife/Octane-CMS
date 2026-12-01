@@ -1,5 +1,7 @@
 import { randomBytes } from 'node:crypto';
-import { sql } from 'kysely';
+import { sql, type Kysely } from 'kysely';
+import type { Database } from '../db/schema';
+import { ipBucket } from '../ratelimit';
 import { db, now } from '../database';
 import { setting, settings } from '../settings';
 
@@ -81,9 +83,24 @@ export const containsFilteredWord = async (value: string): Promise<boolean> => {
 	if ((await setting('website_wordfilter_enabled')) !== '1') return false;
 
 	const lower = value.toLowerCase();
-	const words = await db().selectFrom('website_wordfilter').select('word').execute();
 
-	return words.some(({ word }) => word !== '' && lower.includes(word.toLowerCase()));
+	return (await filteredWords()).some((word) => lower.includes(word));
+};
+
+/** The word filter, read at most once a minute (every message, tag and note is checked against it; a change in
+ * housekeeping counts within that minute). */
+let wordCache: { at: number; words: Promise<string[]> } | null = null;
+const filteredWords = (): Promise<string[]> => {
+	if (!wordCache || Date.now() - wordCache.at > 60_000) {
+		const words = db()
+			.selectFrom('website_wordfilter')
+			.select('word')
+			.execute()
+			.then((rows) => rows.map(({ word }) => word.toLowerCase()).filter((word) => word !== ''));
+		wordCache = { at: Date.now(), words };
+		words.catch(() => (wordCache = null));
+	}
+	return wordCache.words;
 };
 
 const randomCode = (length: number): string => {
@@ -96,6 +113,34 @@ export class RegistrationError extends Error {
 		super(Object.values(errors)[0] ?? 'Registration failed');
 	}
 }
+
+/**
+ * The accounts registered at or last seen on this address. An IPv6 address counts by its /64 network (one home gets
+ * a whole /64, so a script could otherwise take a new address for every account): the rows sharing the address'
+ * first two groups are read and compared by network.
+ */
+const accountsAtAddress = async (connection: Kysely<Database>, ip: string): Promise<number> => {
+	if (!ip.includes(':') || /^::ffff:/i.test(ip)) {
+		const plain = ip.replace(/^::ffff:/i, '');
+		const row = await connection
+			.selectFrom('users')
+			.select((eb) => eb.fn.countAll<number>().as('count'))
+			.where((eb) => eb.or([eb('ip_current', '=', plain), eb('ip_register', '=', plain), eb('ip_current', '=', ip), eb('ip_register', '=', ip)]))
+			.executeTakeFirst();
+		return Number(row?.count ?? 0);
+	}
+
+	const network = ipBucket(ip);
+	const head = network.split(':').slice(0, 2).join(':');
+	const like = `${head.replace(/[\\%_]/g, (char) => `\\${char}`)}:%`;
+	const rows = await connection
+		.selectFrom('users')
+		.select(['ip_current', 'ip_register'])
+		.where((eb) => eb.or([eb('ip_current', 'like', like), eb('ip_register', 'like', like)]))
+		.limit(5000)
+		.execute();
+	return rows.filter((row) => (row.ip_current && ipBucket(row.ip_current) === network) || (row.ip_register && ipBucket(row.ip_register) === network)).length;
+};
 
 /**
  * Creates the player as AtomCMS' CreateNewUser does: registration open, at most max_accounts_per_ip accounts per
@@ -118,13 +163,7 @@ export const createPlayer = async (input: RegistrationInput, passwordHash: strin
 				throw new RegistrationError({ registration: 'Registration is disabled.' });
 			}
 
-			const sameAddress = await connection
-				.selectFrom('users')
-				.select((eb) => eb.fn.countAll<number>().as('count'))
-				.where((eb) => eb.or([eb('ip_current', '=', ip), eb('ip_register', '=', ip)]))
-				.executeTakeFirst();
-
-			if (Number(sameAddress?.count ?? 0) >= (Number(values.get('max_accounts_per_ip')) || 99)) {
+			if ((await accountsAtAddress(connection, ip)) >= (Number(values.get('max_accounts_per_ip')) || 99)) {
 				throw new RegistrationError({ registration: 'You have reached the max amount of allowed account' });
 			}
 

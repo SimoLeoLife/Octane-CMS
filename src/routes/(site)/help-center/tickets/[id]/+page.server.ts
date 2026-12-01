@@ -2,7 +2,7 @@ import { error, fail, redirect, type RequestEvent } from '@sveltejs/kit';
 import { translate } from '#lib/server/i18n/translate.ts';
 import { hit } from '#lib/server/ratelimit.ts';
 import { hasPermission } from '#lib/server/permissions.ts';
-import { addReply, deleteReply, deleteTicket, replyOwner, setTicketOpen, ticketFor } from '#lib/server/tickets.ts';
+import { addReply, deleteReply, deleteTicket, MAX_REPLIES, replyCount, replyOwner, setTicketOpen, ticketFor } from '#lib/server/tickets.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, params, url }) => {
@@ -29,11 +29,13 @@ export const actions: Actions = {
 		const t = (text: string) => translate(event.locals.locale, text);
 
 		if (!ticket.can.reply) return fail(403, { error: t('This ticket is closed.') });
-		if (!hit(`reply:${user.id}`, 10, 60_000)) return fail(429, { error: t('Too many attempts. Please wait a minute and try again.') });
+		if (!hit(`reply:${user.id}`, 10, 60_000) || !hit(`reply-hour:${user.id}`, 60, 3_600_000)) return fail(429, { error: t('Too many attempts. Please wait a minute and try again.') });
 
 		const content = String((await event.request.formData()).get('content') ?? '').trim();
 
-		if (content.length < 10 || content.length > 65000) return fail(422, { error: t('The text must be between 10 and 65000 characters.'), content });
+		if (content.length < 10 || content.length > 10000) return fail(422, { error: t('The text must be between 10 and 10000 characters.'), content });
+
+		if ((await replyCount(ticket.id)) >= MAX_REPLIES) return fail(422, { error: t('This ticket has reached the maximum number of replies. Please open a new ticket.'), content });
 
 		await addReply(ticket.id, user.id, content);
 

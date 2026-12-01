@@ -259,6 +259,7 @@ const memory = new Map<string, Buffer>();
 let memoryBytes = 0;
 const drawing = new Map<string, Promise<Buffer>>();
 let writesSincePrune = 0;
+let bytesSincePrune = 0;
 
 const remember = (key: string, png: Buffer) => {
 	memory.delete(key);
@@ -276,19 +277,27 @@ const cacheDir = () => join(resolve(env.storageDir), 'avatars');
 /** Keeps the disk cache under AVATAR_CACHE_FILES pictures, removing the least recently written first. */
 const pruneDisk = async () => {
 	const root = cacheDir();
-	const files: { path: string; time: number }[] = [];
+	const files: { path: string; time: number; size: number }[] = [];
 	for (const folder of await readdir(root).catch(() => [] as string[])) {
 		if (!/^[0-9a-f]{2}$/.test(folder)) continue;
 		for (const name of await readdir(join(root, folder)).catch(() => [] as string[])) {
 			const path = join(root, folder, name);
 			const info = await stat(path).catch(() => null);
-			if (info) files.push({ path, time: info.mtimeMs });
+			if (info) files.push({ path, time: info.mtimeMs, size: info.size });
 		}
 	}
-	const extra = files.length - env.avatarCacheFiles;
-	if (extra <= 0) return;
+	// At most AVATAR_CACHE_FILES pictures and AVATAR_CACHE_MB: the oldest go first, down to 90% of both.
+	const maxBytes = env.avatarCacheMegabytes * 1024 * 1024;
+	let bytes = files.reduce((sum, file) => sum + file.size, 0);
+	let count = files.length;
+	if (count <= env.avatarCacheFiles && bytes <= maxBytes) return;
 	files.sort((a, b) => a.time - b.time);
-	for (const file of files.slice(0, extra + Math.floor(env.avatarCacheFiles / 10))) await unlink(file.path).catch(() => undefined);
+	for (const file of files) {
+		if (count <= env.avatarCacheFiles * 0.9 && bytes <= maxBytes * 0.9) break;
+		await unlink(file.path).catch(() => undefined);
+		count--;
+		bytes -= file.size;
+	}
 };
 
 export interface AvatarImage {
@@ -332,8 +341,10 @@ export const avatarImage = async (query: AvatarQuery, figure: FigureParts, key: 
 					const temporary = `${path}.${process.pid}.tmp`;
 					await writeFile(temporary, png);
 					await rename(temporary, path);
-					if (++writesSincePrune >= 500) {
+					bytesSincePrune += png.length;
+					if (++writesSincePrune >= 500 || bytesSincePrune >= 64 * 1024 * 1024) {
 						writesSincePrune = 0;
+						bytesSincePrune = 0;
 						void pruneDisk();
 					}
 				} catch (error) {

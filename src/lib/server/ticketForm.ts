@@ -14,7 +14,7 @@ export const readTicketForm = async (event: RequestEvent): Promise<{ input: Tick
 	};
 	const values = { category_id: input.categoryId, title: input.title, content: input.content };
 
-	if (!hit(`ticket:${event.locals.user!.id}`, 10, 60_000)) return { failure: fail(429, { values, errors: { form: t('Too many attempts. Please wait a minute and try again.') } as Record<string, string> }) };
+	if (!hit(`ticket:${event.locals.user!.id}`, 10, 60_000) || !hit(`ticket-hour:${event.locals.user!.id}`, 20, 3_600_000)) return { failure: fail(429, { values, errors: { form: t('Too many attempts. Please wait a minute and try again.') } as Record<string, string> }) };
 
 	const errors = await validateTicket(input);
 

@@ -11,7 +11,7 @@
 	/** PayPal top-ups: what was ordered, paid and credited; open or held orders can be checked at PayPal again. */
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 	const t = useTranslator();
-	const tone: Record<string, string> = { COMPLETED: 'hk-badge-green', CREATED: '', REVIEW: 'hk-badge-red', CANCELLED: 'hk-badge-amber', VOIDED: 'hk-badge-amber' };
+	const tone: Record<string, string> = { COMPLETED: 'hk-badge-green', CREATED: '', REVIEW: 'hk-badge-red', CANCELLED: 'hk-badge-amber', VOIDED: 'hk-badge-amber', REFUNDED: 'hk-badge-red' };
 </script>
 
 <PageHead title={t()('PayPal top-ups')} subtitle={t()('Orders players paid with PayPal for their shop balance.')}>

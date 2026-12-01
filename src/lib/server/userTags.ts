@@ -1,4 +1,5 @@
 import { containsFilteredWord } from './auth/registration';
+import { memo } from './memo';
 import { db } from './database';
 import { settings } from './settings';
 
@@ -54,7 +55,8 @@ export const removeTag = async (userId: number, value: string): Promise<void> =>
 	if (tag) await db().deleteFrom('website_user_tags').where('user_id', '=', userId).where('tag', '=', tag).execute();
 };
 
-export const popularTags = async (limit = 30): Promise<{ tag: string; count: number }[]> =>
+export const popularTags = (limit = 30): Promise<{ tag: string; count: number }[]> =>
+	memo(`popular-tags:${limit}`, 60_000, async () =>
 	(
 		await db()
 			.selectFrom('website_user_tags')
@@ -64,7 +66,7 @@ export const popularTags = async (limit = 30): Promise<{ tag: string; count: num
 			.orderBy('tag')
 			.limit(limit)
 			.execute()
-	).map((row) => ({ tag: row.tag, count: Number(row.count) }));
+	).map((row) => ({ tag: row.tag, count: Number(row.count) })));
 
 export const playersWithTag = async (value: string, page: number, perPage = 24) => {
 	const tag = normalizeTag(value);

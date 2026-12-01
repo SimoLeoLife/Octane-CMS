@@ -1,6 +1,7 @@
 import { fail, redirect, type RequestEvent } from '@sveltejs/kit';
 import { translate } from './i18n/translate';
-import { hit } from './ratelimit';
+import { hit, hitsOf, ipBucket } from './ratelimit';
+import { clientIp } from './auth/login';
 import { maxTopUp, paypalConfigured } from './paypal';
 import { money, purchasePackage, redeemVoucher, shopBalance, ShopError } from './shop';
 
@@ -52,7 +53,10 @@ export const voucherAction = async (event: RequestEvent) => {
 	const user = event.locals.user ?? redirect(303, '/');
 	const t = translator(event);
 
-	if (!hit(`voucher:${user.id}`, 5, 60_000)) return fail(429, { error: t('Too many attempts. Please wait a minute and try again.') });
+	// Per player and per address, and at most 20 wrong codes an hour per player, so codes cannot be guessed.
+	if (!hit(`voucher:${user.id}`, 5, 60_000) || !hit(`voucher-ip:${ipBucket(clientIp(event))}`, 10, 60_000) || hitsOf(`voucher-fail:${user.id}`, 3_600_000) >= 20) {
+		return fail(429, { error: t('Too many attempts. Please wait a minute and try again.') });
+	}
 
 	const code = String((await event.request.formData()).get('code') ?? '').trim().slice(0, 255);
 
@@ -60,7 +64,10 @@ export const voucherAction = async (event: RequestEvent) => {
 		const amount = await redeemVoucher(user.id, code);
 		return { success: t('Your balance has been increased by :amount', { amount: money(amount, event.locals.locale) }) };
 	} catch (failure) {
-		if (failure instanceof ShopError) return fail(422, { error: t(failure.message) });
+		if (failure instanceof ShopError) {
+			hit(`voucher-fail:${user.id}`, 20, 3_600_000);
+			return fail(422, { error: t(failure.message) });
+		}
 		throw failure;
 	}
 };

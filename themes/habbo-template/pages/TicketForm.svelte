@@ -46,7 +46,7 @@
 				</div>
 				<div>
 					<label for="content" class="hb-label">{t()('Describe your question or problem')}</label>
-					<textarea id="content" name="content" rows="10" minlength="10" maxlength="65000" required class="hb-input" aria-invalid={errors.content ? 'true' : undefined} aria-describedby={describedBy('content')}>{values.content}</textarea>
+					<textarea id="content" name="content" rows="10" minlength="10" maxlength="10000" required class="hb-input" aria-invalid={errors.content ? 'true' : undefined} aria-describedby={describedBy('content')}>{values.content}</textarea>
 					{#if errors.content}<p class="hb-field-error" id="content-error">{errors.content}</p>{/if}
 				</div>
 				<PrimaryButton classes="hb-ticket-form-submit">{data.ticket ? t()('Save') : t()('Submit ticket')}</PrimaryButton>

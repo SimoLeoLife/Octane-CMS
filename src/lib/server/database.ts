@@ -36,6 +36,9 @@ export const db = (): Kysely<Database> => {
 				user: env.dbUsername,
 				password: env.dbPassword,
 				connectionLimit: 10,
+				// A flood waits in a short line and then fails fast, instead of piling up without end in memory.
+				queueLimit: 200,
+				connectTimeout: 10_000,
 				charset: 'utf8mb4',
 				supportBigNumbers: true,
 				dateStrings: false

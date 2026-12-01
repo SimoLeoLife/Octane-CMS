@@ -168,7 +168,7 @@ export const payPlayer = async (
 		throw new PaymentError('Enter an amount from :min to :max.', 422, { min: currency.min, max: currency.max });
 	}
 
-	const me = await db().selectFrom('users').select(['id', 'username', 'rank', 'account_created']).where('id', '=', sender.id).executeTakeFirst();
+	const me = await db().selectFrom('users').select(['id', 'username', 'rank', 'account_created', 'online']).where('id', '=', sender.id).executeTakeFirst();
 
 	if (!me) throw new PaymentError('That player does not exist.', 404);
 	if (env.paymentsMinRank > 0 && me.rank < env.paymentsMinRank) throw new PaymentError('Your rank cannot pay other players yet.', 403);
@@ -184,6 +184,11 @@ export const payPlayer = async (
 	if (!(await rconReachable())) throw new PaymentError('The hotel cannot be reached right now. Nothing was changed.', 503);
 
 	const take = await debitTakes();
+
+	// Without the emulator's checked take, the only funds check is the database, and for a player in the hotel the
+	// emulator holds the real balance (spent in the catalog, not yet saved): a negative give would let them pay
+	// money they no longer have. Then only players who are not in the hotel can pay.
+	if (!take && me.online !== '0') throw new PaymentError('Leave the hotel first: payments are checked against your saved balance.', 409);
 
 	return whileLocked([me.id, recipient.id], async () => {
 		const label = currency.label;

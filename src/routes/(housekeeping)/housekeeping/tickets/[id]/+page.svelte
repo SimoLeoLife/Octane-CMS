@@ -56,7 +56,7 @@
 {#if ticket.open}
 	<form method="POST" action="?/reply" use:enhance>
 		<Panel title={t()('Reply')}>
-			<textarea name="content" rows="5" minlength="10" maxlength="65000" required class="hk-input" placeholder={t()('Write your answer to the player')}>{form && 'content' in form ? form.content : ''}</textarea>
+			<textarea name="content" rows="5" minlength="10" maxlength="10000" required class="hk-input" placeholder={t()('Write your answer to the player')}>{form && 'content' in form ? form.content : ''}</textarea>
 			{#snippet footer()}
 				<label class="hk-check-row mr-auto"><input type="checkbox" name="close" class="hk-check" />{t()('Close the ticket after this reply')}</label>
 				<button class="hk-btn hk-btn-primary">{t()('Send reply')}</button>

@@ -14,7 +14,7 @@ import { settings } from './settings';
  */
 const MAX_AMOUNT_DEFAULT = 250;
 
-export type PaypalStatus = 'CREATED' | 'COMPLETED' | 'CANCELLED' | 'VOIDED' | 'REVIEW';
+export type PaypalStatus = 'CREATED' | 'COMPLETED' | 'CANCELLED' | 'VOIDED' | 'REVIEW' | 'REFUNDED';
 
 export class PaypalError extends Error {}
 
@@ -273,7 +273,42 @@ export const handleWebhook = async (event: Record<string, unknown>): Promise<voi
 	if (type === 'PAYMENT.CAPTURE.COMPLETED') {
 		const orderId = (resource.supplementary_data as { related_ids?: { order_id?: unknown } } | undefined)?.related_ids?.order_id;
 		if (typeof orderId === 'string' && orderId !== '') await creditCapture(orderId, resource);
+		return;
 	}
+
+	// Money that went back to the buyer (a refund, or a chargeback PayPal reversed) is taken back from the balance.
+	if (type === 'PAYMENT.CAPTURE.REVERSED' || type === 'PAYMENT.CAPTURE.REFUNDED') {
+		const captureId = type === 'PAYMENT.CAPTURE.REVERSED' ? resource.id : captureOfRefund(resource);
+		if (typeof captureId === 'string' && /^[A-Za-z0-9-]{1,64}$/.test(captureId)) await takeBack(captureId, type === 'PAYMENT.CAPTURE.REVERSED' ? 'reversed' : 'refunded');
+	}
+};
+
+/** The capture a refund belongs to: its "up" link (.../v2/payments/captures/<id>). */
+const captureOfRefund = (refund: Record<string, unknown>): string | null => {
+	const links = Array.isArray(refund.links) ? (refund.links as { rel?: unknown; href?: unknown }[]) : [];
+	const up = links.find((link) => link?.rel === 'up' && typeof link.href === 'string');
+	return (typeof up?.href === 'string' && /\/captures\/([A-Za-z0-9-]{1,64})(?:$|[/?])/.exec(up.href)?.[1]) || null;
+};
+
+/**
+ * Takes a refunded or reversed top-up back from the player's balance, once (the balance may go below 0: then the
+ * player cannot buy until it is topped up again), and marks it for staff.
+ */
+const takeBack = async (captureId: string, how: 'refunded' | 'reversed'): Promise<void> => {
+	await db()
+		.transaction()
+		.execute(async (trx) => {
+			const row = await trx.selectFrom('website_paypal_transactions').selectAll().where('capture_id', '=', captureId).forUpdate().executeTakeFirst();
+			if (!row || row.credited_at === null || row.status === 'REFUNDED') return;
+
+			await trx.updateTable('users').set((eb) => ({ website_balance: eb('website_balance', '-', row.amount) })).where('id', '=', row.user_id).execute();
+			await trx
+				.updateTable('website_paypal_transactions')
+				.set({ status: 'REFUNDED', description: `The payment was ${how} at PayPal; ${row.amount} cents were taken back from the balance.`, updated_at: new Date() })
+				.where('id', '=', row.id)
+				.execute();
+			console.warn(`[octane-cms] PayPal capture ${captureId} was ${how}: ${row.amount} cents taken back from user ${row.user_id}.`);
+		});
 };
 
 /** Staff: look an open order up at PayPal again (credits it if it was paid). */
