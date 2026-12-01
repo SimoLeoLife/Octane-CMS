@@ -11,6 +11,7 @@ import { clearSessionCookie, resolveSession, SESSION_COOKIE } from '#lib/server/
 import { env } from '#lib/server/env.ts';
 import { clientIp } from '#lib/server/auth/login.ts';
 import { hit, ipBucket } from '#lib/server/ratelimit.ts';
+import { avatarImageResponse } from '#lib/server/imager/response.ts';
 
 
 /** Says at startup when an image folder is wrong, instead of every image quietly 404ing. */
@@ -43,7 +44,7 @@ const securityHeaders: Record<string, string> = {
  * with a stricter limit of their own (login, sign-up, shop, ...) keep it on top of this.
  */
 const LIMITS = { page: 600, post: 60, file: 1500 } as const;
-const FILE_PATH = /^\/(assets|storage|themes|images)\//;
+const FILE_PATH = /^\/(assets|storage|themes|images|habbo-imaging)\//;
 
 const tooMany = (): Response =>
 	new Response('Too many requests. Please wait a minute and try again.', {
@@ -71,6 +72,9 @@ export const handle: Handle = async ({ event, resolve }) => {
 			: hit(`page:${visitor}`, LIMITS.page, 60_000) && (method === 'GET' || method === 'HEAD' || hit(`post:${visitor}`, LIMITS.post, 60_000));
 		if (!allowed) return tooMany();
 	}
+
+	// Habbo's avatar image address, drawn by this site (no session or page is needed for a picture).
+	if (pathname === '/habbo-imaging/avatarimage') return avatarImageResponse(event);
 
 	// /assets from AtomCMS' public/assets when no web server serves them.
 	if (pathname.startsWith('/assets/') && env.assetsDir) {

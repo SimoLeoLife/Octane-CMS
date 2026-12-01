@@ -1,4 +1,9 @@
+import { imagerConfigured } from './imager/imager';
 import { settings } from './settings';
+
+const HABBO_IMAGER = 'https://www.habbo.com/habbo-imaging/avatarimage?figure=';
+/** This site's own imager (AVATAR_* in .env); used instead of Habbo's while the setting still holds Habbo's address. */
+const OWN_IMAGER = '/habbo-imaging/avatarimage?figure=';
 
 /** The website_settings every page shows (header, logo, hotel name, links). */
 export interface Site {
@@ -11,6 +16,11 @@ export interface Site {
 	badgesPath: string;
 }
 
+const avatarImager = (setting: string | undefined): string => {
+	const value = setting || HABBO_IMAGER;
+	return value === HABBO_IMAGER && imagerConfigured() ? OWN_IMAGER : value;
+};
+
 export const site = async (): Promise<Site> => {
 	const values = await settings();
 
@@ -19,7 +29,7 @@ export const site = async (): Promise<Site> => {
 		header: values.get('cms_header') ?? '',
 		logo: values.get('cms_logo') ?? '',
 		discord: values.get('discord_invitation_link') ?? '',
-		avatarImager: values.get('avatar_imager') ?? 'https://www.habbo.com/habbo-imaging/avatarimage?figure=',
+		avatarImager: avatarImager(values.get('avatar_imager')),
 		badgesPath: (values.get('badges_path') ?? '/c_images/album1584/').replace(/\/?$/, '/')
 	};
 };
