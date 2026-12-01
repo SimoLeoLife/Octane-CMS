@@ -92,16 +92,19 @@
 					{#if failure?.loginError}<p class="ho-login-error" role="alert">{failure.loginError}</p>{/if}
 				</div>
 			{/if}
-			<a href="/game/nitro" target={data.user ? 'hotel-client' : undefined} data-sveltekit-reload class="ho-play">
-				<span>{t('Play')}</span>
-				<svg viewBox="0 0 20 24" aria-hidden="true">
-					<path fill="#7a4a16" d="M3 6h14v17H3z" />
-					<path fill="#f2a33a" d="M4 7h12v15H4z" />
-					<path fill="#c0392b" d="M2 3h16l-1 4H3z" />
-					<path fill="#ffe27a" d="M6 9h3v3H6zm5 0h3v3h-3zM6 14h3v3H6zm5 0h3v3h-3z" />
-					<path fill="#7a4a16" d="M8.5 18h3v4h-3zM9 0h2v3H9z" />
-				</svg>
-			</a>
+			<!-- Play: only for a logged-in player (a visitor logs in or checks in first). -->
+			{#if data.user}
+				<a href="/game/nitro" target="hotel-client" data-sveltekit-reload class="ho-play">
+					<span>{t('Play')}</span>
+					<svg viewBox="0 0 20 24" aria-hidden="true">
+						<path fill="#7a4a16" d="M3 6h14v17H3z" />
+						<path fill="#f2a33a" d="M4 7h12v15H4z" />
+						<path fill="#c0392b" d="M2 3h16l-1 4H3z" />
+						<path fill="#ffe27a" d="M6 9h3v3H6zm5 0h3v3h-3zM6 14h3v3H6zm5 0h3v3h-3z" />
+						<path fill="#7a4a16" d="M8.5 18h3v4h-3zM9 0h2v3H9z" />
+					</svg>
+				</a>
+			{/if}
 		</div>
 	</header>
 
