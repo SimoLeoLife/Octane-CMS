@@ -10,6 +10,17 @@ news as one featured article and six more, info boxes, footer). It holds its own
 `components/HeroLogin.svelte`, `components/NavIcon.svelte` and `theme.css`; every other page comes from Atom-Theme
 and is shown on a light background. Its colours are CSS variables (`--hb-*` in its `theme.css`).
 
+**simple-theme** (`THEME=simple-theme`) is the Octane client's own login screen as the site's front page, so the
+client can drop its built-in one: the reception picture, the draggable "Language", "Hotel News" (the latest
+articles), "What's your Habbo called?" and "First time here?" windows, and the client's "Habbo Details" (register),
+"Reset password" and "Choose a new password" dialogs on `/register`, `/forgot-password` and `/reset-password/...`.
+Logged-in visitors and every other page get Atom-Theme. Its `reception.css` is taken from the client's own styles
+(fonts, window frames, buttons, checkboxes); generic rules are limited to `.octane-login-view`, so they never touch
+the rest of the site. The reception pictures come from the client's `reception/` folder; the website setting
+`reception_images_path` (default `/c_images/reception/`) says where. Differences with the client: no "Remember me"
+(a site session already lasts), and registering has two steps (the site's preset looks, no starter rooms) with the
+terms checkbox on the second.
+
 **Atom-Theme** (the AtomCMS atom look) is the base every theme builds on: a theme only contains the files it
 changes, and every file it leaves out comes from Atom-Theme. So a new theme can start as a single CSS file. Build
 with `THEME=Atom-Theme` to use the atom look itself.

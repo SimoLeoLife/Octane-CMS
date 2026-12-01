@@ -1,0 +1,6 @@
+{
+	"name": "simple-theme",
+	"description": "The Octane client's own login screen as the site's front page (login, register, forgot and reset password); every other page as Atom-Theme.",
+	"author": "Octane CMS",
+	"extends": "Atom-Theme"
+}

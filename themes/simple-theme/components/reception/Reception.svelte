@@ -1,0 +1,161 @@
+<script lang="ts">
+	import { applyAction, enhance } from '$app/forms';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import Captcha from '#lib/components/Captcha.svelte';
+	import { useTranslator } from '#lib/i18n.ts';
+	import type { LayoutData } from '#lib/theme.ts';
+	import type { Snippet } from 'svelte';
+	import { draggable } from './draggable';
+	import NewsWindow, { type NewsItem } from './NewsWindow.svelte';
+	import T from './T.svelte';
+
+	/**
+	 * The Octane client's login screen (LoginView) as the site's front page: the reception picture, the language
+	 * window, the news, "What's your Habbo called?" and "First time here?". A dialog (register, forgot or reset
+	 * password) is drawn over it by the page that has it.
+	 */
+	let { data, news = [], children }: { data: LayoutData; news?: NewsItem[]; children?: Snippet } = $props();
+
+	const translate = useTranslator();
+	const t = $derived(translate());
+
+	/** The client's login languages with their flags; the site's other languages by name only. */
+	const LANGUAGES: Record<string, { label: string; flag?: string }> = {
+		it: { label: 'Italiano', flag: '/assets/images/flags/flag_icon_it.png' },
+		en: { label: 'English', flag: '/assets/images/flags/flag_icon_en.png' },
+		es: { label: 'Español', flag: '/assets/images/flags/flag_icon_es.png' },
+		fr: { label: 'Français', flag: '/assets/images/flags/flag_icon_fr.png' },
+		nl: { label: 'Nederlands', flag: '/assets/images/flags/flag_icon_nl.png' },
+		de: { label: 'Deutsch', flag: '/assets/images/flags/flag_icon_de.png' },
+		ar: { label: 'العربية', flag: '/assets/images/flags/flag_icon_ar.png' },
+		tr: { label: 'Türkçe', flag: '/assets/images/flags/flag_icon_tr.png' },
+		br: { label: 'Português' },
+		da: { label: 'Dansk' },
+		fi: { label: 'Suomi' },
+		no: { label: 'Norsk' },
+		se: { label: 'Svenska' }
+	};
+	const languages = $derived(data.locales.map((code: string) => ({ code, label: LANGUAGES[code]?.label ?? code.toUpperCase(), flag: LANGUAGES[code]?.flag })));
+	const current = $derived(languages.find((language: { code: string; label: string; flag?: string }) => language.code === data.locale) ?? languages[0]);
+
+	const changeLanguage = (code: string) => {
+		const url = new URL(page.url.href);
+		url.searchParams.set('lang', code);
+		window.location.assign(`${url.pathname}${url.search}`);
+	};
+
+	// The client's default reception pictures (images.url/reception/...), from the reception_images_path setting.
+	const images = $derived({
+		background: `${data.site.receptionPath}background_gradient_apr25.png`,
+		drape: `${data.site.receptionPath}drape.png`,
+		left: `${data.site.receptionPath}mute_reception_backdrop_left.png`,
+		right: `${data.site.receptionPath}background_right.png`
+	});
+
+	let missing = $state<string[]>([]);
+
+	const dragHint = $derived(t('Drag to move, double-click to reset'));
+
+	// The login form posts to /login, another route: its answer is kept here (as Atom-Theme's LoginForm).
+	let busy = $state(false);
+	let failure = $state<{ loginError?: string; username?: string } | null>(null);
+	let username = $state('');
+	let captcha = $state<{ reset: () => void }>();
+	const info = $derived(page.url.searchParams.has('reset') ? t('Your password has been successfully reset!') : null);
+</script>
+
+<div class="octane-login-view" style="background: #6eadc8;">
+	<!-- A picture the hotel does not have is left out (no broken image over the reception). -->
+	{#each [['login-background', images.background], ['login-drape', images.drape], ['login-left', images.left], ['login-right', images.right]] as [layer, src] (layer)}
+		{#if !missing.includes(src)}
+			<img class={`${layer} login-layer login-layer-img`} {src} alt="" draggable="false" onerror={() => (missing = [...missing, src])} />
+		{/if}
+	{/each}
+
+	{#if news.length}<NewsWindow items={news} {dragHint} />{/if}
+
+	<div class="login-language-picker octane-card-shell" use:draggable={'language'}>
+		<div class="login-language-header octane-card-header-shell login-drag-handle" title={dragHint}>
+			<label class="octane-card-title" for="login-language-select"><T text={t('Language')} /></label>
+		</div>
+		<div class="login-language-content octane-card-content-shell">
+			<div class="login-language-select-wrap" style="position: relative;">
+				{#if current?.flag}<img src={current.flag} alt="" draggable="false" />{/if}
+				<button type="button" tabindex="-1" class="octane-select-trigger form-select" aria-hidden="true">
+					<span class="octane-select-body">
+						<span class="octane-select-value"><T text={current?.label ?? ''} /></span>
+						<span aria-hidden="true" class="octane-select-sizer is-native">
+							{#each languages as language (language.code)}<span data-label={language.label}></span>{/each}
+						</span>
+					</span>
+				</button>
+				<!-- The real control: the client's look above, the browser's own list to pick from. -->
+				<select
+					id="login-language-select"
+					aria-label={t('Language selection')}
+					value={current?.code}
+					onchange={(event) => changeLanguage(event.currentTarget.value)}
+					style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;"
+				>
+					{#each languages as language (language.code)}<option value={language.code}>{language.label}</option>{/each}
+				</select>
+			</div>
+		</div>
+	</div>
+
+	<div class="login-stack">
+		<div class="octane-login-card octane-card-shell login-auth-card" use:draggable={'auth'}>
+			<div class="card-title octane-card-header-shell login-drag-handle" title={dragHint}>
+				<span class="octane-card-title"><T text={t("What's your Habbo called?")} /></span>
+			</div>
+			<form
+				class="card-body octane-card-content-shell"
+				method="POST"
+				action="/login"
+				autocomplete="on"
+				use:enhance={() => {
+					busy = true;
+					failure = null;
+					return async ({ result }) => {
+						busy = false;
+						if (result.type === 'failure') {
+							failure = (result.data as typeof failure) ?? { loginError: t('These credentials do not match our records.') };
+							captcha?.reset();
+						} else await applyAction(result);
+					};
+				}}
+			>
+				<div class="field">
+					<label for="login-username"><T text={t('Name of your Habbo')} /></label>
+					<input id="login-username" name="username" autocomplete="username" type="text" maxlength="32" bind:value={username} />
+				</div>
+				<div class="field">
+					<label for="login-password"><T text={t('Password')} /></label>
+					<input id="login-password" name="password" autocomplete="current-password" type="password" maxlength="128" />
+				</div>
+				{#if data.captcha.turnstile || data.captcha.recaptcha}
+					<div class="turnstile-slot"><Captcha bind:this={captcha} config={data.captcha} locale={data.locale} /></div>
+				{/if}
+				{#if failure?.loginError}<div class="error-line">{failure.loginError}</div>{/if}
+				{#if info}<div class="info-line">{info}</div>{/if}
+				<div class="submit-row">
+					<button type="submit" class="ok-button" disabled={busy}><T text={busy ? t('Checking…') : t('Log in')} /></button>
+				</div>
+				<button type="button" class="forgot" onclick={() => goto('/forgot-password')}><T text={t('Forgotten your password?')} /></button>
+			</form>
+		</div>
+
+		<div class="octane-login-card octane-card-shell login-register-card" use:draggable={'register'}>
+			<div class="card-title octane-card-header-shell login-drag-handle" title={dragHint}>
+				<span class="octane-card-title"><T text={t('First time here?')} /></span>
+			</div>
+			<div class="card-body octane-card-content-shell register-card-body">
+				<span><T text={t("Don't have a Habbo yet?")} /></span>
+				<button type="button" class="register-link" onclick={() => goto('/register')}><T text={t('You can create one here')} /></button>
+			</div>
+		</div>
+	</div>
+
+	{@render children?.()}
+</div>
