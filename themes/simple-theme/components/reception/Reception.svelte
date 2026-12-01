@@ -15,7 +15,8 @@
 	 * window, the news, "What's your Habbo called?" and "First time here?". A dialog (register, forgot or reset
 	 * password) is drawn over it by the page that has it.
 	 */
-	let { data, news = [], children }: { data: LayoutData; news?: NewsItem[]; children?: Snippet } = $props();
+	/** `news`: the page's own news (the front page has it at once); without it the window loads /api/news. */
+	let { data, news, children }: { data: LayoutData; news?: NewsItem[]; children?: Snippet } = $props();
 
 	const translate = useTranslator();
 	const t = $derived(translate());
@@ -81,7 +82,7 @@
 		{/if}
 	{/each}
 
-	{#if news.length}<NewsWindow items={news} {dragHint} />{/if}
+	<NewsWindow items={news} {dragHint} />
 
 	<div class="login-language-picker octane-card-shell" use:draggable={'language'}>
 		<div class="login-language-header octane-card-header-shell login-drag-handle" title={dragHint}>

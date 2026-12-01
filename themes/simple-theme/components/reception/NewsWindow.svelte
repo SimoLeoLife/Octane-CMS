@@ -15,8 +15,25 @@
 	import { draggable } from './draggable';
 	import T from './T.svelte';
 
-	/** The client's "Hotel News" window: one item at a time, on to the next every ten seconds, with a pager. */
-	let { items, dragHint }: { items: NewsItem[]; dragHint: string } = $props();
+	/**
+	 * The client's "Hotel News" window: one item at a time, on to the next every ten seconds, with a pager. The news
+	 * comes from the site's articles: given by the page, or loaded from /api/news (as the client loads login.news.url).
+	 * Without news the window is not shown, as in the client.
+	 */
+	let { items: given, dragHint }: { items?: NewsItem[]; dragHint: string } = $props();
+
+	let loaded = $state<NewsItem[]>([]);
+	const items = $derived(given ?? loaded);
+
+	$effect(() => {
+		if (given) return;
+		const controller = new AbortController();
+		fetch('/api/news', { signal: controller.signal })
+			.then((response) => (response.ok ? response.json() : { news: [] }))
+			.then((json: { news?: NewsItem[] }) => (loaded = Array.isArray(json.news) ? json.news : []))
+			.catch(() => {});
+		return () => controller.abort();
+	});
 
 	const translate = useTranslator();
 	const t = $derived(translate());
@@ -24,7 +41,7 @@
 
 	let index = $state(0);
 	let tick = $state(0);
-	const current = $derived(items[Math.min(index, items.length - 1)]);
+	const current = $derived(items.length ? items[Math.min(index, items.length - 1)] : null);
 
 	$effect(() => {
 		void tick;
@@ -49,6 +66,7 @@
 	});
 </script>
 
+{#if current}
 <div class="login-news-stack" use:draggable={'news'}>
 	{#key current.id}
 		<div class="news-card-wrapper">
@@ -81,3 +99,4 @@
 		</div>
 	{/key}
 </div>
+{/if}
