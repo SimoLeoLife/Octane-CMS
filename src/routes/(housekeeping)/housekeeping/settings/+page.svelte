@@ -19,7 +19,7 @@
 		['Registration and accounts', /^(disable_registration|requires_beta_code|max_accounts_per_ip|username_regex|google_recaptcha|cloudflare_turnstile|referral|force_staff_2fa)/],
 		['Maintenance', /^(maintenance_|min_maintenance)/],
 		['Client and RCON', /^(nitro_path|rcon_)/],
-		['Community', /^(min_staff_rank|min_rank_to_see|max_comment|website_wordfilter|max_user_tags)/],
+		['Community', /^(min_staff_rank|leaderboard_|min_rank_to_see|max_comment|website_wordfilter|max_user_tags)/],
 		['Economy', /^(drawbadge_)/]
 	];
 	const groupOf = (key: string) => GROUPS.find(([, test]) => test.test(key))?.[0] ?? 'Other';
