@@ -52,6 +52,33 @@ Development: `npm run dev` (reads the same variables from the environment).
   connects the sign-in under Account settings > Connected accounts.
 - **Translations**: `src/lib/server/i18n/lang/*.json`, keyed by the English text (`?lang=nl` switches).
 
+## Avatar imager
+
+`/habbo-imaging/avatarimage` answers Habbo's avatar image address with this site's own drawing (`src/lib/server/imager`),
+from the hotel's `FigureData.json`, `FigureMap.json` and clothes `.hab` files (`AVATAR_*` in `.env`). It follows the
+renderer's rules (AIR's): body part order per direction, left/right swap and mirroring for directions 4-6, hidden layers,
+palette colours, actions (`std`, `wlk`, `sit`, `lay`, `wav`, `crr=N`, `drk=N`, `sig=N`, `respect`, `blw`) and gestures
+(`sml`, `sad`, `agr`, `srp`, `spk`, `eyb`), `size` (`s`, `n`, `l`), `headonly`, `head_direction`, `frame`, and `user=<name>`
+for a player's current look. An empty or unknown figure is drawn as a placeholder, as on Habbo.
+
+- **Animated**: without `frame`, a moving action (`wav`, `wlk`, `spk`, an effect, a dance) is an animated PNG that loops,
+  as on Habbo; `frame=N` gives one still picture.
+- **Effects and dances**: `effect=<id>` and `dance=1-4`, drawn from the client's `effectmap.json` (`AVATAR_EFFECTMAP`)
+  and effect `.hab` files (`AVATAR_EFFECTS`, else `AVATAR_CLOTHES`): the effect's body animation, its sprites behind or
+  in front of the avatar (ink 33 as a glow), its turn and its colour for the avatar. The picture grows when an effect
+  reaches past Habbo's canvas. Without an effect map, or for an unknown effect, the avatar is drawn without it.
+
+- **Cached**: a look is drawn once, then served from memory or `STORAGE_DIR/avatars`; browsers may keep it for a day.
+  Changed figure data or library revisions draw it again.
+- **Safe**: every parameter is checked against fixed lists and limits; nothing in an address becomes a file name or URL
+  (library names come from FigureMap only); downloads have a size and time limit and follow no redirects; `.hab` and PNG
+  files are read with every length checked; at most two avatars are drawn at a time, and a visitor may have
+  `AVATAR_RENDERS_PER_MINUTE` new ones drawn per minute (cached ones are always served).
+- **No extra packages**: PNG reading and writing use Node's own zlib.
+
+While the `avatar_imager` website setting still holds habbo.com's address, the site uses its own imager once it is
+configured; any other address you set there is used as it is.
+
 ## Clean install on a database AtomCMS used
 
 AtomCMS leaves its tables (and two-factor secrets encrypted with its own key) in the hotel database. To start
@@ -86,7 +113,9 @@ in versioned drafts that its in-hotel Catalog Studio publishes.
 ## Themes
 
 The look lives in `themes/`; the default is **habbo-template** (a classic hotel front page), built on
-**Atom-Theme** (`THEME=Atom-Theme` for the atom look). A theme only holds the files it changes and is picked at build
+**Atom-Theme** (`THEME=Atom-Theme` for the atom look); **simple-theme** (`THEME=simple-theme`) is the Octane
+client's own login screen as the front page; **habbo-origins** (`THEME=habbo-origins`) a classic hotel website in
+the Origins style. A theme only holds the files it changes and is picked at build
 time with `THEME=<name>`. See [docs/THEMES.md](docs/THEMES.md).
 
 ## Status

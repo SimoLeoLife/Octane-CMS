@@ -8,7 +8,8 @@ export const load: PageServerLoad = async () => {
 	const settings = await allSettings();
 
 	return {
-		settings: settings.map((row) => ({ key: row.key, value: row.value ?? '', comment: row.comment, flag: isFlag(row.key), multiline: isMultiline(row.key) })),
+		// Theme settings have a page of their own (Theme settings).
+		settings: settings.filter((row) => !row.key.startsWith('theme:')).map((row) => ({ key: row.key, value: row.value ?? '', comment: row.comment, flag: isFlag(row.key), multiline: isMultiline(row.key) })),
 		permissions: await allPermissions()
 	};
 };

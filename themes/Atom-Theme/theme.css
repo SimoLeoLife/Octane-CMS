@@ -211,12 +211,13 @@ html.dark .camera-icon {
     color: transparent;
 }
 
+/* The pictures can be changed in the housekeeping (Theme settings), which sets these variables. */
 .site-bg {
-    background: url("/assets/images/background-light.jpg") no-repeat fixed right bottom;
+    background: var(--atom-site-bg, url("/assets/images/background-light.jpg")) no-repeat fixed right bottom;
 }
 
 .app.dark .site-bg {
-    background: url("/assets/images/background-dark.jpg") no-repeat fixed right bottom;
+    background: var(--atom-site-bg-dark, url("/assets/images/background-dark.jpg")) no-repeat fixed right bottom;
 }
 
 .app.dark .swal2-popup {

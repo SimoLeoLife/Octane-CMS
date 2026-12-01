@@ -2,7 +2,7 @@ import { sql } from 'kysely';
 import { db, now } from './database';
 import { cleanHtml } from './html';
 import { hasPermission } from './permissions';
-import { settings } from './settings';
+import { isTruthy, settings } from './settings';
 import { containsFilteredWord } from './auth/registration';
 import { ARTICLE_MORPH, articleIdsWithTag, tagsForArticles } from './articleTags';
 
@@ -276,13 +276,16 @@ interface Entry {
 	value: number;
 }
 
-let boardCache: { at: number; boards: Record<string, Entry[]> } | null = null;
+let boardCache: { at: number; staff: boolean; boards: Record<string, Entry[]> } | null = null;
 
-/** The top nine per board, staff left out (AtomCMS' CommunityReadService::leaderboards); kept a minute. */
+/** The top nine per board, staff left out unless leaderboard_show_staff is on (AtomCMS' CommunityReadService::leaderboards); kept a minute. */
 export const leaderboards = async (): Promise<Record<string, Entry[]>> => {
-	if (boardCache && Date.now() - boardCache.at < 60_000) return boardCache.boards;
+	const values = await settings();
+	// Staff are left out (as AtomCMS), unless the hotel turned leaderboard_show_staff on; a change shows at once.
+	const staff = isTruthy(values.get('leaderboard_show_staff'));
+	if (boardCache && boardCache.staff === staff && Date.now() - boardCache.at < 60_000) return boardCache.boards;
 
-	const minStaff = Number((await settings()).get('min_staff_rank')) || 4;
+	const minStaff = staff ? Number.MAX_SAFE_INTEGER : Number(values.get('min_staff_rank')) || 4;
 	const notStaff = (column: 'u.rank') => sql<boolean>`${sql.ref(column)} < ${minStaff}`;
 	const fields = ['u.username', 'u.look', 'u.motto', 'u.online'] as const;
 	const toEntries = (rows: { username: string; look: string; motto: string; online: string; value: number }[]) => rows.map((row) => ({ user: publicUser(row)!, value: Number(row.value) }));
@@ -297,6 +300,7 @@ export const leaderboards = async (): Promise<Record<string, Entry[]>> => {
 
 	boardCache = {
 		at: Date.now(),
+		staff,
 		boards: {
 			credits: toEntries(c),
 			duckets: toEntries(d),

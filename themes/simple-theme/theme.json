@@ -1,0 +1,43 @@
+{
+	"name": "simple-theme",
+	"description": "The Octane client's own login screen as the site's front page (login, register, forgot and reset password); every other page as Atom-Theme.",
+	"author": "Octane CMS",
+	"extends": "Atom-Theme",
+	"settings": [
+		{
+			"key": "background",
+			"label": "Background",
+			"type": "image",
+			"default": "",
+			"help": "The sky behind everything. Empty: background_gradient_apr25.png from reception_images_path."
+		},
+		{
+			"key": "drape",
+			"label": "Top left image",
+			"type": "image",
+			"default": "",
+			"help": "The curtain in the top left corner. Empty: drape.png from reception_images_path."
+		},
+		{
+			"key": "left",
+			"label": "Bottom left image",
+			"type": "image",
+			"default": "",
+			"help": "The picture in the bottom left corner. Empty: mute_reception_backdrop_left.png from reception_images_path."
+		},
+		{
+			"key": "right",
+			"label": "Bottom right image",
+			"type": "image",
+			"default": "",
+			"help": "The picture in the bottom right corner. Empty: background_right.png from reception_images_path."
+		},
+		{
+			"key": "background_colour",
+			"label": "Background colour",
+			"type": "color",
+			"default": "#6eadc8",
+			"help": "Shown where the background picture does not reach."
+		}
+	]
+}

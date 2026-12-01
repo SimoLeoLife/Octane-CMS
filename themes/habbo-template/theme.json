@@ -2,5 +2,35 @@
 	"name": "habbo-template",
 	"description": "The default Octane CMS look: a classic hotel front page with a blue hero, login panel, news grid and info boxes.",
 	"author": "Octane CMS",
-	"extends": "Atom-Theme"
+	"extends": "Atom-Theme",
+	"settings": [
+		{
+			"key": "hero_image",
+			"label": "Hotel picture",
+			"type": "image",
+			"default": "/themes/habbo-template/hotel-hero.png",
+			"help": "The big hotel picture on the front page, beside the login panel."
+		},
+		{
+			"key": "hero_from",
+			"label": "Front page colour (top)",
+			"type": "color",
+			"default": "#0f74b8",
+			"help": "The blue of the front page band, at the top."
+		},
+		{
+			"key": "hero_to",
+			"label": "Front page colour (bottom)",
+			"type": "color",
+			"default": "#0a5f98",
+			"help": "The blue of the front page band, at the bottom."
+		},
+		{
+			"key": "top_bar",
+			"label": "Top bar colour",
+			"type": "color",
+			"default": "#0b2c40",
+			"help": "The bar with the logo at the top of every page."
+		}
+	]
 }
