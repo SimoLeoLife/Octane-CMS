@@ -36,8 +36,8 @@
 			"key": "checkin_image",
 			"label": "Check-in picture",
 			"type": "image",
-			"default": "/assets/images/hotel.png",
-			"help": "The picture above the Check-in button in the left column."
+			"default": "/themes/habbo-origins/checkin.gif",
+			"help": "The picture above the Check-in link in the left column (default: the round Check in badge)."
 		},
 		{
 			"key": "header_banner",

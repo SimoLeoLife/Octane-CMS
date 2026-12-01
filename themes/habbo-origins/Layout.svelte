@@ -61,7 +61,14 @@
 			</a>
 
 			<div class="ho-checkin ho-frame">
-				{#if look.checkin_image}<img src={look.checkin_image} alt="" />{/if}
+				{#if look.checkin_image}
+					<!-- The picture is the same link as the text under it, as on the Origins pages. -->
+					{#if data.user}
+						<a href="/game/nitro" target="hotel-client" data-sveltekit-reload tabindex="-1" aria-hidden="true"><img src={look.checkin_image} alt="" /></a>
+					{:else}
+						<a href="/register" tabindex="-1" aria-hidden="true"><img src={look.checkin_image} alt="" /></a>
+					{/if}
+				{/if}
 				{#if data.user}
 					<a href="/game/nitro" target="hotel-client" data-sveltekit-reload class="ho-checkin-link">{t('Enter :hotel', { hotel: data.site.hotelName })}</a>
 				{:else}
