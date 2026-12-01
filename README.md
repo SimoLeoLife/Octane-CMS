@@ -61,6 +61,13 @@ palette colours, actions (`std`, `wlk`, `sit`, `lay`, `wav`, `crr=N`, `drk=N`, `
 (`sml`, `sad`, `agr`, `srp`, `spk`, `eyb`), `size` (`s`, `n`, `l`), `headonly`, `head_direction`, `frame`, and `user=<name>`
 for a player's current look. An empty or unknown figure is drawn as a placeholder, as on Habbo.
 
+- **Animated**: without `frame`, a moving action (`wav`, `wlk`, `spk`, an effect, a dance) is an animated PNG that loops,
+  as on Habbo; `frame=N` gives one still picture.
+- **Effects and dances**: `effect=<id>` and `dance=1-4`, drawn from the client's `effectmap.json` (`AVATAR_EFFECTMAP`)
+  and effect `.hab` files (`AVATAR_EFFECTS`, else `AVATAR_CLOTHES`): the effect's body animation, its sprites behind or
+  in front of the avatar (ink 33 as a glow), its turn and its colour for the avatar. The picture grows when an effect
+  reaches past Habbo's canvas. Without an effect map, or for an unknown effect, the avatar is drawn without it.
+
 - **Cached**: a look is drawn once, then served from memory or `STORAGE_DIR/avatars`; browsers may keep it for a day.
   Changed figure data or library revisions draw it again.
 - **Safe**: every parameter is checked against fixed lists and limits; nothing in an address becomes a file name or URL
@@ -106,7 +113,8 @@ in versioned drafts that its in-hotel Catalog Studio publishes.
 ## Themes
 
 The look lives in `themes/`; the default is **habbo-template** (a classic hotel front page), built on
-**Atom-Theme** (`THEME=Atom-Theme` for the atom look). A theme only holds the files it changes and is picked at build
+**Atom-Theme** (`THEME=Atom-Theme` for the atom look); **simple-theme** (`THEME=simple-theme`) is the Octane
+client's own login screen as the front page. A theme only holds the files it changes and is picked at build
 time with `THEME=<name>`. See [docs/THEMES.md](docs/THEMES.md).
 
 ## Status

@@ -70,6 +70,7 @@ export const DEFAULT_SETTINGS: [key: string, value: string, comment: string][] =
 	['min_staff_rank', '4', 'The lowest rank counted as staff'],
 	['min_rank_to_see_hidden_staff', '6', 'The lowest rank that sees hidden staff'],
 	['badges_path', '/c_images/album1584/', 'Where badge images are (URL)'],
+	['reception_images_path', '/c_images/reception/', 'Where the reception images are (URL; the client login screen look of simple-theme)'],
 	['maintenance_enabled', '0', '1 = maintenance on'],
 	['min_maintenance_login_rank', '5', 'The lowest rank that may use the site during maintenance'],
 	['maintenance_message', "We're working very hard on making the hotel even better. We will be back soon!", 'The maintenance message'],
@@ -450,6 +451,14 @@ export const MIGRATIONS: Migration[] = [
 				WHERE \`key\` = 'cloudflare_turnstile_enabled'`.execute(db);
 			await sql`UPDATE website_settings SET \`comment\` = 'Not used by Octane-CMS: reCAPTCHA is on when GOOGLE_RECAPTCHA_SITE_KEY and GOOGLE_RECAPTCHA_SECRET_KEY are in .env'
 				WHERE \`key\` = 'google_recaptcha_enabled'`.execute(db);
+		}
+	},
+	{
+		id: 23,
+		name: 'reception images',
+		up: async (db) => {
+			await sql`INSERT IGNORE INTO website_settings (\`key\`, \`value\`, \`comment\`)
+				VALUES ('reception_images_path', '/c_images/reception/', 'Where the reception images are (URL; the client login screen look of simple-theme)')`.execute(db);
 		}
 	}
 ];

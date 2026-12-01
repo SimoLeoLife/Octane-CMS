@@ -27,6 +27,8 @@
 	/** The Community section's pages carry its tabs (the community front page too, drawn by Atom-Theme). */
 	const communityTabs = $derived(['/community', '/community/photos', '/community/rooms', '/community/fansites', '/community/articles'].includes(path));
 	let navOpen = $state(false);
+	/** This theme's settings (housekeeping: Theme settings). */
+	const look = $derived(data.themeSettings['habbo-template'] ?? {});
 
 	type Item = { href: string; label: string; icon: 'home' | 'community' | 'news' | 'shop' | 'trophy' | 'gem' | 'help' | 'chat' | 'cards'; match: string };
 	const items = $derived<Item[]>(
@@ -71,7 +73,8 @@
 	<title>{data.site.hotelName}</title>
 </svelte:head>
 
-<div class="hb">
+<!-- Colours from the housekeeping's Theme settings (each falls back to theme.css when not set). -->
+<div class="hb" style:--hb-top={look.top_bar} style:--hb-hero-from={look.hero_from} style:--hb-hero-to={look.hero_to}>
 	<header class={['hb-top', front && 'hb-over']}>
 		<div class="hb-wrap hb-top-inner">
 			<a href={data.user ? '/user/me' : '/'} class="hb-logo" aria-label={data.site.hotelName}>
@@ -122,7 +125,7 @@
 	{#if front}
 		<section class="hb-hero">
 			<div class="hb-wrap hb-hero-inner">
-				<div class="hb-hero-art" aria-hidden="true"><img src="/themes/habbo-template/hotel-hero.png" alt="" /></div>
+				<div class="hb-hero-art" aria-hidden="true"><img src={look.hero_image || '/themes/habbo-template/hotel-hero.png'} alt="" /></div>
 				<HeroLogin providers={data.socialProviders} />
 			</div>
 		</section>

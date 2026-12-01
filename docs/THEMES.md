@@ -10,9 +10,38 @@ news as one featured article and six more, info boxes, footer). It holds its own
 `components/HeroLogin.svelte`, `components/NavIcon.svelte` and `theme.css`; every other page comes from Atom-Theme
 and is shown on a light background. Its colours are CSS variables (`--hb-*` in its `theme.css`).
 
+**simple-theme** (`THEME=simple-theme`) is the Octane client's own login screen as the site's front page, so the
+client can drop its built-in one: the reception picture, the draggable "Language", "Hotel News" (the latest
+articles), "What's your Habbo called?" and "First time here?" windows, and the client's "Habbo Details" (register),
+"Reset password" and "Choose a new password" dialogs on `/register`, `/forgot-password` and `/reset-password/...`.
+Logged-in visitors and every other page get Atom-Theme. Its `reception.css` is taken from the client's own styles
+(fonts, window frames, buttons, checkboxes); generic rules are limited to `.octane-login-view`, so they never touch
+the rest of the site. The reception pictures come from the client's `reception/` folder; the website setting
+`reception_images_path` (default `/c_images/reception/`) says where. Differences with the client: no "Remember me"
+(a site session already lasts), and registering has two steps (the site's preset looks, no starter rooms) with the
+terms checkbox on the second.
+
 **Atom-Theme** (the AtomCMS atom look) is the base every theme builds on: a theme only contains the files it
 changes, and every file it leaves out comes from Atom-Theme. So a new theme can start as a single CSS file. Build
 with `THEME=Atom-Theme` to use the atom look itself.
+
+## Theme settings
+
+A theme can let the hotel change its pictures, colours and texts in the housekeeping (System → Theme settings,
+for those with `housekeeping_settings`), without a new build. It lists them in its `theme.json`:
+
+```json
+"settings": [
+	{ "key": "hero_image", "label": "Hotel picture", "type": "image", "default": "/themes/my-theme/hero.png", "help": "Shown on the front page." },
+	{ "key": "top_bar", "label": "Top bar colour", "type": "color", "default": "#0b2c40" }
+]
+```
+
+`type` is `image` (a path on the site or an http(s) address, or a picture uploaded in the housekeeping), `color`
+(`#rrggbb`) or `text`. Pages read the values as `data.themeSettings['<theme>'].<key>`: the hotel's value, or the
+default when none was set. They are stored in website_settings as `theme:<theme>:<key>`. Atom-Theme (header image,
+page backgrounds), habbo-template (hotel picture, colours) and simple-theme (the reception pictures and colour) have
+settings; the theme in use is marked with ★.
 
 ## Make a theme
 

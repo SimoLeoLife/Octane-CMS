@@ -14,6 +14,8 @@ export interface Site {
 	avatarImager: string;
 	/** Where badge images are (website setting badges_path), ending in a slash. */
 	badgesPath: string;
+	/** Where the reception (login screen) images are (website setting reception_images_path), ending in a slash. */
+	receptionPath: string;
 }
 
 const avatarImager = (setting: string | undefined): string => {
@@ -30,6 +32,7 @@ export const site = async (): Promise<Site> => {
 		logo: values.get('cms_logo') ?? '',
 		discord: values.get('discord_invitation_link') ?? '',
 		avatarImager: avatarImager(values.get('avatar_imager')),
-		badgesPath: (values.get('badges_path') ?? '/c_images/album1584/').replace(/\/?$/, '/')
+		badgesPath: (values.get('badges_path') ?? '/c_images/album1584/').replace(/\/?$/, '/'),
+		receptionPath: (values.get('reception_images_path') ?? '/c_images/reception/').replace(/\/?$/, '/')
 	};
 };
