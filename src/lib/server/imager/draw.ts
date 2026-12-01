@@ -54,7 +54,10 @@ const frameCount = (request: DrawRequest, assets: Assets): number => {
 	let count = ACTION_FRAMES;
 	for (const action of request.actions) {
 		const animation = assets.animations?.get(`${action.state}.${action.parameter || '1'}`);
-		if (animation && animation.frameCount > 1) count = Math.min(MAX_FRAMES, (count * animation.frameCount) / gcd(count, animation.frameCount));
+		if (!animation) continue;
+		const states = request.actions.map((other) => assets.structure.actionByState(other.state)?.state ?? other.state);
+		const frames = animation.frameCount(animation.overrideFor(states));
+		if (frames > 1) count = Math.min(MAX_FRAMES, (count * frames) / gcd(count, frames));
 	}
 	return count;
 };
@@ -92,7 +95,7 @@ export const drawAvatar = (request: DrawRequest, assets: Assets): RgbaImage[] =>
 		// The effect's colour is for the avatar only: drawn on its own, tinted, then laid between the effect's sprites.
 		let avatar = compose(placed.sprites, canvas.width, canvas.height, canvas.x, canvas.y);
 		if (placed.avatarData) avatar = tintAvatar(avatar, placed.avatarData);
-		const avatarSprite: PlacedSprite = { sprite: { sheet: avatar, x: 0, y: 0, width: avatar.width, height: avatar.height, offsetX: 0, offsetY: 0, flipH: false }, x: -canvas.x, y: -canvas.y, flipH: false, color: null };
+		const avatarSprite: PlacedSprite = { sprite: { sheet: avatar, x: 0, y: 0, width: avatar.width, height: avatar.height, trimX: 0, trimY: 0, cropWidth: avatar.width, cropHeight: avatar.height, offsetX: 0, offsetY: 0, flipH: false }, x: -canvas.x, y: -canvas.y, flipH: false, color: null };
 		return compose([...placed.behind, avatarSprite, ...placed.front], canvas.width, canvas.height, canvas.x, canvas.y);
 	});
 

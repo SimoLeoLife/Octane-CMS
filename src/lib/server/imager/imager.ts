@@ -22,7 +22,7 @@ import { AvatarStructure } from './structure';
  */
 
 /** Bumped when the drawing itself changes, so cached images are drawn again. */
-const IMAGER_VERSION = 3;
+const IMAGER_VERSION = 4;
 const MAX_DATA_BYTES = 64 * 1024 * 1024;
 const MAX_LIBRARY_BYTES = 48 * 1024 * 1024;
 const FETCH_TIMEOUT_MS = 15_000;
@@ -220,9 +220,9 @@ const animationsIn = (library: FigureLibrary, structure: AvatarStructure): Effec
 	if (!list) {
 		list = [];
 		for (const [key, raw] of Object.entries(library.animations ?? {})) {
-			const animation = new EffectAnimation(raw, (id) => structure.actionById(id));
+			const animation = new EffectAnimation(raw, (id) => structure.actionById(id), (state) => structure.actionByState(state));
 			// The animation's own name (fx.4, dance.1); the manifest's key when it has none.
-			list.push(animation.name ? animation : new EffectAnimation({ ...(raw as object), name: key }, (id) => structure.actionById(id)));
+			list.push(animation.name ? animation : new EffectAnimation({ ...(raw as object), name: key }, (id) => structure.actionById(id), (state) => structure.actionByState(state)));
 		}
 		animationsOf.set(library, list);
 	}

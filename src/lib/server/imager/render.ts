@@ -51,6 +51,8 @@ interface PartContainer {
 	isColorable: boolean;
 	/** Frame indexes, or the action's frames with their own asset part definition. */
 	frames: (number | AnimationFrame)[];
+	/** A part an effect adds with a blend (a car's windscreen at 60%): its opacity. */
+	alpha?: number;
 }
 
 export interface PlacedSprite {
@@ -61,6 +63,8 @@ export interface PlacedSprite {
 	color: number | null;
 	/** Ink 33: the sprite is added to what is below it (a glow). */
 	blend?: 'normal' | 'add';
+	/** Opacity, 0-1 (default 1). */
+	alpha?: number;
 }
 
 const RIGHT_HAND = 'rh';
@@ -155,10 +159,17 @@ export const placeSprites = (request: RenderRequest, assets: Assets): PlacedAvat
 	const actions = appended.filter((action) => !prevented.has(action.definition.state)).sort((a, b) => b.definition.precedence - a.definition.precedence);
 
 	// The effect running: its direction offset turns the whole avatar, its sprites and colour come with it.
-	const effects = actions.map((action) => ({ action, animation: effectOf(action.definition, action.parameter, assets) })).filter((entry): entry is { action: ActiveAction; animation: EffectAnimation } => !!entry.animation);
+	// An effect can replace one of the avatar's actions with its own frames (ice skating replaces walking).
+	const states = actions.map((action) => action.definition.state);
+	const overrides = new Map<EffectAnimation, string | null>();
+	const effects = actions
+		.map((action) => ({ action, animation: effectOf(action.definition, action.parameter, assets) }))
+		.filter((entry): entry is { action: ActiveAction; animation: EffectAnimation } => !!entry.animation);
+	for (const { animation } of effects) overrides.set(animation, animation.overrideFor(states));
+	const overrideOf = (animation: EffectAnimation) => overrides.get(animation) ?? null;
 	const turning = effects.find((entry) => entry.animation.hasDirectionData);
 	if (turning) {
-		const offset = turning.animation.directionOffsetAt(counter);
+		const offset = turning.animation.directionOffsetAt(counter, overrideOf(turning.animation));
 		mainDirection = (((mainDirection + offset) % 8) + 8) % 8;
 		headDirection = (((headDirection + offset) % 8) + 8) % 8;
 	}
@@ -185,7 +196,7 @@ export const placeSprites = (request: RenderRequest, assets: Assets): PlacedAvat
 				added.set(add.align, [...(added.get(add.align) ?? []), add.id]);
 				ids.add(add.align);
 			}
-			for (const id of animation.animatedBodyParts(0)) if (structure.geometry.hasBodyPart(type, id)) ids.add(id);
+			for (const id of animation.animatedBodyParts(0, overrideOf(animation))) if (structure.geometry.hasBodyPart(type, id)) ids.add(id);
 		}
 		if (!ids.size) {
 			for (const partType of structure.activeParts(action.definition)) {
@@ -218,7 +229,7 @@ export const placeSprites = (request: RenderRequest, assets: Assets): PlacedAvat
 		let items = new Map<string, string>();
 		const animation = effectOf(active.definition, active.parameter, assets);
 		if (animation) {
-			const layer = animation.layer(counter, bodyPartId);
+			const layer = animation.layer(counter, bodyPartId, overrideOf(animation));
 			if (layer) {
 				direction = (((direction + layer.dd) % 8) + 8) % 8;
 				dx = layer.dx;
@@ -253,7 +264,7 @@ export const placeSprites = (request: RenderRequest, assets: Assets): PlacedAvat
 		if (animation.avatarData) avatarData = animation.avatarData;
 		if (request.headOnly) continue;
 		for (const effectSprite of animation.sprites) {
-			const layer = animation.layer(counter, effectSprite.id);
+			const layer = animation.layer(counter, effectSprite.id, overrideOf(animation));
 			let offsetX = effectSprite.dx[mainDirection] ?? 0;
 			let offsetY = effectSprite.dy[mainDirection] ?? 0;
 			if (layer) {
@@ -294,7 +305,8 @@ export const placeSprites = (request: RenderRequest, assets: Assets): PlacedAvat
 		const visibleTypes = structure.geometry.partsOf(geometry, bodyPartId, dir, added.get(bodyPartId) ?? []);
 		const actionAnimation = structure.animationOf(active.definition);
 		// An effect's parts run through its frames (AvatarStructure.getParts: defaultFrames).
-		const defaultFrames = animation && animation.frameCount > 1 ? Array.from({ length: animation.frameCount }, (_, index) => index) : null;
+		const effectFrames = animation ? animation.frameCount(overrideOf(animation)) : 0;
+		const defaultFrames = effectFrames > 1 ? Array.from({ length: effectFrames }, (_, index) => index) : null;
 		const containers: PartContainer[] = [];
 		let removes: string[] = [...effectRemoves];
 		let partColor: number | null = null;
@@ -341,7 +353,8 @@ export const placeSprites = (request: RenderRequest, assets: Assets): PlacedAvat
 			if (!activeTypes.includes(visibleType)) continue;
 			const effectAdd = animation?.adds.find((add) => add.id === visibleType);
 			if (effectAdd) {
-				sorted.push({ partType: visibleType, flippedPartType: visibleType, partId: effectAdd.base === '' ? '1' : active.parameter || '1', color: null, isColorable: false, frames: defaultFrames ?? [0] });
+				// AddDataContainer: a part with a blend (in percent) is see-through, as a car's windscreen.
+				sorted.push({ partType: visibleType, flippedPartType: visibleType, partId: effectAdd.base === '' ? '1' : active.parameter || '1', color: null, isColorable: false, frames: defaultFrames ?? [0], alpha: effectAdd.blend < 1 ? effectAdd.blend : undefined });
 				continue;
 			}
 			const owner = structure.geometry.bodyPartOfItem(geometry, visibleType);
@@ -434,7 +447,7 @@ const collectBodyPartData = (direction: number, containers: PartContainer[], fra
 			else x += 65;
 		}
 
-		target.push({ sprite, x, y, flipH: drawFlipped, color: container.isColorable ? container.color : null });
+		target.push({ sprite, x, y, flipH: drawFlipped, color: container.isColorable ? container.color : null, alpha: container.alpha });
 	}
 };
 
@@ -452,14 +465,15 @@ export const compose = (sprites: PlacedSprite[], width: number, height: number, 
 		const left = originX + placed.x;
 		const top = originY + placed.y;
 
-		for (let sy = 0; sy < sprite.height; sy++) {
-			const ty = top + sy;
+		// The sprite's pixels, at their place inside its whole (untrimmed) size; mirrored within that whole size.
+		for (let sy = 0; sy < sprite.cropHeight; sy++) {
+			const ty = top + sprite.trimY + sy;
 			if (ty < 0 || ty >= height) continue;
-			for (let sx = 0; sx < sprite.width; sx++) {
-				const tx = left + (placed.flipH ? sprite.width - 1 - sx : sx);
+			for (let sx = 0; sx < sprite.cropWidth; sx++) {
+				const tx = left + (placed.flipH ? sprite.width - 1 - (sprite.trimX + sx) : sprite.trimX + sx);
 				if (tx < 0 || tx >= width) continue;
 				const from = ((sprite.y + sy) * sheetWidth + sprite.x + sx) * 4;
-				const alpha = sheet[from + 3];
+				const alpha = placed.alpha === undefined ? sheet[from + 3] : Math.round(sheet[from + 3] * placed.alpha);
 				if (!alpha) continue;
 
 				const to = (ty * width + tx) * 4;
@@ -468,11 +482,14 @@ export const compose = (sprites: PlacedSprite[], width: number, height: number, 
 				const blue = (sheet[from + 2] * b) / 255;
 
 				if (placed.blend === 'add') {
-					// Additive (ink 33), on premultiplied colour as the client's blend mode.
-					const a = alpha / 255;
+					// Additive (ink 33): the sprite's light is added to what is below. On a see-through picture its
+					// brightness is its opacity: black adds nothing, white shines fully (the client adds it to the room).
+					const light = Math.max(red, green, blue) / 255;
+					if (!light) continue;
+					const a = (alpha / 255) * light;
 					const below = data[to + 3] / 255;
 					const out = Math.min(1, a + below);
-					const channel = (source: number, at: number) => Math.round(Math.min(255, source * a + data[at] * below) / out);
+					const channel = (source: number, at: number) => Math.round(Math.min(255, (source / light) * a + data[at] * below) / out);
 					data[to] = channel(red, to);
 					data[to + 1] = channel(green, to + 1);
 					data[to + 2] = channel(blue, to + 2);
@@ -503,9 +520,9 @@ export const compose = (sprites: PlacedSprite[], width: number, height: number, 
 };
 
 /**
- * An effect's colour for the avatar (AvatarDataContainer as the client applies it): each channel multiplied by the
- * foreground colour, then the red channel looked up on a background-to-foreground gradient; ink 37 instead keeps the
- * colours and draws the avatar at half opacity.
+ * An effect's colour for the avatar (AvatarDataContainer, as AIR's AvatarImage applies it): the avatar in grey, looked
+ * up on a background-to-foreground scale (Ice: white to cyan, X-ray: dark to green); ink 37 instead multiplies the
+ * colours by the foreground and draws the avatar at half opacity (Ghost).
  */
 export const tintAvatar = (image: RgbaImage, avatarData: EffectAvatarData): RgbaImage => {
 	const fr = (avatarData.foreground >> 16) & 0xff;
@@ -520,13 +537,14 @@ export const tintAvatar = (image: RgbaImage, avatarData: EffectAvatarData): Rgba
 	const data = image.data;
 	for (let at = 0; at < data.length; at += 4) {
 		if (!data[at + 3]) continue;
-		const red = Math.round((data[at] * fr) / 255);
 		if (grayscale) {
-			data[at] = step(br, fr, red);
-			data[at + 1] = step(bg, fg, red);
-			data[at + 2] = step(bb, fb, red);
+			// AIR: the avatar in grey (the channels' average), that grey looked up on the background-to-foreground scale.
+			const grey = Math.round((data[at] + data[at + 1] + data[at + 2]) / 3);
+			data[at] = step(br, fr, grey);
+			data[at + 1] = step(bg, fg, grey);
+			data[at + 2] = step(bb, fb, grey);
 		} else {
-			data[at] = red;
+			data[at] = Math.round((data[at] * fr) / 255);
 			data[at + 1] = Math.round((data[at + 1] * fg) / 255);
 			data[at + 2] = Math.round((data[at + 2] * fb) / 255);
 			data[at + 3] = Math.round(data[at + 3] / 2);

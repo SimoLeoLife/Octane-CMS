@@ -97,8 +97,10 @@ export class EffectAnimation {
 	private readonly frames: EffectLayer[][] = [];
 	private readonly frameDirections: (number | null)[] = [];
 	private readonly directionOffset: number;
+	/** Frames that replace an action while the effect runs (ice skating's walk): by the action's state (mv). */
+	private readonly overrides = new Map<string, { name: string; frames: EffectLayer[][]; frameDirections: (number | null)[] }>();
 
-	constructor(raw: unknown, actionById: (id: string) => ActionDefinition | null) {
+	constructor(raw: unknown, actionById: (id: string) => ActionDefinition | null, actionByState: (state: string) => ActionDefinition | null = () => null) {
 		const data = (raw ?? {}) as {
 			name?: unknown;
 			sprites?: { id?: unknown; member?: unknown; ink?: unknown; directions?: unknown; directionList?: { id?: unknown; dx?: unknown; dy?: unknown; dz?: unknown }[] }[];
@@ -107,6 +109,7 @@ export class EffectAnimation {
 			removes?: { id?: unknown }[];
 			adds?: { id?: unknown; align?: unknown; base?: unknown; ink?: unknown; blend?: unknown }[];
 			frames?: RawFrame[];
+			overrides?: { name?: unknown; override?: unknown; frames?: RawFrame[] }[];
 		};
 		this.name = text(data.name);
 
@@ -142,66 +145,95 @@ export class EffectAnimation {
 			this.adds.push({ id, align: text(add.align), base: text(add.base), ink: int(add.ink), blend });
 		}
 
-		for (const frame of Array.isArray(data.frames) ? data.frames : []) {
-			const layers: EffectLayer[] = [];
-			const read = (layer: RawLayer, type: EffectLayer['type']) => {
-				const id = text(layer?.id);
-				if (!id) return;
-				const items = new Map<string, string>();
-				for (const item of Array.isArray(layer.items) ? layer.items : []) if (text(item?.id)) items.set(text(item.id), text(item.base));
-				const actionId = text(layer.action);
-				layers.push({
-					id,
-					type,
-					action: actionId ? actionById(actionId) : null,
-					parameter: text(layer.base),
-					frame: int(layer.frame),
-					usesFrameCounter: layer.frameSource === 'counter',
-					dx: int(layer.dx),
-					dy: int(layer.dy),
-					dd: int(layer.dd),
-					items
-				});
-			};
-			for (const layer of Array.isArray(frame?.bodyparts) ? frame.bodyparts : []) read(layer, 'bodypart');
-			for (const layer of Array.isArray(frame?.fxs) ? frame.fxs : []) read(layer, 'fx');
+		const parseFrames = (rawFrames: RawFrame[] | undefined, frames: EffectLayer[][], directions: (number | null)[]) => {
+			for (const frame of Array.isArray(rawFrames) ? rawFrames : []) {
+				const layers: EffectLayer[] = [];
+				const read = (layer: RawLayer, type: EffectLayer['type']) => {
+					const id = text(layer?.id);
+					if (!id) return;
+					const items = new Map<string, string>();
+					for (const item of Array.isArray(layer.items) ? layer.items : []) if (text(item?.id)) items.set(text(item.id), text(item.base));
+					const actionId = text(layer.action);
+					layers.push({
+						id,
+						type,
+						// By id (Move, Default), or by state as some effects name them (std).
+						action: actionId ? (actionById(actionId) ?? actionByState(actionId)) : null,
+						parameter: text(layer.base),
+						frame: int(layer.frame),
+						usesFrameCounter: layer.frameSource === 'counter',
+						dx: int(layer.dx),
+						dy: int(layer.dy),
+						dd: int(layer.dd),
+						items
+					});
+				};
+				for (const layer of Array.isArray(frame?.bodyparts) ? frame.bodyparts : []) read(layer, 'bodypart');
+				for (const layer of Array.isArray(frame?.fxs) ? frame.fxs : []) read(layer, 'fx');
 
-			const direction = Array.isArray(frame?.directions) && frame.directions.length ? int(frame.directions[0]?.offset) : null;
-			const repeats = Math.min(MAX_REPEATS, Math.max(1, int(frame?.repeats)));
-			for (let repeat = 0; repeat < repeats && this.frames.length < MAX_FRAMES; repeat++) {
-				this.frames.push(layers);
-				this.frameDirections.push(direction);
+				const direction = Array.isArray(frame?.directions) && frame.directions.length ? int(frame.directions[0]?.offset) : null;
+				const repeats = Math.min(MAX_REPEATS, Math.max(1, int(frame?.repeats)));
+				for (let repeat = 0; repeat < repeats && frames.length < MAX_FRAMES; repeat++) {
+					frames.push(layers);
+					directions.push(direction);
+				}
 			}
+		};
+
+		parseFrames(data.frames, this.frames, this.frameDirections);
+		for (const override of Array.isArray(data.overrides) ? data.overrides : []) {
+			const name = text(override?.name);
+			const state = text(override?.override);
+			if (!name || !state) continue;
+			const entry = { name, frames: [] as EffectLayer[][], frameDirections: [] as (number | null)[] };
+			parseFrames(override.frames, entry.frames, entry.frameDirections);
+			this.overrides.set(state, entry);
 		}
 	}
 
 	/** A spinning effect: it turns the avatar by its direction offsets. */
 	get hasDirectionData(): boolean {
-		return this.directionOffset !== 0 || this.frameDirections.some((direction) => direction !== null);
+		return (
+			this.directionOffset !== 0 ||
+			this.frameDirections.some((direction) => direction !== null) ||
+			[...this.overrides.values()].some((entry) => entry.frameDirections.some((direction) => direction !== null))
+		);
 	}
 
-	get frameCount(): number {
-		return this.frames.length;
+	/** Which of these action states the effect replaces with its own frames (the client's overridingAction), or null. */
+	overrideFor(states: string[]): string | null {
+		for (const state of states) if (this.overrides.has(state)) return state;
+		return null;
 	}
 
-	private frame(counter: number): EffectLayer[] {
-		if (!this.frames.length) return [];
-		return this.frames[Math.max(0, counter) % this.frames.length];
+	private framesOf(override: string | null): { frames: EffectLayer[][]; frameDirections: (number | null)[] } {
+		return (override ? this.overrides.get(override) : undefined) ?? { frames: this.frames, frameDirections: this.frameDirections };
+	}
+
+	frameCount(override: string | null = null): number {
+		return this.framesOf(override).frames.length;
+	}
+
+	private frame(counter: number, override: string | null): EffectLayer[] {
+		const { frames } = this.framesOf(override);
+		if (!frames.length) return [];
+		return frames[Math.max(0, counter) % frames.length];
 	}
 
 	/** How far the whole avatar is turned in this frame (a spinning effect). */
-	directionOffsetAt(counter: number): number {
-		if (this.frameDirections.length) {
-			const direction = this.frameDirections[Math.max(0, counter) % this.frameDirections.length];
+	directionOffsetAt(counter: number, override: string | null = null): number {
+		const { frameDirections } = this.framesOf(override);
+		if (frameDirections.length) {
+			const direction = frameDirections[Math.max(0, counter) % frameDirections.length];
 			if (direction !== null) return direction;
 		}
 		return this.directionOffset;
 	}
 
 	/** Animation.getAnimatedBodyPartIds: the body parts this animation moves (an added part counts as its align). */
-	animatedBodyParts(counter: number): string[] {
+	animatedBodyParts(counter: number, override: string | null = null): string[] {
 		const ids: string[] = [];
-		for (const layer of this.frame(counter)) {
+		for (const layer of this.frame(counter, override)) {
 			if (layer.type === 'bodypart') ids.push(layer.id);
 			else for (const add of this.adds) if (add.id === layer.id) ids.push(add.align);
 		}
@@ -209,8 +241,8 @@ export class EffectAnimation {
 	}
 
 	/** Animation.getLayerData: the layer of this body part or sprite in this frame, or null. */
-	layer(counter: number, id: string): EffectLayer | null {
-		for (const layer of this.frame(counter)) {
+	layer(counter: number, id: string, override: string | null = null): EffectLayer | null {
+		for (const layer of this.frame(counter, override)) {
 			if (layer.id === id) return layer;
 			if (layer.type === 'fx' && this.adds.some((add) => add.align === id && add.id === layer.id)) return layer;
 		}
