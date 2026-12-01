@@ -1,0 +1,20 @@
+{
+	"name": "habbo-origins",
+	"description": "A classic hotel website in the style of the Origins pages: logo and login on top, the check-in column on the left, tabs, content blocks, Hotel Today news and a banner column on the right.",
+	"author": "Octane CMS",
+	"extends": "Atom-Theme",
+	"settings": [
+		{ "key": "logo", "label": "Logo", "type": "image", "default": "", "help": "The logo at the top left. Empty: the cms_logo website setting." },
+		{ "key": "background_colour", "label": "Page colour", "type": "color", "default": "#0b2238", "help": "The colour behind the whole page." },
+		{ "key": "accent_colour", "label": "Highlight colour", "type": "color", "default": "#ffcc33", "help": "The check-in button and the highlighted block." },
+		{ "key": "checkin_image", "label": "Check-in picture", "type": "image", "default": "/assets/images/hotel.png", "help": "The picture above the Check-in button in the left column." },
+		{ "key": "header_banner", "label": "Front page banner", "type": "image", "default": "/assets/images/kasja_mepage_image.png", "help": "The wide picture under the tabs on the front page." },
+		{ "key": "side_banner", "label": "Right banner", "type": "image", "default": "/assets/images/angry_frank.png", "help": "The tall picture in the right column (wide screens only). Clear it to hide the column." },
+		{ "key": "section_image_1", "label": "Picture: welcome", "type": "image", "default": "/themes/habbo-template/safety/tip1.png", "help": "Front page, beside the welcome text." },
+		{ "key": "section_image_2", "label": "Picture: more than a game", "type": "image", "default": "/themes/habbo-template/safety/tip2.png", "help": "Front page, beside 'More than just a game'." },
+		{ "key": "section_image_3", "label": "Picture: help and safety", "type": "image", "default": "/themes/habbo-template/safety/tip3.png", "help": "Front page, beside 'Help and safety'." },
+		{ "key": "section_image_4", "label": "Picture: questions", "type": "image", "default": "/themes/habbo-template/safety/tip4.png", "help": "Front page, beside 'Questions?'." },
+		{ "key": "section_image_5", "label": "Picture: credits", "type": "image", "default": "/themes/habbo-template/safety/tip5.png", "help": "Front page, beside the credits text." },
+		{ "key": "section_image_6", "label": "Picture: club", "type": "image", "default": "/themes/habbo-template/safety/tip6.png", "help": "Front page, beside the club text." }
+	]
+}

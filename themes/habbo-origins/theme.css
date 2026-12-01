@@ -1,0 +1,718 @@
+@import "../Atom-Theme/theme.css";
+
+/*
+ * habbo-origins: a classic hotel website in the Origins style. Every page sits in one frame: logo and login on top,
+ * the check-in column on the left, the tabs and the page in the middle, a banner column on the right. Pages that
+ * come from Atom-Theme render in .ho-content on white blocks. Colours: --ho-* (the page colour and highlight are
+ * theme settings in the housekeeping).
+ */
+
+@font-face {
+	font-family: "Volter Origins";
+	src: url("./assets/Volter.ttf") format("truetype");
+	font-weight: 400;
+}
+
+@font-face {
+	font-family: "Volter Origins";
+	src: url("./assets/Volter-Bold.ttf") format("truetype");
+	font-weight: 700;
+}
+
+.ho {
+	--ho-page: #0b2238;
+	--ho-accent: #ffcc33;
+	--ho-accent-dark: #c98a00;
+	--ho-ink: #1b2b36;
+	--ho-blue: #1d6aa5;
+	--ho-blue-dark: #0e4572;
+	--ho-sky: #dbeaf5;
+	--ho-panel: #ffffff;
+	--ho-line: #9bb8cd;
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+	background:
+		radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.05) 1px, transparent 1.5px) 0 0 / 8px 8px,
+		var(--ho-page);
+	color: var(--ho-ink);
+	font-family: "Ubuntu", "Trebuchet MS", Verdana, sans-serif;
+	font-size: 13px;
+}
+
+.ho * {
+	font-family: inherit;
+}
+
+.ho-pixel,
+.ho h1,
+.ho .ho-title,
+.ho .ho-tab,
+.ho .ho-checkin-button,
+.ho .ho-today-title {
+	font-family: "Volter Origins", "Volter", monospace;
+	-webkit-font-smoothing: none;
+	font-smooth: never;
+}
+
+.ho a {
+	color: inherit;
+}
+
+/* Links drawn as buttons keep their button colours (the rule above would make them inherit). */
+.ho a.ho-button {
+	color: #fff;
+}
+
+.ho a.ho-button-grey,
+.ho .ho-button-grey {
+	color: var(--ho-ink);
+}
+
+.ho a.ho-checkin-button {
+	color: #3a2600;
+}
+
+.ho-wrap {
+	width: 100%;
+	max-width: 1180px;
+	margin: 0 auto;
+	padding: 0 12px;
+}
+
+/* Top: logo, login (guests) or the player's buttons, Play. */
+.ho-top {
+	background: linear-gradient(180deg, rgb(0 0 0 / 0.35), rgb(0 0 0 / 0));
+	padding: 18px 0 10px;
+}
+
+.ho-top-inner {
+	display: flex;
+	align-items: center;
+	gap: 18px;
+	flex-wrap: wrap;
+}
+
+.ho-logo img {
+	max-height: 72px;
+	max-width: 260px;
+	image-rendering: pixelated;
+	display: block;
+}
+
+.ho-logo-text {
+	font-family: "Volter Origins", "Volter", monospace;
+	font-size: 34px;
+	font-weight: 700;
+	color: #fff;
+	text-shadow: 2px 2px 0 #000;
+	text-decoration: none;
+}
+
+.ho-login {
+	margin-left: auto;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 4px;
+}
+
+.ho-login form {
+	display: flex;
+	gap: 6px;
+	align-items: center;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+}
+
+.ho-input {
+	height: 30px;
+	width: 170px;
+	padding: 0 9px;
+	border: 2px solid #000;
+	border-radius: 4px;
+	background: #fff;
+	color: var(--ho-ink);
+	font-size: 13px;
+	box-shadow: inset 0 2px 0 rgb(0 0 0 / 0.12);
+}
+
+.ho-input:focus {
+	outline: 2px solid var(--ho-accent);
+	outline-offset: 0;
+}
+
+.ho-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	height: 30px;
+	padding: 0 14px;
+	border: 2px solid #000;
+	border-radius: 4px;
+	background: linear-gradient(180deg, #8fd16a 0%, #4ea32a 50%, #3b8a1c 100%);
+	color: #fff;
+	font-weight: 700;
+	text-shadow: 1px 1px 0 rgb(0 0 0 / 0.45);
+	box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.35);
+	cursor: pointer;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.ho-button:hover {
+	filter: brightness(1.08);
+}
+
+.ho-button:disabled {
+	opacity: 0.6;
+	cursor: default;
+}
+
+.ho-button-blue {
+	background: linear-gradient(180deg, #5cb4e8 0%, #2384c6 50%, #17669f 100%);
+}
+
+.ho-button-grey {
+	background: linear-gradient(180deg, #f4f4f4 0%, #d3d3d3 100%);
+	color: var(--ho-ink);
+	text-shadow: none;
+}
+
+.ho-login-links {
+	display: flex;
+	gap: 10px;
+	font-size: 11px;
+	color: #cfe3f3;
+}
+
+.ho-login-links a:hover {
+	text-decoration: underline;
+}
+
+.ho-login-error {
+	max-width: 420px;
+	padding: 4px 8px;
+	border-radius: 4px;
+	background: #b3261e;
+	color: #fff;
+	font-size: 12px;
+}
+
+.ho-user {
+	margin-left: auto;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	color: #fff;
+}
+
+.ho-user-name {
+	font-weight: 700;
+	margin-right: 4px;
+}
+
+/* The three columns. */
+.ho-columns {
+	display: grid;
+	grid-template-columns: 210px minmax(0, 1fr) 170px;
+	gap: 14px;
+	align-items: start;
+	padding-bottom: 24px;
+}
+
+.ho-columns.ho-no-right {
+	grid-template-columns: 210px minmax(0, 1fr);
+}
+
+/* Left column: check-in, the info box, links. */
+.ho-left {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.ho-checkin {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 10px;
+	padding: 12px 10px 14px;
+	border: 2px solid #000;
+	border-radius: 6px;
+	background: linear-gradient(180deg, #2f78ad 0%, #154d7c 100%);
+	box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.25);
+	text-align: center;
+}
+
+.ho-checkin img {
+	max-width: 100%;
+	max-height: 170px;
+	image-rendering: pixelated;
+}
+
+.ho-checkin-button {
+	display: block;
+	width: 100%;
+	padding: 10px 6px;
+	border: 2px solid #000;
+	border-radius: 6px;
+	background: linear-gradient(180deg, color-mix(in srgb, var(--ho-accent) 70%, #fff) 0%, var(--ho-accent) 50%, color-mix(in srgb, var(--ho-accent) 75%, #8a5a00) 100%);
+	color: #3a2600;
+	font-size: 18px;
+	font-weight: 700;
+	text-shadow: 1px 1px 0 rgb(255 255 255 / 0.5);
+	box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.5), 0 3px 0 rgb(0 0 0 / 0.45);
+	text-decoration: none;
+	transition: transform 0.08s;
+}
+
+.ho-checkin-button:hover {
+	transform: translateY(-1px);
+	filter: brightness(1.05);
+}
+
+.ho-checkin-button:active {
+	transform: translateY(2px);
+	box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.5), 0 1px 0 rgb(0 0 0 / 0.45);
+}
+
+.ho-box {
+	border: 2px solid #000;
+	border-radius: 6px;
+	background: var(--ho-panel);
+	overflow: hidden;
+}
+
+.ho-box-head {
+	padding: 6px 10px;
+	background: linear-gradient(180deg, var(--ho-blue) 0%, var(--ho-blue-dark) 100%);
+	color: #fff;
+	font-weight: 700;
+	text-shadow: 1px 1px 0 rgb(0 0 0 / 0.5);
+}
+
+.ho-box-body {
+	padding: 10px;
+	line-height: 1.45;
+}
+
+.ho-box-body p + p,
+.ho-box-body p + ul,
+.ho-box-body ul + p {
+	margin-top: 8px;
+}
+
+.ho-steps {
+	list-style: decimal;
+	padding-left: 18px;
+}
+
+.ho-steps li + li {
+	margin-top: 6px;
+}
+
+.ho-player {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+	gap: 4px;
+}
+
+.ho-player img {
+	image-rendering: pixelated;
+}
+
+.ho-wallet {
+	display: grid;
+	gap: 4px;
+	width: 100%;
+	margin-top: 6px;
+}
+
+.ho-wallet span {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 3px 6px;
+	border-radius: 4px;
+	background: var(--ho-sky);
+}
+
+.ho-wallet img {
+	width: 16px;
+	height: 16px;
+	image-rendering: pixelated;
+}
+
+.ho-side-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 10px;
+	padding: 0 4px;
+	font-size: 11px;
+	color: #9fc1dc;
+}
+
+.ho-side-links a:hover {
+	text-decoration: underline;
+}
+
+/* Middle: tabs and the page. */
+.ho-main {
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+}
+
+.ho-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 3px;
+	padding: 0 6px;
+}
+
+.ho-tab {
+	display: block;
+	padding: 8px 14px 6px;
+	border: 2px solid #000;
+	border-bottom: 0;
+	border-radius: 6px 6px 0 0;
+	background: linear-gradient(180deg, #4f9bd0 0%, #276fa5 100%);
+	color: #fff;
+	font-size: 12px;
+	font-weight: 700;
+	text-transform: uppercase;
+	text-decoration: none;
+	text-shadow: 1px 1px 0 rgb(0 0 0 / 0.5);
+}
+
+.ho-tab:hover {
+	background: linear-gradient(180deg, #67b0e0 0%, #3182bb 100%);
+}
+
+.ho-tab[aria-current='page'] {
+	padding-bottom: 8px;
+	margin-bottom: -2px;
+	position: relative;
+	background: var(--ho-sky);
+	color: var(--ho-blue-dark);
+	text-shadow: none;
+}
+
+.ho-page {
+	border: 2px solid #000;
+	border-radius: 0 6px 6px 6px;
+	background: var(--ho-sky);
+	padding: 14px;
+	min-height: 420px;
+}
+
+.ho-content {
+	display: grid;
+	grid-template-columns: repeat(12, minmax(0, 1fr));
+	gap: 18px 14px;
+}
+
+.ho-content > * {
+	min-width: 0;
+}
+
+/* The front page. */
+.ho-banner {
+	grid-column: span 12 / span 12;
+	border: 2px solid #000;
+	border-radius: 6px;
+	overflow: hidden;
+	background: #0f3a5c;
+}
+
+.ho-banner img {
+	display: block;
+	width: 100%;
+	height: 150px;
+	object-fit: cover;
+	image-rendering: pixelated;
+}
+
+.ho-home {
+	grid-column: span 12 / span 12;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 330px);
+	gap: 14px;
+	align-items: start;
+}
+
+.ho-sections {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.ho-title {
+	color: var(--ho-blue-dark);
+	font-size: 15px;
+	font-weight: 700;
+	text-transform: uppercase;
+	margin-bottom: 8px;
+	padding-bottom: 4px;
+	border-bottom: 2px dotted var(--ho-line);
+}
+
+.ho-section {
+	padding: 12px;
+	border: 2px solid #000;
+	border-radius: 6px;
+	background: var(--ho-panel);
+}
+
+.ho-section::after {
+	content: '';
+	display: block;
+	clear: both;
+}
+
+.ho-section p {
+	line-height: 1.5;
+}
+
+.ho-section p + p {
+	margin-top: 8px;
+}
+
+.ho-section-image {
+	max-width: 120px;
+	max-height: 120px;
+	image-rendering: pixelated;
+	margin: 0 0 6px;
+}
+
+.ho-section-image.ho-right {
+	float: right;
+	margin-left: 12px;
+}
+
+.ho-section-image.ho-left {
+	float: left;
+	margin-right: 12px;
+}
+
+.ho-highlight {
+	padding: 12px;
+	border: 2px solid #000;
+	border-radius: 6px;
+	background: var(--ho-accent);
+	color: #3a2600;
+	box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.45);
+}
+
+.ho-highlight .ho-title {
+	color: #3a2600;
+	border-bottom-color: rgb(58 38 0 / 0.3);
+}
+
+.ho-highlight a {
+	text-decoration: underline;
+	font-weight: 700;
+}
+
+/* Hotel Today: the latest articles in a framed box. */
+.ho-today {
+	border: 2px solid #000;
+	border-radius: 8px;
+	background: var(--ho-panel);
+	overflow: hidden;
+}
+
+.ho-today-head {
+	position: relative;
+	padding: 12px 12px 10px;
+	background:
+		repeating-linear-gradient(45deg, rgb(255 255 255 / 0.08) 0 6px, rgb(255 255 255 / 0) 6px 12px),
+		linear-gradient(180deg, #e8532a 0%, #b92c14 100%);
+	border-bottom: 2px solid #000;
+	text-align: center;
+}
+
+.ho-today-title {
+	color: #fff;
+	font-size: 20px;
+	font-weight: 700;
+	text-shadow: 2px 2px 0 #000;
+	letter-spacing: 1px;
+}
+
+.ho-today-list {
+	display: flex;
+	flex-direction: column;
+}
+
+.ho-article {
+	display: grid;
+	grid-template-columns: 96px minmax(0, 1fr);
+	gap: 10px;
+	padding: 10px;
+	text-decoration: none;
+}
+
+.ho-article + .ho-article {
+	border-top: 2px dotted var(--ho-line);
+}
+
+.ho-article:hover {
+	background: var(--ho-sky);
+}
+
+.ho-article-image {
+	width: 96px;
+	height: 72px;
+	border: 2px solid #000;
+	border-radius: 4px;
+	object-fit: cover;
+	background: #0f3a5c;
+	image-rendering: pixelated;
+}
+
+.ho-article-title {
+	color: var(--ho-blue-dark);
+	font-weight: 700;
+	line-height: 1.25;
+}
+
+.ho-article-date {
+	color: #607d92;
+	font-size: 11px;
+	margin: 2px 0 3px;
+}
+
+.ho-article-summary {
+	font-size: 12px;
+	line-height: 1.4;
+	display: -webkit-box;
+	-webkit-line-clamp: 3;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+.ho-today-more {
+	display: block;
+	padding: 8px;
+	border-top: 2px solid #000;
+	background: var(--ho-sky);
+	color: var(--ho-blue-dark);
+	font-weight: 700;
+	text-align: center;
+	text-decoration: none;
+}
+
+.ho-today-more:hover {
+	text-decoration: underline;
+}
+
+.ho-credits {
+	margin-top: 14px;
+}
+
+/* Right column: the banner. */
+.ho-right-column img {
+	display: block;
+	max-width: 100%;
+	margin: 0 auto;
+	image-rendering: pixelated;
+}
+
+/* Footer. */
+.ho-footer {
+	margin-top: auto;
+	padding: 14px 0 22px;
+	color: #9fc1dc;
+	font-size: 11px;
+	text-align: center;
+}
+
+.ho-footer-links {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 4px 14px;
+	margin-bottom: 6px;
+}
+
+.ho-footer-links a:hover,
+.ho-footer-links button:hover {
+	text-decoration: underline;
+}
+
+.ho-lang {
+	display: flex;
+	justify-content: center;
+	gap: 6px;
+	margin-top: 8px;
+}
+
+.ho-lang a {
+	opacity: 0.6;
+}
+
+.ho-lang a[aria-current='true'],
+.ho-lang a:hover {
+	opacity: 1;
+}
+
+/* Narrower screens: the right column goes first, then the left column moves under the page. */
+@media (max-width: 1080px) {
+	.ho-columns,
+	.ho-columns.ho-no-right {
+		grid-template-columns: 210px minmax(0, 1fr);
+	}
+
+	.ho-right-column {
+		display: none;
+	}
+}
+
+@media (max-width: 900px) {
+	.ho-home {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+@media (max-width: 760px) {
+	.ho-columns,
+	.ho-columns.ho-no-right {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.ho-left {
+		order: 2;
+	}
+
+	.ho-login,
+	.ho-user {
+		margin-left: 0;
+		align-items: stretch;
+		width: 100%;
+	}
+
+	.ho-login form {
+		justify-content: stretch;
+	}
+
+	.ho-input {
+		flex: 1 1 140px;
+		width: auto;
+	}
+
+	.ho-page {
+		padding: 10px;
+	}
+
+	.ho-section-image.ho-right,
+	.ho-section-image.ho-left {
+		max-width: 80px;
+	}
+}
