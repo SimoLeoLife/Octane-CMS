@@ -78,8 +78,8 @@
 				{#if data.site.logo}<img src={data.site.logo} alt={t('Hotel logo')} />{:else}<span class="hb-logo-text hb-condensed">{data.site.hotelName}</span>{/if}
 			</a>
 
-			<p class="hb-tagline hb-condensed">
-				{data.user ? t(':online :hotel online', { online: number(data.online), hotel: data.site.hotelName }) : t('Make friends & chat in a virtual world')}
+			<p class={['hb-tagline hb-condensed', data.user && 'hb-tagline-online']}>
+				{data.user ? (data.online > 0 ? t(':online Online', { online: number(data.online) }) : t('Only the furni is online right now...')) : t('Make friends & chat in a virtual world')}
 			</p>
 
 			<div class="hb-top-end">
