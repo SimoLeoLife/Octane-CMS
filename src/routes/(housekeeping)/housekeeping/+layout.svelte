@@ -97,6 +97,13 @@
 	});
 
 	let menuOpen = $state(false);
+	/** The staff member's menu (top right): closed again on another page or a click elsewhere. */
+	let userOpen = $state(false);
+	let userMenu = $state<HTMLDetailsElement>();
+	$effect(() => {
+		void page.url.pathname;
+		userOpen = false;
+	});
 	$effect(() => {
 		void page.url.pathname;
 		menuOpen = false;
@@ -117,6 +124,8 @@
 		}
 	};
 </script>
+
+<svelte:window onclick={(event) => userOpen && userMenu && !userMenu.contains(event.target as Node) && (userOpen = false)} />
 
 <svelte:head>
 	<title>{crumbs.at(-1)?.label} · {t()('Housekeeping')} · {data.site.hotelName}</title>
@@ -161,10 +170,20 @@
 				<div class="hk-topbar-end">
 					<button type="button" class="hk-btn hk-btn-ghost hk-icon-btn" aria-label={dark ? t()('Light mode') : t()('Dark mode')} onclick={toggleTheme}><Icon name={dark ? 'sun' : 'moon'} /></button>
 					{#if data.user}
-						<div class="hk-user">
-							<img src={`${data.site.avatarImager}${data.user.look}&headonly=1&direction=3&head_direction=3`} alt="" />
-							<span class="max-sm:hidden"><span class="hk-user-name">{data.user.username}</span>{#if data.rankName}<span class="hk-user-rank">{data.rankName}</span>{/if}</span>
-						</div>
+						<details class="hk-user" bind:open={userOpen} bind:this={userMenu}>
+							<summary>
+								<span class="hk-user-avatar"><img src={`${data.site.avatarImager}${data.user.look}&headonly=1&direction=3&head_direction=3&gesture=sml`} alt="" /></span>
+								<span class="hk-user-text max-sm:hidden"><span class="hk-user-name">{data.user.username}</span>{#if data.rankName}<span class="hk-user-rank">{data.rankName}</span>{/if}</span>
+								<span class="hk-user-caret" aria-hidden="true"></span>
+							</summary>
+							<div class="hk-user-menu">
+								<a href={`/home/${encodeURIComponent(data.user.username)}`}>{t()('My Home')}</a>
+								<a href="/user/settings/account">{t()('Settings')}</a>
+								<a href="/user/me">{t()('Back to website')}</a>
+								<hr />
+								<form method="POST" action="/logout"><button>{t()('Logout')}</button></form>
+							</div>
+						</details>
 					{/if}
 				</div>
 			</header>
