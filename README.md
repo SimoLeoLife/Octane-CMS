@@ -52,6 +52,26 @@ Development: `npm run dev` (reads the same variables from the environment).
   connects the sign-in under Account settings > Connected accounts.
 - **Translations**: `src/lib/server/i18n/lang/*.json`, keyed by the English text (`?lang=nl` switches).
 
+## Avatar imager
+
+`/habbo-imaging/avatarimage` answers Habbo's avatar image address with this site's own drawing (`src/lib/server/imager`),
+from the hotel's `FigureData.json`, `FigureMap.json` and clothes `.hab` files (`AVATAR_*` in `.env`). It follows the
+renderer's rules (AIR's): body part order per direction, left/right swap and mirroring for directions 4-6, hidden layers,
+palette colours, actions (`std`, `wlk`, `sit`, `lay`, `wav`, `crr=N`, `drk=N`, `sig=N`, `respect`, `blw`) and gestures
+(`sml`, `sad`, `agr`, `srp`, `spk`, `eyb`), `size` (`s`, `n`, `l`), `headonly`, `head_direction`, `frame`, and `user=<name>`
+for a player's current look. An empty or unknown figure is drawn as a placeholder, as on Habbo.
+
+- **Cached**: a look is drawn once, then served from memory or `STORAGE_DIR/avatars`; browsers may keep it for a day.
+  Changed figure data or library revisions draw it again.
+- **Safe**: every parameter is checked against fixed lists and limits; nothing in an address becomes a file name or URL
+  (library names come from FigureMap only); downloads have a size and time limit and follow no redirects; `.hab` and PNG
+  files are read with every length checked; at most two avatars are drawn at a time, and a visitor may have
+  `AVATAR_RENDERS_PER_MINUTE` new ones drawn per minute (cached ones are always served).
+- **No extra packages**: PNG reading and writing use Node's own zlib.
+
+While the `avatar_imager` website setting still holds habbo.com's address, the site uses its own imager once it is
+configured; any other address you set there is used as it is.
+
 ## Clean install on a database AtomCMS used
 
 AtomCMS leaves its tables (and two-factor secrets encrypted with its own key) in the hotel database. To start
