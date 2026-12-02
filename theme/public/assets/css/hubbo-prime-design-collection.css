@@ -1,0 +1,19 @@
+/* Design collection layout recovery: loaded after the legacy settings styles. */
+body.hp-settings-context form.hp-identity-stack > .hp-identity-card + .hp-identity-card {
+    margin-top: 26px !important;
+}
+
+.hp-design-inventory__action { display: none; }
+
+body.hp-settings-context form.hp-identity-stack > .hp-design-inventory + .hp-identity-card,
+body.hp-settings-context form.hp-identity-stack > .hp-identity-card + .hp-design-inventory {
+    margin-top: 26px !important;
+}
+
+@media (max-width: 760px) {
+    body.hp-settings-context form.hp-identity-stack > .hp-identity-card + .hp-identity-card,
+    body.hp-settings-context form.hp-identity-stack > .hp-design-inventory + .hp-identity-card,
+    body.hp-settings-context form.hp-identity-stack > .hp-identity-card + .hp-design-inventory {
+        margin-top: 16px !important;
+    }
+}
