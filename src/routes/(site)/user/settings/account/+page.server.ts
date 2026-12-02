@@ -1,4 +1,7 @@
-import { error, fail } from '@sveltejs/kit';
+import { error, fail, redirect } from '@sveltejs/kit';
+import { checkPassword } from '#lib/server/auth/password.ts';
+import { startSocialSignIn } from '#lib/server/auth/socialFlow.ts';
+import { db } from '#lib/server/database.ts';
 import { accountState, PREFERENCES, removeAllFriends, updateAccount, updatePreferences, type Preference, type Preferences } from '#lib/server/accountSettings.ts';
 import { enabledProviders, isProvider, linksOf, unlink } from '#lib/server/auth/social.ts';
 import { translate } from '#lib/server/i18n/translate.ts';
@@ -31,6 +34,27 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 const me = (event: RequestEvent) => event.locals.user ?? error(401);
 
 export const actions: Actions = {
+	/**
+	 * Connecting a Google / Facebook / Apple sign-in asks for the password first: a stolen session alone must not be
+	 * able to add a sign-in of the thief's own that keeps working after the password is changed.
+	 */
+	linkSocial: async (event) => {
+		const t = (text: string) => translate(event.locals.locale, text);
+		const user = me(event);
+		const form = await event.request.formData();
+		const provider = String(form.get('provider') ?? '');
+
+		if (!isProvider(provider) || !enabledProviders().includes(provider)) return fail(400, { action: 'linkSocial', errors: { social: t('The sign-in did not work. Please try again.') } });
+		if (!hit(`link-social:${user.id}`, 5, 60_000)) return fail(429, { action: 'linkSocial', errors: { social: t('Too many attempts. Please wait a minute and try again.') } });
+
+		const row = await db().selectFrom('users').select('password').where('id', '=', user.id).executeTakeFirst();
+		if (!(await checkPassword(String(form.get('current_password') ?? ''), row?.password)).valid) {
+			return fail(422, { action: 'linkSocial', errors: { social: t('It seems like your current password is wrong.') } });
+		}
+
+		// Only to the three sign-in pages (another address here would be a bug, and is refused).
+		redirect(303, startSocialSignIn(event, provider, 'link'), { external: ['https://accounts.google.com', 'https://www.facebook.com', 'https://appleid.apple.com'] });
+	},
 	unlinkSocial: async (event) => {
 		const user = me(event);
 		const provider = String((await event.request.formData()).get('provider') ?? '');

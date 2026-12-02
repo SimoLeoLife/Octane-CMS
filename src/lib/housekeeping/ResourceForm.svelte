@@ -21,7 +21,7 @@
 	}
 
 	interface Props {
-		data: { resource: { key: string; title: string; singular: string; section: string }; fields: Field[]; row: Record<string, Cell> | null; saved: boolean };
+		data: { resource: { key: string; title: string; singular: string; section: string }; fields: Field[]; row: Record<string, Cell> | null; initial?: Record<string, Cell> | null; saved: boolean };
 		form: { errors?: Record<string, string>; submitted?: Record<string, Cell> } | null;
 	}
 
@@ -29,7 +29,7 @@
 	const t = useTranslator();
 	const base = $derived(`/housekeeping/${data.resource.section}/${data.resource.key}`);
 	const errors = $derived(form?.errors ?? {});
-	const value = (name: string): Cell => form?.submitted?.[name] ?? data.row?.[name] ?? null;
+	const value = (name: string): Cell => form?.submitted?.[name] ?? data.row?.[name] ?? data.initial?.[name] ?? null;
 	/** <input type="datetime-local"> wants local "YYYY-MM-DDTHH:mm". */
 	const local = (cell: Cell): string => {
 		if (!cell) return '';

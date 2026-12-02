@@ -1112,5 +1112,6 @@
     "Leave the hotel first: payments are checked against your saved balance.": "Saia do hotel primeiro: os pagamentos são verificados com o seu saldo salvo.",
     "This ticket has reached the maximum number of replies. Please open a new ticket.": "Este ticket atingiu o número máximo de respostas. Abra um novo ticket.",
     "You already have :count open tickets. Please wait until staff have answered them.": "Você já tem :count tickets abertos. Aguarde até que a equipe os responda.",
-    "You already have :count badges waiting for staff. Please wait until they are checked.": "Você já tem :count emblemas aguardando a equipe. Aguarde até que sejam verificados."
+    "You already have :count badges waiting for staff. Please wait until they are checked.": "Você já tem :count emblemas aguardando a equipe. Aguarde até que sejam verificados.",
+    "You can own at most :max home items.": "Você pode ter no máximo :max itens de home."
 }

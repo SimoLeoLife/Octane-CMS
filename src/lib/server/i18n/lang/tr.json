@@ -1112,5 +1112,6 @@
     "Leave the hotel first: payments are checked against your saved balance.": "Önce otelden çık: ödemeler kayıtlı bakiyene göre kontrol edilir.",
     "This ticket has reached the maximum number of replies. Please open a new ticket.": "Bu destek talebi en fazla yanıt sayısına ulaştı. Lütfen yeni bir talep aç.",
     "You already have :count open tickets. Please wait until staff have answered them.": "Zaten :count açık destek talebin var. Lütfen ekip yanıtlayana kadar bekle.",
-    "You already have :count badges waiting for staff. Please wait until they are checked.": "Zaten ekibi bekleyen :count rozetin var. Lütfen kontrol edilene kadar bekle."
+    "You already have :count badges waiting for staff. Please wait until they are checked.": "Zaten ekibi bekleyen :count rozetin var. Lütfen kontrol edilene kadar bekle.",
+    "You can own at most :max home items.": "En fazla :max ev eşyasına sahip olabilirsin."
 }

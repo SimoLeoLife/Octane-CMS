@@ -1112,5 +1112,6 @@
     "Leave the hotel first: payments are checked against your saved balance.": "Poistu ensin hotellista: maksut tarkistetaan tallennetusta saldostasi.",
     "This ticket has reached the maximum number of replies. Please open a new ticket.": "Tämä tiketti on saavuttanut vastausten enimmäismäärän. Avaa uusi tiketti.",
     "You already have :count open tickets. Please wait until staff have answered them.": "Sinulla on jo :count avointa tikettiä. Odota, kunnes henkilökunta on vastannut niihin.",
-    "You already have :count badges waiting for staff. Please wait until they are checked.": "Sinulla on jo :count merkkiä odottamassa henkilökuntaa. Odota, kunnes ne on tarkistettu."
+    "You already have :count badges waiting for staff. Please wait until they are checked.": "Sinulla on jo :count merkkiä odottamassa henkilökuntaa. Odota, kunnes ne on tarkistettu.",
+    "You can own at most :max home items.": "Voit omistaa enintään :max kotisivun esinettä."
 }

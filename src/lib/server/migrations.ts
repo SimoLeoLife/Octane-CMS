@@ -469,6 +469,16 @@ export const MIGRATIONS: Migration[] = [
 			await sql`INSERT IGNORE INTO website_settings (\`key\`, \`value\`, \`comment\`)
 				VALUES ('leaderboard_show_staff', '0', '1 = staff (min_staff_rank and up) are on the leaderboards too')`.execute(db);
 		}
+	},
+	{
+		id: 25,
+		name: 'two-factor attempts',
+		up: async (db) => {
+			// Per player: the last accepted code's time step (a code works once) and the wrong codes in the current
+			// window, kept in the database so a restart does not reset them.
+			await create(db, 'octane_cms_two_factor', `user_id INT NOT NULL PRIMARY KEY, last_step BIGINT NOT NULL DEFAULT -1,
+				failures INT UNSIGNED NOT NULL DEFAULT 0, window_start INT UNSIGNED NOT NULL DEFAULT 0`);
+		}
 	}
 ];
 

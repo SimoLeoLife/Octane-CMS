@@ -231,6 +231,9 @@ export const homeBalances = async (userId: number): Promise<Record<string, numbe
  * balance of a player in the hotel and would write it back), the item enabled and within its limit, backgrounds and
  * widgets once. Player, item and currency rows are locked, so two purchases at once never spend the same balance.
  */
+/** The most home items (stickers, notes, widgets, backgrounds) one player can own. */
+export const MAX_OWNED_ITEMS = 2000;
+
 export const buyHomeItem = async (userId: number, itemId: number, quantity: number): Promise<{ ids: number[]; item: ShopItem }> => {
 	if (!Number.isInteger(quantity) || quantity < 1 || quantity > 100) throw new HomeError('You can buy between 1 and 100 at a time.');
 
@@ -247,6 +250,10 @@ export const buyHomeItem = async (userId: number, itemId: number, quantity: numb
 			if (item.limit !== null && item.total_bought >= item.limit) throw new HomeError('This item exceeded the purchase limit.');
 			if (item.limit !== null && item.total_bought + quantity > item.limit) throw new HomeError("You can't buy more than :max of this item.", { max: item.limit - item.total_bought });
 			if (!(item.currency_type in HOME_CURRENCIES)) throw new HomeError('This item is not available for purchase.');
+
+			// At most MAX_OWNED_ITEMS per player (placed or not): a free item cannot fill the table without end.
+			const owned = Number((await trx.selectFrom('user_home_items').select((eb) => eb.fn.countAll<number>().as('count')).where('user_id', '=', userId).executeTakeFirst())?.count ?? 0);
+			if (owned + quantity > MAX_OWNED_ITEMS) throw new HomeError('You can own at most :max home items.', { max: MAX_OWNED_ITEMS });
 
 			const once = item.type === 'b' || item.type === 'w';
 
