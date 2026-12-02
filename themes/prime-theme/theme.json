@@ -31,6 +31,13 @@
 			"type": "text",
 			"default": "Dreaming is so easy!",
 			"help": "The line under the hotel name in the footer."
+		},
+		{
+			"key": "changelog",
+			"label": "Changelog",
+			"type": "toggle",
+			"default": "1",
+			"help": "The /changelog page with the releases kept in the housekeeping (Community → Changelog). Off: the page is not there and its menu link is hidden."
 		}
 	]
 }

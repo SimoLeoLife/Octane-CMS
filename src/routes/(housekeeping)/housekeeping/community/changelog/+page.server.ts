@@ -2,11 +2,13 @@ import { fail } from '@sveltejs/kit';
 import { audit } from '#lib/server/housekeeping/audit.ts';
 import { deleteRelease, listReleases } from '#lib/server/housekeeping/changelog.ts';
 import { findOldChangelog, importOldChangelog } from '#lib/server/housekeeping/changelogImport.ts';
+import { themeValues } from '#lib/server/themeSettings.ts';
+import { themeName } from '#lib/theme.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async () => {
-	const [releases, old] = await Promise.all([listReleases(), findOldChangelog()]);
-	return { releases, old: old ? { versions: old.versions.table, versionCount: old.versions.count, entries: old.entries?.table ?? null, entryCount: old.entries?.count ?? 0 } : null };
+	const [releases, old, values] = await Promise.all([listReleases(), findOldChangelog(), themeValues()]);
+	return { releases, theme: themeName, enabled: values[themeName]?.changelog === '1', old: old ? { versions: old.versions.table, versionCount: old.versions.count, entries: old.entries?.table ?? null, entryCount: old.entries?.count ?? 0 } : null };
 };
 
 export const actions: Actions = {

@@ -4,7 +4,7 @@ import { themeManifests, validThemeValue } from './themeSettings';
 describe('theme settings', () => {
 	it('reads every theme and its settings from theme.json', () => {
 		const themes = Object.fromEntries(themeManifests().map((theme) => [theme.name, theme.settings.map((setting) => setting.key)]));
-		expect(themes['simple-theme']).toEqual(['background', 'drape', 'left', 'right', 'background_colour']);
+		expect(themes['simple-theme']).toEqual(['background', 'drape', 'left', 'right', 'background_colour', 'changelog']);
 		expect(themes['habbo-template']).toContain('hero_image');
 		expect(themes['Atom-Theme']).toContain('background_light');
 	});
@@ -18,5 +18,12 @@ describe('theme settings', () => {
 		for (const bad of ['red', '#fff', '#6eadc8; x', 'url(x)']) expect(validThemeValue('color', bad), bad).toBe(false);
 		expect(validThemeValue('text', 'Hello')).toBe(true);
 		expect(validThemeValue('text', '<script>')).toBe(false);
+		for (const good of ['', '0', '1']) expect(validThemeValue('toggle', good), good).toBe(true);
+		for (const bad of ['yes', 'true', '2']) expect(validThemeValue('toggle', bad), bad).toBe(false);
+	});
+
+	it('has the changelog on for prime-theme and off for the other themes', () => {
+		const changelog = Object.fromEntries(themeManifests().map((theme) => [theme.name, theme.settings.find((setting) => setting.key === 'changelog')?.default]));
+		expect(changelog).toEqual({ 'Atom-Theme': '0', 'habbo-origins': '0', 'habbo-template': '0', 'prime-theme': '1', 'simple-theme': '0' });
 	});
 });

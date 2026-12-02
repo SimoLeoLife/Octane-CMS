@@ -60,7 +60,8 @@
 		{ href: '/collectibles', title: t('Collectibles'), text: t('Badges, furni and more to collect'), icon: '✦' },
 		{ href: '/draw-badge', title: t('Badge drawer'), text: t('Draw your own badge'), icon: '✎' },
 		{ href: '/community/tags', title: t('Tags'), text: t('Find players who like what you like'), icon: '#' },
-		{ href: '/changelog', title: t('Changelog'), text: t("What's new on the website"), icon: '↻' }
+		// Only while the changelog is switched on (housekeeping: Theme settings).
+		...(look.changelog === '1' ? [{ href: '/changelog', title: t('Changelog'), text: t("What's new on the website"), icon: '↻' }] : [])
 	]);
 	const communityActive = $derived(['/community', '/community/rooms', '/community/photos', '/community/staff', '/community/teams', '/community/vacancies', '/community/staff-applications', '/community/team-applications', '/community/fansites'].some((prefix) => prefix === '/community' ? path === prefix : is(prefix)));
 	const extrasActive = $derived(['/values', '/collectibles', '/draw-badge', '/community/tags', '/changelog'].some(is));

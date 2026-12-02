@@ -22,6 +22,12 @@
 
 <Flash success={form && 'success' in form ? form.success : null} error={form && 'error' in form ? form.error : null} />
 
+{#if !data.enabled}
+	<div class="hk-alert hk-alert-info" role="status">
+		<span>{t()('The changelog is switched off for the theme in use (:theme): players cannot open /changelog.', { theme: data.theme })} <a href={`/housekeeping/themes?theme=${encodeURIComponent(data.theme)}`} class="font-semibold underline">{t()('Switch it on in Theme settings')}</a></span>
+	</div>
+{/if}
+
 {#if data.old}
 	<Panel title={t()('Import from the old site')} subtitle={t()('The old Prime changelog was found in the database. Its versions and changes can be copied here; versions you already have are skipped.')}>
 		<div class="flex flex-wrap items-center justify-between gap-3">

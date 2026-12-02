@@ -2,12 +2,13 @@ import { db } from './database';
 import { forgetSettings, settings } from './settings';
 
 /**
- * Per-theme settings: each theme lists in its theme.json what a hotel may change (pictures, colours, texts), with a
+ * Per-theme settings: each theme lists in its theme.json what a hotel may change (pictures, colours, texts, on/off), with a
  * default; the housekeeping's Theme settings page changes them. Values are kept in website_settings as
  * `theme:<theme>:<key>`; an empty value means the theme's default.
  */
 
-export type ThemeSettingType = 'image' | 'color' | 'text';
+/** toggle: '1' (on) or '0' (off). */
+export type ThemeSettingType = 'image' | 'color' | 'text' | 'toggle';
 
 export interface ThemeSettingDefinition {
 	key: string;
@@ -33,7 +34,7 @@ const manifests = import.meta.glob<{ name?: string; description?: string; settin
 const readSetting = (raw: unknown): ThemeSettingDefinition | null => {
 	const value = raw as Partial<ThemeSettingDefinition> | null;
 	if (!value || typeof value.key !== 'string' || !KEY.test(value.key)) return null;
-	const type = value.type === 'image' || value.type === 'color' || value.type === 'text' ? value.type : null;
+	const type = value.type === 'image' || value.type === 'color' || value.type === 'text' || value.type === 'toggle' ? value.type : null;
 	if (!type) return null;
 	return { key: value.key, label: typeof value.label === 'string' ? value.label : value.key, type, default: typeof value.default === 'string' ? value.default : '', help: typeof value.help === 'string' ? value.help : undefined };
 };
@@ -53,7 +54,7 @@ export const settingKey = (theme: string, key: string) => `theme:${theme}:${key}
 
 /** Whether a value fits its setting ('' always does: the default). */
 export const validThemeValue = (type: ThemeSettingType, value: string): boolean =>
-	value === '' || (type === 'color' ? COLOR.test(value) : type === 'image' ? IMAGE.test(value) : value.length <= 500 && !/[<>]/.test(value));
+	value === '' || (type === 'toggle' ? value === '0' || value === '1' : type === 'color' ? COLOR.test(value) : type === 'image' ? IMAGE.test(value) : value.length <= 500 && !/[<>]/.test(value));
 
 /** The settings of every theme as the pages use them: the hotel's value, else the theme's default. */
 export const themeValues = async (): Promise<Record<string, Record<string, string>>> => {
