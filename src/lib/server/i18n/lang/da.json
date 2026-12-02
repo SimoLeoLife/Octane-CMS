@@ -1940,5 +1940,22 @@
     "1 article found": "1 artikel fundet",
     ":count articles found": ":count artikler fundet",
     "Manage categories": "Administrer kategorier",
-    "No category": "Ingen kategori"
+    "No category": "Ingen kategori",
+    "New residents": "Nye beboere",
+    "1 new resident arrived at :hotel this week.": "1 ny beboer er kommet til :hotel i denne uge.",
+    ":count new residents arrived at :hotel this week.": ":count nye beboere er kommet til :hotel i denne uge.",
+    "published a news article: :title": "har udgivet en nyhed: :title",
+    "shared a new screenshot from the hotel.": "har delt et nyt skærmbillede fra hotellet.",
+    "Residents": "Beboere",
+    "rooms built": "rum bygget",
+    "Live from the community": "Live fra fællesskabet",
+    "What's happening": "Hvad der sker",
+    "Discover more": "Opdag mere",
+    "Fresh community photos": "Friske fællesskabsfotos",
+    "All photos": "Alle fotos",
+    "Open the photo by :name": "Åbn fotoet af :name",
+    "A new moment from the hotel": "Et nyt øjeblik fra hotellet",
+    "No photos yet": "Ingen fotos endnu",
+    "Photos taken with the camera in the hotel show up here.": "Fotos taget med kameraet på hotellet vises her.",
+    "Today and coming up": "I dag og snart"
 }

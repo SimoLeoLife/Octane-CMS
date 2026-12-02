@@ -1940,5 +1940,22 @@
     "1 article found": "1 article found",
     ":count articles found": ":count articles found",
     "Manage categories": "Manage categories",
-    "No category": "No category"
+    "No category": "No category",
+    "New residents": "New residents",
+    "1 new resident arrived at :hotel this week.": "1 new resident arrived at :hotel this week.",
+    ":count new residents arrived at :hotel this week.": ":count new residents arrived at :hotel this week.",
+    "published a news article: :title": "published a news article: :title",
+    "shared a new screenshot from the hotel.": "shared a new screenshot from the hotel.",
+    "Residents": "Residents",
+    "rooms built": "rooms built",
+    "Live from the community": "Live from the community",
+    "What's happening": "What's happening",
+    "Discover more": "Discover more",
+    "Fresh community photos": "Fresh community photos",
+    "All photos": "All photos",
+    "Open the photo by :name": "Open the photo by :name",
+    "A new moment from the hotel": "A new moment from the hotel",
+    "No photos yet": "No photos yet",
+    "Photos taken with the camera in the hotel show up here.": "Photos taken with the camera in the hotel show up here.",
+    "Today and coming up": "Today and coming up"
 }

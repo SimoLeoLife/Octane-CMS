@@ -1940,5 +1940,22 @@
     "1 article found": "1 makale bulundu",
     ":count articles found": ":count makale bulundu",
     "Manage categories": "Kategorileri yönet",
-    "No category": "Kategori yok"
+    "No category": "Kategori yok",
+    "New residents": "Yeni sakinler",
+    "1 new resident arrived at :hotel this week.": "Bu hafta :hotel'e 1 yeni sakin geldi.",
+    ":count new residents arrived at :hotel this week.": "Bu hafta :hotel'e :count yeni sakin geldi.",
+    "published a news article: :title": "yeni bir haber yayınladı: :title",
+    "shared a new screenshot from the hotel.": "otelden yeni bir ekran görüntüsü paylaştı.",
+    "Residents": "Sakinler",
+    "rooms built": "oda yapıldı",
+    "Live from the community": "Topluluktan canlı",
+    "What's happening": "Neler oluyor",
+    "Discover more": "Daha fazlasını keşfet",
+    "Fresh community photos": "Yeni topluluk fotoğrafları",
+    "All photos": "Tüm fotoğraflar",
+    "Open the photo by :name": ":name kişisinin fotoğrafını aç",
+    "A new moment from the hotel": "Otelden yeni bir an",
+    "No photos yet": "Henüz fotoğraf yok",
+    "Photos taken with the camera in the hotel show up here.": "Oteldeki kamerayla çekilen fotoğraflar burada görünür.",
+    "Today and coming up": "Bugün ve yakında"
 }

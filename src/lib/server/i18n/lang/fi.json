@@ -1940,5 +1940,22 @@
     "1 article found": "1 artikkeli löytyi",
     ":count articles found": ":count artikkelia löytyi",
     "Manage categories": "Hallitse luokkia",
-    "No category": "Ei luokkaa"
+    "No category": "Ei luokkaa",
+    "New residents": "Uudet asukkaat",
+    "1 new resident arrived at :hotel this week.": "1 uusi asukas saapui :hotel-hotelliin tällä viikolla.",
+    ":count new residents arrived at :hotel this week.": ":count uutta asukasta saapui :hotel-hotelliin tällä viikolla.",
+    "published a news article: :title": "julkaisi uutisen: :title",
+    "shared a new screenshot from the hotel.": "jakoi uuden kuvakaappauksen hotellista.",
+    "Residents": "Asukkaat",
+    "rooms built": "huonetta rakennettu",
+    "Live from the community": "Suorana yhteisöstä",
+    "What's happening": "Mitä tapahtuu",
+    "Discover more": "Löydä lisää",
+    "Fresh community photos": "Tuoreet yhteisökuvat",
+    "All photos": "Kaikki kuvat",
+    "Open the photo by :name": "Avaa käyttäjän :name kuva",
+    "A new moment from the hotel": "Uusi hetki hotellista",
+    "No photos yet": "Ei vielä kuvia",
+    "Photos taken with the camera in the hotel show up here.": "Hotellin kameralla otetut kuvat näkyvät täällä.",
+    "Today and coming up": "Tänään ja pian"
 }

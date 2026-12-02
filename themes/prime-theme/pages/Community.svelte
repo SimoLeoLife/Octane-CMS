@@ -6,8 +6,8 @@
 
 	/**
 	 * The community overview (community/index.blade.php, "Unity"): the hero with the community around its core, the
-	 * shortcuts, the player and news search, the recommended news, and beside them who is online, the top five,
-	 * the busy rooms, the popular tags, friends online and the vacancies.
+	 * shortcuts, what is happening (new residents, news, photos), the freshest camera photos, and beside them who is
+	 * online, the busy rooms, the news, the player and news search, friends online, popular tags and vacancies.
 	 */
 	let { data }: { data: CommunityData } = $props();
 
@@ -21,7 +21,23 @@
 	const found = $derived(data.search);
 	const month = (iso: string | null) => formatDate(data.locale, iso, { month: 'short' });
 	const dayOfMonth = (iso: string | null) => formatDate(data.locale, iso, { day: '2-digit' });
+
+	// "What is happening": new residents this week, the latest news and the latest photos.
+	type Activity = { key: string; kind: 'user' | 'news' | 'photo'; who: string; text: string };
+	const activity = $derived<Activity[]>([
+		...(data.overview.newThisWeek > 0
+			? [{ key: 'residents', kind: 'user' as const, who: t('New residents'), text: data.overview.newThisWeek === 1 ? t('1 new resident arrived at :hotel this week.', { hotel }) : t(':count new residents arrived at :hotel this week.', { count: number(data.overview.newThisWeek), hotel }) }]
+			: []),
+		...data.news.slice(0, 2).map((article: CommunityData['news'][number]) => ({ key: `news-${article.id}`, kind: 'news' as const, who: article.author?.username ?? hotel, text: t('published a news article: :title', { title: limit(displayTitle(article.title), 60) }) })),
+		...data.photos.slice(0, 2).map((photo: CommunityData['photos'][number]) => ({ key: `photo-${photo.id}`, kind: 'photo' as const, who: photo.author?.username ?? hotel, text: t('shared a new screenshot from the hotel.') }))
+	]);
+
+	// A photo opens large on the page (Prime: Fancybox).
+	type Photo = (typeof data.photos)[number];
+	let open = $state<Photo | null>(null);
 </script>
+
+<svelte:window onkeydown={(event) => event.key === 'Escape' && (open = null)} />
 
 <svelte:head><title>{t('Community')} - {hotel}</title></svelte:head>
 
@@ -47,8 +63,8 @@
 
 			<div class="hp-unity-stats" aria-label={t('Community statistics')}>
 				<div><strong>{number(data.online)}</strong><span>{t('online right now')}</span></div>
-				{#if data.top[0]}<div><strong>{number(data.top[0].score)}</strong><span>{t('top achievement score')}</span></div>{/if}
-				{#if data.rooms.length}<div><strong>{number(data.rooms[0].users)}</strong><span>{t('in the busiest room')}</span></div>{/if}
+				<div><strong>{number(data.overview.players)}</strong><span>{t('Residents')}</span></div>
+				<div><strong>{number(data.overview.rooms)}</strong><span>{t('rooms built')}</span></div>
 			</div>
 		</div>
 
@@ -107,22 +123,12 @@
 		</a>
 	</section>
 
-	<section class="hp-unity-activity" aria-label={t('Search')}>
-		<div class="hp-unity-section-heading">
-			<div><span>{t('Find new friends')}</span><h2>{t('Search players and news')}</h2></div>
-			{#if found}<a href="/community">{t('Clear')} →</a>{/if}
-		</div>
-
-		<form method="GET" action="/community" class="hp-community-search" role="search">
-			<label>
-				<span aria-hidden="true">⌕</span>
-				<input type="search" name="q" value={data.query} minlength="2" maxlength="50" placeholder={t('Search')} aria-label={t('Search')} autocomplete="off" />
-			</label>
-			<button type="submit" class="hp-unity-button hp-unity-button--primary">{t('Search')}</button>
-		</form>
-
-		{#if found}
-			<p class="hp-community-search__count">{t(':count results for ":search"', { count: found.users.length + found.articles.length, search: found.text })}</p>
+	{#if found}
+		<section class="hp-unity-activity" aria-label={t('Search')}>
+			<div class="hp-unity-section-heading">
+				<div><span>{t('Find new friends')}</span><h2>{t(':count results for ":search"', { count: found.users.length + found.articles.length, search: found.text })}</h2></div>
+				<a href="/community">{t('Clear')} →</a>
+			</div>
 			<div class="hp-unity-activity__grid">
 				{#each found.users as user (user.username)}
 					<article class="hp-unity-activity__item hp-unity-activity__item--user">
@@ -148,32 +154,59 @@
 					<div class="hp-unity-panel-empty"><strong>{t('No results found.')}</strong></div>
 				{/if}
 			</div>
-		{/if}
-	</section>
+		</section>
+	{:else if activity.length}
+		<section class="hp-unity-activity">
+			<div class="hp-unity-section-heading">
+				<div><span>{t('Live from the community')}</span><h2>{t("What's happening")}</h2></div>
+				<a href="/community/photos">{t('Discover more')} →</a>
+			</div>
+			<div class="hp-unity-activity__grid">
+				{#each activity as item (item.key)}
+					<article class={`hp-unity-activity__item hp-unity-activity__item--${item.kind}`}>
+						<span class="hp-unity-activity__symbol">
+							{#if item.kind === 'user'}
+								<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm-8 9a8 8 0 0 1 16 0H4Z" /></svg>
+							{:else if item.kind === 'news'}
+								<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h13a2 2 0 0 1 2 2v12h1a1 1 0 0 0 1-1V7h2v9a3 3 0 0 1-3 3H6a4 4 0 0 1-4-4V5a2 2 0 0 1 2-2Zm2 4v2h9V7H6Zm0 5v2h9v-2H6Z" /></svg>
+							{:else}
+								<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h3l1.4-2h7.2L17 6h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Zm8 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z" /></svg>
+							{/if}
+						</span>
+						<div>
+							<strong>{item.who}</strong>
+							<p>{item.text}</p>
+						</div>
+					</article>
+				{/each}
+			</div>
+		</section>
+	{/if}
 
 	<section class="hp-unity-discover">
 		<div class="hp-unity-photos-panel">
 			<div class="hp-unity-section-heading">
-				<div><span>{t('New at :hotel', { hotel })}</span><h2>{t('Recommended news')}</h2></div>
-				<a href="/community/articles">{t('All news')} →</a>
+				<div><span>{t('Straight from the hotel')}</span><h2>{t('Fresh community photos')}</h2></div>
+				<a href="/community/photos">{t('All photos')} →</a>
 			</div>
 
 			<div class="hp-unity-photo-grid">
-				{#each data.news as article, index (article.id)}
-					<a class={['hp-unity-photo-card', index === 0 && 'hp-unity-photo-card--featured']} href={articleHref(article.slug)}>
-						<img src={newsImage(article.image)} alt={article.title} />
+				{#each data.photos as photo, index (photo.id)}
+					{@const name = photo.author?.username ?? hotel}
+					<button type="button" class={['hp-unity-photo-card', index === 0 && 'hp-unity-photo-card--featured']} onclick={() => (open = photo)} aria-label={t('Open the photo by :name', { name })}>
+						<img src={photo.url} alt={t('Community photo by :name', { name })} loading="lazy" />
 						<span class="hp-unity-photo-card__shade"></span>
 						<span class="hp-unity-photo-card__meta">
-							<strong>{limit(displayTitle(article.title), 46)}</strong>
-							<small>{formatDate(data.locale, article.createdAt)} · {article.author?.username ?? hotel}</small>
+							<strong>{name}</strong>
+							<small>{t('A new moment from the hotel')}</small>
 						</span>
-					</a>
+					</button>
 				{:else}
 					<div class="hp-unity-empty hp-unity-empty--news">
-						<span>📰</span>
-						<strong>{t('There is currently no articles')}</strong>
-						<p>{t('As soon as the team publishes news, it appears right here.')}</p>
-						<a href="/community/articles">{t('All news')}</a>
+						<span>📷</span>
+						<strong>{t('No photos yet')}</strong>
+						<p>{t('Photos taken with the camera in the hotel show up here.')}</p>
+						<a href="/game/nitro">{t('Enter hotel')}</a>
 					</div>
 				{/each}
 			</div>
@@ -181,8 +214,8 @@
 
 		<aside class="hp-unity-news-panel">
 			<div class="hp-unity-section-heading hp-unity-section-heading--stacked">
-				<div><span>{t('Hotel & community')}</span><h2>{t('Right now')}</h2></div>
-				<a href="/leaderboard">{t('Leaderboards')} →</a>
+				<div><span>{t('Hotel & community')}</span><h2>{t('Today and coming up')}</h2></div>
+				<a href="/community/rooms">{t('All rooms')} →</a>
 			</div>
 
 			<div class="hp-unity-live-card">
@@ -192,27 +225,6 @@
 					<strong>{t(':count players online', { count: number(data.online) })}</strong>
 				</div>
 				<a href="/game/nitro">{t('Join')}</a>
-			</div>
-
-			<div class="hp-unity-panel-block">
-				<div class="hp-unity-panel-block__head">
-					<span>{t('Top 5 :hotel', { hotel })}</span>
-					<a href="/leaderboard">{t('Achievement points')}</a>
-				</div>
-				<div class="hp-unity-room-list">
-					{#each data.top as player, index (player.username)}
-						<a class="hp-unity-room-item" href={profileHref(player.username)}>
-							<span class="hp-unity-room-item__icon">{index + 1}</span>
-							<span>
-								<strong>{player.username}</strong>
-								<small>{player.online ? t('Online') : t('Offline')}</small>
-							</span>
-							<b>{number(player.score)}</b>
-						</a>
-					{:else}
-						<div class="hp-unity-panel-empty hp-unity-panel-empty--compact"><strong>{t('No players yet')}</strong></div>
-					{/each}
-				</div>
 			</div>
 
 			<div class="hp-unity-panel-block">
@@ -234,6 +246,39 @@
 						<div class="hp-unity-panel-empty hp-unity-panel-empty--compact"><strong>{t('There are no rooms with visitors right now.')}</strong></div>
 					{/each}
 				</div>
+			</div>
+
+			{#if data.news.length}
+				<div class="hp-unity-panel-block hp-unity-panel-block--news">
+					<div class="hp-unity-panel-block__head">
+						<span>{t('News')}</span>
+						<a href="/community/articles">{t('All news')}</a>
+					</div>
+					<div class="hp-unity-news-list hp-unity-news-list--compact">
+						{#each data.news.slice(0, 2) as article (article.id)}
+							<a href={articleHref(article.slug)} class="hp-unity-news-item">
+								<span class="hp-unity-news-item__date">
+									<strong>{dayOfMonth(article.createdAt) || '—'}</strong>
+									<small>{month(article.createdAt) || t('New')}</small>
+								</span>
+								<span>
+									<small>{t('Community news')}</small>
+									<strong>{limit(displayTitle(article.title), 46)}</strong>
+								</span>
+								<i>→</i>
+							</a>
+						{/each}
+					</div>
+				</div>
+			{/if}
+			<div class="hp-unity-panel-block">
+				<div class="hp-unity-panel-block__head"><span>{t('Find new friends')}</span></div>
+				<form method="GET" action="/community" class="hp-community-search" role="search">
+					<label>
+						<span aria-hidden="true">⌕</span>
+						<input type="search" name="q" value={data.query} minlength="2" maxlength="50" placeholder={t('Search players and news')} aria-label={t('Search players and news')} autocomplete="off" />
+					</label>
+				</form>
 			</div>
 
 			{#if data.user}
@@ -289,34 +334,85 @@
 				</div>
 			{/if}
 
-			{#if data.news.length}
-				<div class="hp-unity-panel-block hp-unity-panel-block--news">
-					<div class="hp-unity-panel-block__head">
-						<span>{t('News')}</span>
-						<a href="/community/articles">{t('All news')}</a>
-					</div>
-					<div class="hp-unity-news-list hp-unity-news-list--compact">
-						{#each data.news.slice(0, 2) as article (article.id)}
-							<a href={articleHref(article.slug)} class="hp-unity-news-item">
-								<span class="hp-unity-news-item__date">
-									<strong>{dayOfMonth(article.createdAt) || '—'}</strong>
-									<small>{month(article.createdAt) || t('New')}</small>
-								</span>
-								<span>
-									<small>{t('Community news')}</small>
-									<strong>{limit(displayTitle(article.title), 46)}</strong>
-								</span>
-								<i>→</i>
-							</a>
-						{/each}
-					</div>
-				</div>
-			{/if}
 		</aside>
 	</section>
 </div>
 
+{#if open}
+	{@const name = open.author?.username ?? hotel}
+	<div class="hp-community-lightbox" role="dialog" aria-modal="true" aria-label={t('Photo')}>
+		<button type="button" class="hp-community-lightbox__shade" onclick={() => (open = null)} aria-label={t('Close')}></button>
+		<figure>
+			<img src={open.url} alt={t('Community photo by :name', { name })} />
+			<figcaption>{t('Photo by :name', { name })}</figcaption>
+		</figure>
+		<button type="button" class="hp-community-lightbox__close" onclick={() => (open = null)} aria-label={t('Close')}>×</button>
+	</div>
+{/if}
+
 <style>
+	/* Photo cards are buttons here (they open the picture on the page). */
+	.hp-unity-photo-card {
+		padding: 0;
+		border: 0;
+		cursor: zoom-in;
+		font: inherit;
+		text-align: left;
+	}
+
+	.hp-community-lightbox {
+		position: fixed;
+		inset: 0;
+		z-index: 2000;
+		display: grid;
+		place-items: center;
+		padding: 24px;
+	}
+
+	.hp-community-lightbox__shade {
+		position: absolute;
+		inset: 0;
+		border: 0;
+		background: rgba(2, 5, 3, 0.88);
+		cursor: zoom-out;
+	}
+
+	.hp-community-lightbox figure {
+		position: relative;
+		margin: 0;
+		max-width: min(100%, 960px);
+		text-align: center;
+	}
+
+	.hp-community-lightbox img {
+		max-width: 100%;
+		max-height: calc(100vh - 120px);
+		border-radius: 14px;
+		image-rendering: pixelated;
+		box-shadow: 0 30px 90px rgba(0, 0, 0, 0.6);
+	}
+
+	.hp-community-lightbox figcaption {
+		margin-top: 12px;
+		color: #f7fbf3;
+		font-weight: 850;
+	}
+
+	.hp-community-lightbox__close {
+		position: absolute;
+		top: 18px;
+		right: 18px;
+		width: 42px;
+		height: 42px;
+		border: 1px solid rgba(255, 255, 255, 0.12);
+		border-radius: 14px;
+		background: rgba(255, 255, 255, 0.08);
+		color: #fff;
+		font-size: 22px;
+		font-weight: 950;
+		cursor: pointer;
+	}
+
 	/* The search, friends and tags are CMS features Prime's overview did not have: drawn in the Unity look. */
 	.hp-community-search {
 		display: flex;
@@ -356,12 +452,6 @@
 
 	.hp-community-search label:focus-within {
 		border-color: rgba(var(--prime-accent-rgb), 0.38);
-	}
-
-	.hp-community-search button {
-		border: 0;
-		cursor: pointer;
-		font-family: inherit;
 	}
 
 	.hp-community-search__count {

@@ -1940,5 +1940,22 @@
     "1 article found": "1 artigo encontrado",
     ":count articles found": ":count artigos encontrados",
     "Manage categories": "Gerenciar categorias",
-    "No category": "Sem categoria"
+    "No category": "Sem categoria",
+    "New residents": "Novos moradores",
+    "1 new resident arrived at :hotel this week.": "1 novo morador chegou ao :hotel esta semana.",
+    ":count new residents arrived at :hotel this week.": ":count novos moradores chegaram ao :hotel esta semana.",
+    "published a news article: :title": "publicou uma notícia: :title",
+    "shared a new screenshot from the hotel.": "compartilhou uma nova captura do hotel.",
+    "Residents": "Moradores",
+    "rooms built": "quartos construídos",
+    "Live from the community": "Ao vivo da comunidade",
+    "What's happening": "O que está acontecendo",
+    "Discover more": "Descobrir mais",
+    "Fresh community photos": "Fotos recentes da comunidade",
+    "All photos": "Todas as fotos",
+    "Open the photo by :name": "Abrir a foto de :name",
+    "A new moment from the hotel": "Um novo momento do hotel",
+    "No photos yet": "Ainda não há fotos",
+    "Photos taken with the camera in the hotel show up here.": "As fotos tiradas com a câmera no hotel aparecem aqui.",
+    "Today and coming up": "Hoje e em breve"
 }

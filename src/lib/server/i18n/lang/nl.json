@@ -2130,5 +2130,21 @@
     "1 article found": "1 artikel gevonden",
     ":count articles found": ":count artikelen gevonden",
     "Manage categories": "Categorieën beheren",
-    "No category": "Geen categorie"
+    "No category": "Geen categorie",
+    "New residents": "Nieuwe bewoners",
+    "1 new resident arrived at :hotel this week.": "Deze week is 1 nieuwe bewoner bij :hotel aangekomen.",
+    ":count new residents arrived at :hotel this week.": "Deze week zijn :count nieuwe bewoners bij :hotel aangekomen.",
+    "published a news article: :title": "heeft een nieuw nieuwsbericht geplaatst: :title",
+    "shared a new screenshot from the hotel.": "heeft een nieuwe screenshot uit het hotel gedeeld.",
+    "Residents": "Bewoners",
+    "rooms built": "kamers gebouwd",
+    "Live from the community": "Live uit de community",
+    "What's happening": "Wat er gebeurt",
+    "Fresh community photos": "Verse community-foto's",
+    "All photos": "Alle foto's",
+    "Open the photo by :name": "Foto van :name openen",
+    "A new moment from the hotel": "Een nieuw moment uit het hotel",
+    "No photos yet": "Nog geen foto's",
+    "Photos taken with the camera in the hotel show up here.": "Foto's die met de camera in het hotel gemaakt worden, verschijnen hier.",
+    "Today and coming up": "Vandaag en binnenkort"
 }

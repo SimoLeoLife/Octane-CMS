@@ -1943,5 +1943,22 @@
     "1 article found": "1 artikel hittad",
     ":count articles found": ":count artiklar hittade",
     "Manage categories": "Hantera kategorier",
-    "No category": "Ingen kategori"
+    "No category": "Ingen kategori",
+    "New residents": "Nya invånare",
+    "1 new resident arrived at :hotel this week.": "1 ny invånare har kommit till :hotel den här veckan.",
+    ":count new residents arrived at :hotel this week.": ":count nya invånare har kommit till :hotel den här veckan.",
+    "published a news article: :title": "har publicerat en nyhet: :title",
+    "shared a new screenshot from the hotel.": "har delat en ny skärmbild från hotellet.",
+    "Residents": "Invånare",
+    "rooms built": "rum byggda",
+    "Live from the community": "Live från gemenskapen",
+    "What's happening": "Vad som händer",
+    "Discover more": "Upptäck mer",
+    "Fresh community photos": "Färska gemenskapsfoton",
+    "All photos": "Alla foton",
+    "Open the photo by :name": "Öppna fotot av :name",
+    "A new moment from the hotel": "Ett nytt ögonblick från hotellet",
+    "No photos yet": "Inga foton ännu",
+    "Photos taken with the camera in the hotel show up here.": "Foton tagna med kameran på hotellet visas här.",
+    "Today and coming up": "Idag och snart"
 }
