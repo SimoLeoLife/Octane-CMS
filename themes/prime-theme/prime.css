@@ -165,3 +165,9 @@ body:has(.hp-body) .occ-link {
 .hp-navbar .hp-action {
 	white-space: nowrap;
 }
+
+/* No gap above the footer: pages darken towards their bottom with their own background, and a footer margin let
+   the lighter backdrop show through as a strip between the page and the footer. Pages keep their own bottom padding. */
+.hp-body.hubbo-prime-body > .hubbo-site-shell + .hp-footer-prime {
+	margin-top: 0 !important;
+}
