@@ -37,7 +37,7 @@ export const load: LayoutServerLoad = async ({ locals, cookies }) => {
 		/** Each theme's settings (housekeeping: Theme settings), by theme name: the hotel's value or the theme's default. */
 		themeSettings,
 		online,
-		/** The game client's code to fetch ahead while a player is on the website (players only). */
+		/** The game client's code and gamedata to fetch ahead while a player is on the website (players only). */
 		clientPreload: locals.user ? clientPreload() : null,
 		locale: locals.locale,
 		locales: locales(),

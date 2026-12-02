@@ -2,11 +2,12 @@
 	import { onMount } from 'svelte';
 
 	/**
-	 * Fetches the game client's code in the background while a player is on the website, so entering the hotel takes
-	 * it from the browser's cache. It waits until the page has loaded and the browser is idle, uses the browser's
-	 * lowest priority (prefetch), skips data-saving and slow connections, and runs once per client build and day.
+	 * Fetches the game client's code and gamedata in the background while a player is on the website, so entering the
+	 * hotel takes them from the browser's cache. It waits until the page has loaded and the browser is idle, uses the
+	 * browser's lowest priority (prefetch), skips data-saving and slow connections, and runs once per client build and
+	 * day.
 	 */
-	let { preload }: { preload: { version: string; origin: string | null; files: string[] } | null } = $props();
+	let { preload }: { preload: { version: string; origins: string[]; files: string[]; data: string[] } | null } = $props();
 
 	const STORAGE_KEY = 'octane-client-prefetch';
 	const DAY_MS = 24 * 60 * 60 * 1000;
@@ -33,27 +34,28 @@
 		}
 	};
 
-	const add = (rel: string, href: string) => {
+	const add = (rel: string, href: string, as?: 'script' | 'fetch') => {
 		if (document.head.querySelector(`link[rel="${rel}"][href="${CSS.escape(href)}"]`)) return;
 		const link = document.createElement('link');
 		link.rel = rel;
 		link.href = href;
-		// The client imports these as modules (CORS requests): the early copy must be fetched the same way.
+		// The client loads these as modules and with fetch() (CORS requests): the early copy is fetched the same way.
 		link.crossOrigin = 'anonymous';
-		if (rel === 'prefetch') link.as = 'script';
+		if (as) link.as = as;
 		document.head.appendChild(link);
 	};
 
 	onMount(() => {
-		if (!preload || preload.files.length === 0 || slowOrSaving()) return;
+		if (!preload || preload.files.length + preload.data.length === 0 || slowOrSaving()) return;
 		const current = preload;
-		if (current.origin) add('preconnect', current.origin);
+		for (const origin of current.origins) add('preconnect', origin);
 		if (alreadyFetched(current.version)) return;
 
 		let cancelled = false;
 		const start = () => {
 			if (cancelled) return;
-			for (const file of current.files) add('prefetch', file);
+			for (const file of current.files) add('prefetch', file, 'script');
+			for (const file of current.data) add('prefetch', file, 'fetch');
 			remember(current.version);
 		};
 		// After the page itself has loaded, when the browser has nothing else to do (or after 5 seconds at most).

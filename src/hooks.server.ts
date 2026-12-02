@@ -108,11 +108,11 @@ export const handle: Handle = async ({ event, resolve }) => {
 	// Files without a page of their own, served before any database work (session, bans, the 404 page).
 	if (event.route.id === null && reading) {
 		if (pathname.startsWith('/themes/') || pathname.startsWith('/images/')) {
-			const file = await serveAsset(resolvePath('static'), pathname, '/');
+			const file = await serveAsset(resolvePath('static'), pathname, '/', event.request);
 			if (file) return file;
 		}
 		if (env.publicDir && !pathname.startsWith('/assets/') && !pathname.startsWith('/storage/') && pathname !== '/habbo-imaging/avatarimage') {
-			const file = await serveAsset(env.publicDir, `/assets${pathname}`);
+			const file = await serveAsset(env.publicDir, `/assets${pathname}`, '/assets/', event.request);
 			if (file) return publicFile(file);
 		}
 	}
@@ -122,14 +122,14 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 	// /assets from AtomCMS' public/assets when no web server serves them.
 	if (pathname.startsWith('/assets/') && env.assetsDir) {
-		const asset = await serveAsset(env.assetsDir, pathname);
+		const asset = await serveAsset(env.assetsDir, pathname, '/assets/', event.request);
 
 		return asset ?? new Response('Not found', { status: 404 });
 	}
 
 	// /storage (article images and other uploads) from AtomCMS' storage/app/public.
 	if (pathname.startsWith('/storage/') && env.storageDir) {
-		const upload = await serveAsset(env.storageDir, pathname, '/storage/');
+		const upload = await serveAsset(env.storageDir, pathname, '/storage/', event.request);
 
 		// Uploads are pictures; any other file in that folder (an .html or .svg from another tool) runs nothing.
 		upload?.headers.set('content-security-policy', "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox");
@@ -199,7 +199,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 	// A picture added to static/themes/ or static/images/ after the last build: read it from the folder itself, so
 	// copying pictures to the server works without building again (the build serves the ones it had).
 	if (response.status === 404 && (pathname.startsWith('/themes/') || pathname.startsWith('/images/')) && (event.request.method === 'GET' || event.request.method === 'HEAD')) {
-		const file = await serveAsset(resolvePath('static'), pathname, '/');
+		const file = await serveAsset(resolvePath('static'), pathname, '/', event.request);
 
 		if (file) return file;
 	}
@@ -207,7 +207,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 	// Anything this site has no page for may be a file of AtomCMS' public folder (a Nitro client in
 	// /client/..., favicon, robots.txt): served from PUBLIC_DIR when it is set (never .php, never hidden files).
 	if (response.status === 404 && env.publicDir && (event.request.method === 'GET' || event.request.method === 'HEAD')) {
-		const file = await serveAsset(env.publicDir, `/assets${pathname}`);
+		const file = await serveAsset(env.publicDir, `/assets${pathname}`, '/assets/', event.request);
 
 		if (file) return publicFile(file);
 	}

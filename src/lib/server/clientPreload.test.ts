@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chunksOf } from './clientPreload';
+import { chunksOf, interpolate, parseJsonc } from './clientPreload';
 
 describe('client preload', () => {
 	it('lists the hashed chunks, the entry imports first, never the entry itself', () => {
@@ -17,5 +17,25 @@ describe('client preload', () => {
 
 	it('skips anything that is not a plain file of the build', () => {
 		expect(chunksOf({ a: { file: '../../etc/passwd-abcdefgh.js' }, b: { file: 'https://evil.example/x-abcdefgh.js' }, c: { file: 42 } })).toEqual([]);
+	});
+});
+
+describe('client configuration', () => {
+	it('reads JSONC as the client does: comments and trailing commas, // inside strings kept', () => {
+		expect(parseJsonc('{\n  // the hotel\n  "asset.url": "https://hotel.example/gamedata", /* note */\n  "list": [1, 2,],\n}')).toEqual({ 'asset.url': 'https://hotel.example/gamedata', list: [1, 2] });
+	});
+
+	it('fills in ${...} and %timestamp% as the renderer does', () => {
+		const values = new Map<string, unknown>([
+			['asset.url', 'https://hotel.example/assets'],
+			['gamedata.url', '${asset.url}/gamedata']
+		]);
+
+		expect(interpolate('${gamedata.url}/config/FurnitureData.json?t=%timestamp%', values)).toBe('https://hotel.example/assets/gamedata/config/FurnitureData.json?t=1');
+
+		values.set('gamedata.version', '2026-12 b');
+		expect(interpolate('${gamedata.url}/config/FigureMap.json?t=%timestamp%', values)).toBe('https://hotel.example/assets/gamedata/config/FigureMap.json?t=2026-12%20b');
+		// A key the hotel never set stays visible, so that address is skipped.
+		expect(interpolate('${nothing.url}/x.json', values)).toBe('${nothing.url}/x.json');
 	});
 });
