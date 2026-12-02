@@ -16,9 +16,9 @@
 	const hotel = $derived(data.site.hotelName);
 	const number = (value: number) => formatNumber(data.locale, value);
 	const counts = $derived({
-		purchases: data.history.filter((entry) => entry.kind === 'purchase' || entry.kind === 'gift-sent').length,
-		gifts: data.history.filter((entry) => entry.kind === 'gift-received').length,
-		topups: data.history.filter((entry) => entry.kind === 'voucher' || entry.kind === 'topup').length
+		purchases: data.history.filter((entry: ShopHistoryData['history'][number]) => entry.kind === 'purchase' || entry.kind === 'gift-sent').length,
+		gifts: data.history.filter((entry: ShopHistoryData['history'][number]) => entry.kind === 'gift-received').length,
+		topups: data.history.filter((entry: ShopHistoryData['history'][number]) => entry.kind === 'voucher' || entry.kind === 'topup').length
 	});
 	const icon: Record<string, string> = { purchase: '✦', 'gift-sent': '◇', 'gift-received': '♥', voucher: '◆', topup: '＋' };
 	const when = (at: string | null) => formatDate(data.locale, at, { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });

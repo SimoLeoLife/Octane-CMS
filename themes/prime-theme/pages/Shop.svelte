@@ -20,11 +20,13 @@
 	const hotel = $derived(data.site.hotelName);
 	const number = (value: number) => formatNumber(data.locale, value);
 	type Package = ShopData['packages'][number];
+	type Category = ShopData['categories'][number];
+	type Entry = Package['items'][number];
 
 	// The search and the sorting live in the address (a GET form, as on the old site); the CMS sends every package.
 	const search = $derived((page.url.searchParams.get('q') ?? '').trim().slice(0, 100));
 	const sort = $derived(page.url.searchParams.get('sort') ?? 'recommended');
-	const activeCategory = $derived(data.categories.find((category) => category.slug === data.category) ?? null);
+	const activeCategory = $derived(data.categories.find((category: Category) => category.slug === data.category) ?? null);
 	const shopUrl = (slug: string | null, keep = true) => {
 		const query = new URLSearchParams();
 		if (keep && sort !== 'recommended') query.set('sort', sort);
@@ -35,16 +37,16 @@
 	const articles = $derived.by(() => {
 		const needle = search.toLowerCase();
 		const found = needle
-			? data.packages.filter((item) => [item.name, item.description ?? '', ...item.items.map((entry) => entry.name)].some((text) => text.toLowerCase().includes(needle)))
+			? data.packages.filter((item: Package) => [item.name, item.description ?? '', ...item.items.map((entry: Entry) => entry.name)].some((text: string) => text.toLowerCase().includes(needle)))
 			: [...data.packages];
-		if (sort === 'price_asc') found.sort((a, b) => a.price - b.price);
-		else if (sort === 'price_desc') found.sort((a, b) => b.price - a.price);
-		else if (sort === 'name') found.sort((a, b) => a.name.localeCompare(b.name, data.locale));
+		if (sort === 'price_asc') found.sort((a: Package, b: Package) => a.price - b.price);
+		else if (sort === 'price_desc') found.sort((a: Package, b: Package) => b.price - a.price);
+		else if (sort === 'name') found.sort((a: Package, b: Package) => a.name.localeCompare(b.name, data.locale));
 		return found;
 	});
 
-	const stats = $derived({ packages: data.packages.length, categories: data.categories.length, giftable: data.packages.filter((item) => item.giftable).length });
-	const categoryCount = (id: number) => data.packages.filter((item) => item.categoryId === id).length;
+	const stats = $derived({ packages: data.packages.length, categories: data.categories.length, giftable: data.packages.filter((item: Package) => item.giftable).length });
+	const categoryCount = (id: number) => data.packages.filter((item: Package) => item.categoryId === id).length;
 
 	/** An amount of cents in the shop's money, as the number and the symbol apart ("12,50" and "€"). */
 	const priceParts = (cents: number) => {
@@ -54,10 +56,10 @@
 			symbol: parts.find((part) => part.type === 'currency')?.value ?? data.currency
 		};
 	};
-	const priceRange = $derived(data.packages.length ? { minimum: priceParts(Math.min(...data.packages.map((item) => item.price))), maximum: priceParts(Math.max(...data.packages.map((item) => item.price))) } : null);
+	const priceRange = $derived(data.packages.length ? { minimum: priceParts(Math.min(...data.packages.map((item: Package) => item.price))), maximum: priceParts(Math.max(...data.packages.map((item: Package) => item.price))) } : null);
 
 	const limit = (text: string, size: number) => (text.length > size ? `${text.slice(0, size).trimEnd()}…` : text);
-	const amountOf = (entry: Package['items'][number]) => (entry.quantity > 1 ? `${number(entry.quantity)}× ${entry.name}` : entry.name);
+	const amountOf = (entry: Entry) => (entry.quantity > 1 ? `${number(entry.quantity)}× ${entry.name}` : entry.name);
 	const typeIcon: Record<string, string> = { currency: '◆', furniture: '▦', badge: '★', rank: '♛' };
 	const typeLabel = $derived<Record<string, string>>({ currency: t('Hotel currency'), furniture: t('Furniture'), badge: t('Badge'), rank: t('Hotel rank') });
 	const soldOut = (item: Package) => item.stock !== null && item.stock <= 0;

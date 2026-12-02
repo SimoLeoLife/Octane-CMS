@@ -62,6 +62,9 @@
 				</dl>
 			{/if}
 
+			<!-- On phones the Prime stylesheet hides the note beside the card: it is repeated here. -->
+			<p class="hp-banned__note">{t('If you believe this is a mistake, please reach out to one of our staff members through our Discord server!')}</p>
+
 			<div class="hp-banned__actions">
 				{#if data.site.discord}
 					<a href={data.site.discord} target="_blank" rel="noopener" class="hp-two-factor__submit">
@@ -147,7 +150,19 @@
 		opacity: 0.85;
 	}
 
+	.hp-banned__note {
+		display: none;
+		margin: 16px 2px 0;
+		color: #a7b2a6;
+		font-size: 11px;
+		line-height: 1.5;
+	}
+
 	@media (max-width: 620px) {
+		.hp-banned__note {
+			display: block;
+		}
+
 		.hp-banned__details > div {
 			grid-template-columns: 1fr;
 			gap: 4px;

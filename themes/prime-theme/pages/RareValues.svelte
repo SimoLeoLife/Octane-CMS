@@ -14,7 +14,7 @@
 	const translate = useTranslator();
 	const t = $derived(translate());
 	const hotel = $derived(data.site.hotelName);
-	const total = $derived(data.categories.reduce((sum, category) => sum + category.values.length, 0));
+	const total = $derived(data.categories.reduce((sum: number, category: RareValuesData['categories'][number]) => sum + category.values.length, 0));
 	const limit = (text: string, size: number) => (text.length > size ? `${text.slice(0, size)}…` : text);
 	const currencyName = (type: string) => t(type.charAt(0).toUpperCase() + type.slice(1));
 	const activeCategory = $derived(/^\/values\/category\/(\d+)/.exec(page.url.pathname)?.[1] ?? null);
