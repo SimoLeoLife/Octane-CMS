@@ -10,7 +10,7 @@
 	import Captcha from '#lib/components/Captcha.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
 	import type { MaintenanceData, MaintenanceForm } from '#lib/theme.ts';
-	import { accentVariables } from '../components/accent';
+	import { accentVariables, designClasses, designVariables } from '../components/accent';
 	import { formatNumber } from '../components/prime';
 
 	/**
@@ -27,8 +27,9 @@
 	const t = $derived(translate());
 	const hotel = $derived(data.site.hotelName);
 	const look = $derived(data.themeSettings['prime-theme'] ?? {});
-	const logo = $derived(look.logo || data.site.logo);
-	const style = $derived(accentVariables(look.accent_colour, look.background_image));
+	const design = $derived(data.design);
+	const logo = $derived(design?.logo || look.logo || data.site.logo);
+	const style = $derived([accentVariables(design?.accent ?? look.accent_colour, design?.background || look.background_image), designVariables(design)].filter(Boolean).join(';'));
 	const number = (value: number) => formatNumber(data.locale, value);
 
 	const total = $derived(data.tasks.length);
@@ -58,7 +59,7 @@
 	}}
 />
 
-<div class="hp-body hp-maintenance-body hp-prime-page" {style} data-sveltekit-reload>
+<div class={['hp-body hp-maintenance-body hp-prime-page', ...designClasses(design)]} {style} data-sveltekit-reload>
 	<div class="hp-maintenance-bg" aria-hidden="true">
 		<span class="hp-maintenance-bg__glow hp-maintenance-bg__glow--left"></span>
 		<span class="hp-maintenance-bg__glow hp-maintenance-bg__glow--right"></span>

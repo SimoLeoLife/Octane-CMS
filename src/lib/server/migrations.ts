@@ -497,6 +497,32 @@ export const MIGRATIONS: Migration[] = [
 			await sql`INSERT IGNORE INTO website_settings (\`key\`, \`value\`, \`comment\`)
 				VALUES ('maintenance_beta_access', '1', '1 = players holding a beta code may log in during maintenance')`.execute(db);
 		}
+	},
+	{
+		id: 28,
+		name: 'site designs',
+		up: async (db) => {
+			// Seasonal and custom looks a theme can wear (prime-theme): colours, background, logo, and when they apply.
+			await create(db, 'website_theme_designs', `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, name VARCHAR(100) NOT NULL, slug VARCHAR(64) NOT NULL UNIQUE,
+				accent CHAR(7) NOT NULL, secondary CHAR(7) NOT NULL, surface CHAR(7) NOT NULL, surface_raised CHAR(7) NOT NULL, surface_deep CHAR(7) NOT NULL,
+				background VARCHAR(255) NULL, logo VARCHAR(255) NULL, starts_on CHAR(5) NULL, ends_on CHAR(5) NULL, priority INT NOT NULL DEFAULT 0,
+				enabled TINYINT(1) NOT NULL DEFAULT 0, ${stamps}`);
+			// The Hubbo Prime seasons, all switched off: the hotel turns on the ones it wants.
+			await run(db, `INSERT IGNORE INTO website_theme_designs (name, slug, accent, secondary, surface, surface_raised, surface_deep, background, logo, starts_on, ends_on, priority, enabled, created_at, updated_at) VALUES
+					('Christmas', 'christmas', '#e53b3b', '#2fbf71', '#1a0f12', '#26161a', '#0d0708', '/themes/prime-theme/images/seasons/christmas-background.jpg', '/themes/prime-theme/images/seasons/christmas-logo.webp', '12-01', '12-26', 30, 0, NOW(), NOW()),
+					('Winter', 'winter', '#6cc6ff', '#a9d8ff', '#0c1622', '#132233', '#060b12', '/themes/prime-theme/images/seasons/winter-background.jpg', '/themes/prime-theme/images/seasons/winter-logo.webp', '12-27', '02-28', 10, 0, NOW(), NOW()),
+					('Valentine''s day', 'valentine', '#ff5c8a', '#ffb3c8', '#1f0d14', '#2c1320', '#10060a', '/themes/prime-theme/images/seasons/valentine-background.jpg', '/themes/prime-theme/images/seasons/valentine-logo.webp', '02-10', '02-15', 40, 0, NOW(), NOW()),
+					('Easter', 'easter', '#ffd25c', '#8fe08a', '#18170d', '#242213', '#0c0b06', '/themes/prime-theme/images/seasons/easter-background.jpg', '/themes/prime-theme/images/seasons/easter-logo.webp', '03-28', '04-21', 30, 0, NOW(), NOW()),
+					('Spring', 'spring', '#7fd65a', '#ffd1e8', '#0f1a10', '#172617', '#070d08', '/themes/prime-theme/images/seasons/spring-background.jpg', '/themes/prime-theme/images/seasons/spring-logo.webp', '03-01', '05-31', 10, 0, NOW(), NOW()),
+					('Summer', 'summer', '#ffb02e', '#33c9ff', '#1a140a', '#261d0f', '#0d0a05', '/themes/prime-theme/images/seasons/summer-background.jpg', '/themes/prime-theme/images/seasons/summer-logo.webp', '06-01', '08-31', 10, 0, NOW(), NOW()),
+					('Pride', 'pride', '#ff4fa3', '#4fb6ff', '#120f1c', '#1b1729', '#08060e', '/themes/prime-theme/images/seasons/pride-background.jpg', '/themes/prime-theme/images/seasons/pride-logo.webp', '06-01', '06-30', 20, 0, NOW(), NOW()),
+					('Autumn', 'autumn', '#ff8a2b', '#d4a017', '#1a110a', '#26190f', '#0d0805', '/themes/prime-theme/images/seasons/autumn-background.jpg', '/themes/prime-theme/images/seasons/autumn-logo.webp', '09-01', '11-30', 10, 0, NOW(), NOW()),
+					('Halloween', 'halloween', '#ff7a1a', '#9b5cff', '#140d18', '#1f1424', '#09060c', '/themes/prime-theme/images/seasons/halloween-background.jpg', '/themes/prime-theme/images/seasons/halloween-logo.webp', '10-20', '11-02', 30, 0, NOW(), NOW()),
+					('Prime opening', 'prime_opening', '#8edb32', '#ffd24a', '#0c140d', '#132015', '#060a06', '/themes/prime-theme/images/seasons/prime-opening-background.jpg', '/themes/prime-theme/images/seasons/prime-opening-logo.webp', NULL, NULL, 50, 0, NOW(), NOW()),
+					('Hotel festival', 'hubbo_festival', '#1fc8c3', '#eabf63', '#07151a', '#0d2026', '#030b0e', '/themes/prime-theme/images/seasons/hotel-festival-background.jpg', '/themes/prime-theme/images/seasons/hotel-festival-logo.webp', NULL, NULL, 50, 0, NOW(), NOW()),
+					('Neon nights', 'neon_nights', '#b44dff', '#27e1ff', '#0d0a1a', '#151129', '#06040d', '/themes/prime-theme/images/seasons/neon-nights-background.jpg', '/themes/prime-theme/images/seasons/neon-nights-logo.webp', NULL, NULL, 50, 0, NOW(), NOW()),
+					('First anniversary', 'first_anniversary', '#ffcb45', '#8edb32', '#15120a', '#211c10', '#0b0905', '/themes/prime-theme/images/seasons/first-anniversary-background.jpg', '/themes/prime-theme/images/seasons/first-anniversary-logo.webp', NULL, NULL, 50, 0, NOW(), NOW())`);
+		}
 	}
 ];
 

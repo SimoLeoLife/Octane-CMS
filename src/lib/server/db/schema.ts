@@ -113,6 +113,27 @@ export interface WebsitePasswordResetsTable {
 	created_at: Date | null;
 }
 
+/** Seasonal and custom site designs (prime-theme): colours, pictures and the dates they apply. */
+export interface WebsiteThemeDesignsTable {
+	id: Generated<number>;
+	name: string;
+	slug: string;
+	accent: string;
+	secondary: string;
+	surface: string;
+	surface_raised: string;
+	surface_deep: string;
+	background: string | null;
+	logo: string | null;
+	/** MM-DD; with ends_on a yearly window (may wrap past New Year). Both empty: always, while enabled. */
+	starts_on: string | null;
+	ends_on: string | null;
+	priority: number;
+	enabled: number;
+	created_at: Date | null;
+	updated_at: Date | null;
+}
+
 export interface WebsiteBetaCodesTable {
 	id: Generated<number>;
 	code: string;
@@ -618,6 +639,7 @@ export interface Database {
 	website_articles: WebsiteArticlesTable;
 	website_password_resets: WebsitePasswordResetsTable;
 	website_beta_codes: WebsiteBetaCodesTable;
+	website_theme_designs: WebsiteThemeDesignsTable;
 	user_referrals: UserReferralsTable;
 	referrals: ReferralsTable;
 	website_wordfilter: WebsiteWordfilterTable;

@@ -33,3 +33,26 @@ export const accentVariables = (accent: string | undefined, backgroundImage: str
 	if (backgroundImage) variables.push(`--hp-global-bg-image:url("${backgroundImage}")`);
 	return variables.join(';');
 };
+
+/** Today's site design as the old layout applied a season: the extra variables and the body classes. */
+export interface DesignLike {
+	slug: string;
+	secondary: string;
+	surface: string;
+	surfaceRaised: string;
+	surfaceDeep: string;
+}
+
+export const designVariables = (design: DesignLike | null): string => {
+	if (!design) return '';
+	const rgb = hexToRgb(design.secondary);
+	return [
+		`--prime-seasonal-secondary:${design.secondary}`,
+		`--prime-seasonal-secondary-rgb:${rgb.join(',')}`,
+		`--prime-seasonal-surface:${design.surface}`,
+		`--prime-seasonal-surface-raised:${design.surfaceRaised}`,
+		`--prime-seasonal-surface-deep:${design.surfaceDeep}`
+	].join(';');
+};
+
+export const designClasses = (design: DesignLike | null): string[] => (design ? ['hp-seasonal-theme', `hp-seasonal-theme--${design.slug}`] : []);

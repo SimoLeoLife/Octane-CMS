@@ -27,6 +27,13 @@
 	{/snippet}
 </PageHead>
 
+<Panel title={t()('Site designs')}>
+	<div class="flex flex-wrap items-center justify-between gap-3">
+		<p class="hk-help">{t()('Seasons and events the theme can wear: colours, background, logo and the dates they apply (used by prime-theme).')}</p>
+		<a href="/housekeeping/themes/designs" class="hk-btn hk-btn-primary">{t()('Manage designs')}</a>
+	</div>
+</Panel>
+
 {#if data.theme}
 	<form method="POST" enctype="multipart/form-data" use:enhance={keep}>
 		<input type="hidden" name="theme" value={data.theme.name} />

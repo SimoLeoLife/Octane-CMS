@@ -9,7 +9,7 @@
 	import { useTranslator } from '#lib/i18n.ts';
 	import type { LayoutData } from '#lib/theme.ts';
 	import type { Snippet } from 'svelte';
-	import { accentVariables } from './components/accent';
+	import { accentVariables, designClasses, designVariables } from './components/accent';
 
 	/**
 	 * prime-theme: the Hubbo Prime frame (layouts/app.blade.php of the AtomCMS dusk theme). A fixed background, the
@@ -26,9 +26,11 @@
 	const t = $derived(translate());
 	const path = $derived(page.url.pathname);
 	const look = $derived(data.themeSettings['prime-theme'] ?? {});
-	const logo = $derived(look.logo || data.site.logo);
+	/** Today's site design (a season or event, housekeeping: Theme settings → Site designs): its colours, picture and logo win. */
+	const design = $derived(data.design);
+	const logo = $derived(design?.logo || look.logo || data.site.logo);
 	const hotel = $derived(data.site.hotelName);
-	const style = $derived(accentVariables(look.accent_colour, look.background_image));
+	const style = $derived([accentVariables(design?.accent ?? look.accent_colour, design?.background || look.background_image), designVariables(design)].filter(Boolean).join(';'));
 
 	const is = (prefix: string) => path === prefix || path.startsWith(`${prefix}/`);
 
@@ -93,11 +95,43 @@
 	<meta name="theme-color" content="#010403" />
 </svelte:head>
 
-<div class={['hp-body hubbo-prime-body', ...context]} {style} data-sveltekit-reload>
+<div class={['hp-body hubbo-prime-body', ...designClasses(design), ...context]} {style} data-seasonal-theme={design?.slug} data-sveltekit-reload>
 	<div class="hp-prime-global-bg" aria-hidden="true">
 		<span class="hp-prime-global-bg__glow hp-prime-global-bg__glow--left"></span>
 		<span class="hp-prime-global-bg__glow hp-prime-global-bg__glow--right"></span>
 	</div>
+
+	<!-- The effects of the Prime events (layouts/app.blade.php), by the design's key. -->
+	{#if design?.slug === 'prime_opening'}
+		<div class="hp-prime-opening-fx" aria-hidden="true">
+			<span class="hp-prime-opening-fx__beam hp-prime-opening-fx__beam--left"></span>
+			<span class="hp-prime-opening-fx__beam hp-prime-opening-fx__beam--center"></span>
+			<span class="hp-prime-opening-fx__beam hp-prime-opening-fx__beam--right"></span>
+			<span class="hp-prime-opening-fx__sparkles"></span>
+			<span class="hp-prime-opening-fx__flare"></span>
+		</div>
+	{:else if design?.slug === 'pride'}
+		<div class="hp-pride-fx" aria-hidden="true">
+			<span class="hp-pride-fx__beam hp-pride-fx__beam--left"></span>
+			<span class="hp-pride-fx__beam hp-pride-fx__beam--center"></span>
+			<span class="hp-pride-fx__beam hp-pride-fx__beam--right"></span>
+			<span class="hp-pride-fx__confetti"></span>
+			<span class="hp-pride-fx__aurora"></span>
+		</div>
+	{:else if design?.slug === 'hubbo_festival'}
+		<div class="hp-festival-fx" aria-hidden="true">
+			<span class="hp-festival-fx__beam hp-festival-fx__beam--left"></span>
+			<span class="hp-festival-fx__beam hp-festival-fx__beam--center"></span>
+			<span class="hp-festival-fx__beam hp-festival-fx__beam--right"></span>
+			<span class="hp-festival-fx__shimmer"></span>
+		</div>
+	{:else if design?.slug === 'neon_nights'}
+		<div class="hp-neon-fx" aria-hidden="true">
+			<span class="hp-neon-fx__glow hp-neon-fx__glow--left"></span>
+			<span class="hp-neon-fx__glow hp-neon-fx__glow--right"></span>
+			<span class="hp-neon-fx__rain"></span>
+		</div>
+	{/if}
 
 	<div id="app" class="hubbo-site-shell">
 		<header class={['hp-navbar', scrolled && 'is-scrolled']} data-hp-navbar>

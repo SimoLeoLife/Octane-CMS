@@ -35,7 +35,7 @@ export interface Field {
 
 export interface Resource {
 	key: string;
-	section: 'community' | 'security' | 'shop' | 'homes';
+	section: 'community' | 'security' | 'shop' | 'homes' | 'themes';
 	table: string;
 	title: string;
 	singular: string;
@@ -229,6 +229,31 @@ export const RESOURCES: Resource[] = [
 		timestamps: true,
 		list: ['word'],
 		fields: [{ name: 'word', label: 'Word', type: 'text', required: true, max: 255 }]
+	},
+	{
+		key: 'designs',
+		section: 'themes',
+		table: 'website_theme_designs',
+		title: 'Site designs',
+		singular: 'site design',
+		orderBy: 'priority',
+		timestamps: true,
+		list: ['name', 'enabled', 'starts_on', 'ends_on', 'priority', 'accent'],
+		fields: [
+			{ name: 'name', label: 'Name', type: 'text', required: true, max: 100 },
+			{ name: 'slug', label: 'Key', type: 'text', required: true, max: 64, pattern: /^[a-z0-9_-]{2,64}$/, patternHint: 'Lower case letters, digits, - or _ (christmas, my_event).', help: 'The seasons of the Prime theme have their own effects by key: prime_opening, pride, hubbo_festival, neon_nights.' },
+			{ name: 'enabled', label: 'Enabled', type: 'checkbox', help: 'Only enabled designs are shown. Of those whose dates include today, the one with the highest priority wins.' },
+			{ name: 'starts_on', label: 'From (MM-DD)', type: 'text', max: 5, pattern: /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, patternHint: 'Month and day, like 12-01.', help: 'Every year from this day. Empty (and no end): the design is on all year while enabled.' },
+			{ name: 'ends_on', label: 'Until (MM-DD)', type: 'text', max: 5, pattern: /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, patternHint: 'Month and day, like 12-26.', help: 'The last day. It may be earlier than the start: then the design runs past New Year (12-27 until 02-28).' },
+			{ name: 'priority', label: 'Priority', type: 'number', min: -1000, max: 1000, help: 'Higher wins when several designs apply on the same day (Christmas over Winter).' },
+			{ name: 'accent', label: 'Accent colour', type: 'color', required: true, pattern: /^#[0-9a-fA-F]{6}$/ },
+			{ name: 'secondary', label: 'Second colour', type: 'color', required: true, pattern: /^#[0-9a-fA-F]{6}$/ },
+			{ name: 'surface', label: 'Card colour', type: 'color', required: true, pattern: /^#[0-9a-fA-F]{6}$/ },
+			{ name: 'surface_raised', label: 'Raised card colour', type: 'color', required: true, pattern: /^#[0-9a-fA-F]{6}$/ },
+			{ name: 'surface_deep', label: 'Page colour', type: 'color', required: true, pattern: /^#[0-9a-fA-F]{6}$/ },
+			{ name: 'background', label: 'Background picture', type: 'text', max: 255, pattern: /^(https?:\/\/|\/)[^\s"'<>()\\]*$/, patternHint: 'An address (https://...) or a path on this site.' },
+			{ name: 'logo', label: 'Logo', type: 'text', max: 255, pattern: /^(https?:\/\/|\/)[^\s"'<>()\\]*$/, patternHint: 'An address (https://...) or a path on this site.', help: 'Empty: the normal logo.' }
+		]
 	},
 	{
 		key: 'beta-codes',
