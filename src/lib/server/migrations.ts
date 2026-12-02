@@ -479,6 +479,16 @@ export const MIGRATIONS: Migration[] = [
 			await create(db, 'octane_cms_two_factor', `user_id INT NOT NULL PRIMARY KEY, last_step BIGINT NOT NULL DEFAULT -1,
 				failures INT UNSIGNED NOT NULL DEFAULT 0, window_start INT UNSIGNED NOT NULL DEFAULT 0`);
 		}
+	},
+	{
+		id: 26,
+		name: 'voucher addresses',
+		up: async (db) => {
+			// Where a voucher was redeemed, so one person with many accounts gets it once, not once per account.
+			await addColumn(db, 'website_used_shop_vouchers', 'ip_address', 'VARCHAR(64) NULL');
+			const index = await sql<{ n: number }>`SELECT COUNT(*) AS n FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'website_used_shop_vouchers' AND index_name = 'website_used_shop_vouchers_address'`.execute(db);
+			if (Number(index.rows[0]?.n) === 0) await run(db, 'CREATE INDEX website_used_shop_vouchers_address ON website_used_shop_vouchers (voucher_id, ip_address)');
+		}
 	}
 ];
 

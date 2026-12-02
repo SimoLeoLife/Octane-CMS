@@ -413,6 +413,8 @@ export interface WebsiteUsedShopVouchersTable {
 	id: Generated<number>;
 	user_id: number;
 	voucher_id: number;
+	/** The network it was redeemed from (an IPv4 address, or an IPv6 /64): one use per voucher per connection. */
+	ip_address: string | null;
 	created_at: Date | null;
 	updated_at: Date | null;
 }

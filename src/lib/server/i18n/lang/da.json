@@ -1113,5 +1113,7 @@
     "This ticket has reached the maximum number of replies. Please open a new ticket.": "Denne sag har nået det maksimale antal svar. Opret venligst en ny sag.",
     "You already have :count open tickets. Please wait until staff have answered them.": "Du har allerede :count åbne sager. Vent venligst, til personalet har besvaret dem.",
     "You already have :count badges waiting for staff. Please wait until they are checked.": "Du har allerede :count badges, der venter på personalet. Vent venligst, til de er kontrolleret.",
-    "You can own at most :max home items.": "Du kan højst eje :max hjem-ting."
+    "You can own at most :max home items.": "Du kan højst eje :max hjem-ting.",
+    "This voucher has already been used from your internet connection.": "Denne voucher er allerede brugt fra din internetforbindelse.",
+    "Your balance cannot hold this voucher. Spend some of it first.": "Din saldo kan ikke rumme denne voucher. Brug noget af den først."
 }

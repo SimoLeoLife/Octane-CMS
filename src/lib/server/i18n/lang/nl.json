@@ -1320,5 +1320,7 @@
     "This ticket has reached the maximum number of replies. Please open a new ticket.": "Dit ticket heeft het maximale aantal reacties bereikt. Open een nieuw ticket.",
     "You already have :count open tickets. Please wait until staff have answered them.": "Je hebt al :count open tickets. Wacht tot het personeel ze heeft beantwoord.",
     "You already have :count badges waiting for staff. Please wait until they are checked.": "Je hebt al :count badges die op het personeel wachten. Wacht tot ze zijn gecontroleerd.",
-    "You can own at most :max home items.": "Je kunt maximaal :max home-items hebben."
+    "You can own at most :max home items.": "Je kunt maximaal :max home-items hebben.",
+    "This voucher has already been used from your internet connection.": "Deze voucher is al gebruikt vanaf je internetverbinding.",
+    "Your balance cannot hold this voucher. Spend some of it first.": "Je saldo kan deze voucher niet bevatten. Geef eerst iets uit."
 }

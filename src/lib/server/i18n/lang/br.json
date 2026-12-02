@@ -1113,5 +1113,7 @@
     "This ticket has reached the maximum number of replies. Please open a new ticket.": "Este ticket atingiu o número máximo de respostas. Abra um novo ticket.",
     "You already have :count open tickets. Please wait until staff have answered them.": "Você já tem :count tickets abertos. Aguarde até que a equipe os responda.",
     "You already have :count badges waiting for staff. Please wait until they are checked.": "Você já tem :count emblemas aguardando a equipe. Aguarde até que sejam verificados.",
-    "You can own at most :max home items.": "Você pode ter no máximo :max itens de home."
+    "You can own at most :max home items.": "Você pode ter no máximo :max itens de home.",
+    "This voucher has already been used from your internet connection.": "Este voucher já foi usado a partir da sua conexão de internet.",
+    "Your balance cannot hold this voucher. Spend some of it first.": "Seu saldo não comporta este voucher. Gaste parte dele primeiro."
 }
