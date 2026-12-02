@@ -51,22 +51,8 @@
 		return value.length > length ? `${value.slice(0, length - 1)}…` : value;
 	};
 
-	// The live design's message (housekeeping: Themes → Designs), until the player closes it; it comes back when the
-	// design is changed.
-	const offer = $derived(data.design && (data.design.offerTitle || data.design.offerText) ? data.design : null);
-	let closedOffer = $state<string | null>(null);
-	$effect(() => {
-		try {
-			closedOffer = localStorage.getItem('prime-design-offer');
-		} catch {}
-	});
-	const closeOffer = () => {
-		if (!offer) return;
-		closedOffer = offer.version;
-		try {
-			localStorage.setItem('prime-design-offer', offer.version);
-		} catch {}
-	};
+	// The live design (housekeeping: Themes → Designs) the player is asked about: use it or keep the normal look.
+	const offer = $derived(data.designOffer);
 
 	let copied = $state(false);
 	const copy = async () => {
@@ -134,15 +120,20 @@
 			</aside>
 		</section>
 
-		{#if offer && closedOffer !== offer.version}
-			<section class="prime-card hp-me2-offer" aria-label={offer.offerTitle || offer.name} style:background-image={offer.background ? backgroundImage(offer.background) : undefined}>
+		{#if offer}
+			<section class="prime-card hp-me2-offer" aria-label={offer.title || offer.name} style:background-image={offer.background ? backgroundImage(offer.background) : undefined}>
 				{#if offer.logo}<img src={offer.logo} alt="" />{/if}
 				<div>
-					<span>{offer.name}</span>
-					{#if offer.offerTitle}<strong>{offer.offerTitle}</strong>{/if}
-					{#if offer.offerText}<p>{offer.offerText}</p>{/if}
+					<span>{t('New design')} · {offer.name}</span>
+					{#if offer.title}<strong>{offer.title}</strong>{/if}
+					{#if offer.text}<p>{offer.text}</p>{/if}
 				</div>
-				<button type="button" onclick={closeOffer} aria-label={t('Close')}>×</button>
+				<form method="POST" action="/user/design?/answer" class="hp-me2-offer__actions">
+					<input type="hidden" name="offer" value={offer.offerKey} />
+					<input type="hidden" name="back" value="/user/me" />
+					<button name="answer" value="accept" class="prime-button prime-button--primary">{t('Use this design')}</button>
+					<button name="answer" value="decline" class="prime-button prime-button--secondary">{t('No thanks')}</button>
+				</form>
 			</section>
 		{/if}
 
@@ -295,7 +286,7 @@
 		display: flex;
 		align-items: center;
 		gap: 20px;
-		padding: 22px 64px 22px 24px;
+		padding: 22px 24px;
 		overflow: hidden;
 		border: 1px solid rgba(var(--prime-accent-rgb), 0.35);
 		background-color: var(--prime-seasonal-surface, #0c140d);
@@ -346,18 +337,28 @@
 		line-height: 1.5;
 	}
 
-	.hp-me2-offer button {
-		position: absolute;
-		top: 14px;
-		right: 14px;
-		width: 34px;
-		height: 34px;
-		border: 1px solid rgba(255, 255, 255, 0.14);
-		border-radius: 10px;
-		background: rgba(255, 255, 255, 0.08);
-		color: #fff;
-		font-size: 20px;
+	.hp-me2-offer > div {
+		flex: 1;
+		min-width: 0;
+	}
+
+	.hp-me2-offer__actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
+		margin: 0;
+	}
+
+	.hp-me2-offer__actions button {
+		border: 0;
 		cursor: pointer;
+	}
+
+	/* "No thanks" stays readable on the design's picture. */
+	.hp-me2-offer__actions .prime-button--secondary {
+		border: 1px solid rgba(255, 255, 255, 0.22);
+		background: rgba(4, 7, 5, 0.72);
+		color: #fff;
 	}
 
 	@media (max-width: 640px) {

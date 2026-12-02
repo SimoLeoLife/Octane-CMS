@@ -95,6 +95,23 @@
 			<button class="hp-identity-button hp-identity-button--primary">{t('Save preferences')}</button>
 		</form>
 
+		<!-- Seasons and events (housekeeping: Themes → Designs): wear them always, never, or decide per design. -->
+		<form method="POST" action="/user/design?/mode" class="hp-identity-card">
+			<input type="hidden" name="back" value="/user/settings/account" />
+			<div class="hp-identity-card__head"><div><span>{t('Look of the website')}</span><h2>{t('Seasonal designs')}</h2><p>{t('Christmas, summer, events: choose whether the website changes its look with them.')}</p></div></div>
+			<div class="hp-choice-grid hp-choice-grid--3">
+				{#each [['ask', t('Ask me'), t('Your dashboard asks you about every new design.')], ['always', t('Always join'), t('The website wears every season and event right away.')], ['never', t('Never'), t('The website always keeps its normal look.')]] as [value, title, help] (value)}
+					<label class="hp-choice-card">
+						<input type="radio" name="mode" {value} checked={(data.designMode ?? 'ask') === value} />
+						<i></i>
+						<strong>{title}</strong>
+						<small>{help}</small>
+					</label>
+				{/each}
+			</div>
+			<button class="hp-identity-button hp-identity-button--primary hp-design-mode-save">{t('Save')}</button>
+		</form>
+
 		{#if social.providers.length > 0 || social.links.length > 0}
 			<section class="hp-identity-card">
 				<div class="hp-identity-card__head"><div><span>{t('Connections')}</span><h2>{t('Connected accounts')}</h2><p>{t('Log in with Google, Facebook or Apple instead of your password. Without a password of your own, set one through "Did you forget your password?" before you disconnect the last one.')}</p></div></div>
@@ -163,6 +180,10 @@
 </SettingsShell>
 
 <style>
+	.hp-design-mode-save {
+		margin-top: 18px;
+	}
+
 	.account1-error {
 		color: #ff8a84 !important;
 		font-weight: 700;

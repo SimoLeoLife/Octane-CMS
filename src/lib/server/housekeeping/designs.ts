@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { db } from '../database';
 import { COLOR, type DesignSchedule, IMAGE, isLive } from '../designs';
 
@@ -24,6 +25,8 @@ export interface DesignRow {
 	priority: number;
 	offer_title: string;
 	offer_text: string;
+	/** Changes when the design is (re)published: players are asked again. */
+	offer_key: string;
 	/** Live right now (switched on and inside its dates). */
 	live: boolean;
 }
@@ -35,8 +38,9 @@ const localInput = (date: Date | null) =>
 const SCHEDULES: DesignSchedule[] = ['manual', 'yearly', 'once'];
 const scheduleOf = (value: string): DesignSchedule => (SCHEDULES as string[]).includes(value) ? (value as DesignSchedule) : 'yearly';
 
-export const listDesigns = async (now = new Date()): Promise<DesignRow[]> =>
-	(await db().selectFrom('website_theme_designs').selectAll().orderBy('priority', 'desc').orderBy('id').limit(500).execute()).map((row) => ({
+/** The designs of one theme, the highest priority first. */
+export const listDesigns = async (theme: string, now = new Date()): Promise<DesignRow[]> =>
+	(await db().selectFrom('website_theme_designs').selectAll().where('theme', '=', theme).orderBy('priority', 'desc').orderBy('id').limit(500).execute()).map((row) => ({
 		id: row.id,
 		name: row.name,
 		slug: row.slug,
@@ -57,6 +61,7 @@ export const listDesigns = async (now = new Date()): Promise<DesignRow[]> =>
 		priority: row.priority,
 		offer_title: row.offer_title ?? '',
 		offer_text: row.offer_text ?? '',
+		offer_key: row.offer_key ?? '',
 		live: isLive(row, now)
 	}));
 
@@ -64,7 +69,7 @@ const DAY = /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 const SLUG = /^[a-z0-9_-]{2,64}$/;
 const LOCAL = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 
-export type DesignInput = Omit<DesignRow, 'id' | 'live'>;
+export type DesignInput = Omit<DesignRow, 'id' | 'live' | 'offer_key'>;
 
 /** The form as a design, or the field errors. Pictures are uploaded before this and arrive as their path. */
 export const readDesign = (form: FormData, uploaded: { background?: string; logo?: string }): { values: DesignInput; errors: Record<string, string> } => {
@@ -145,16 +150,39 @@ const columns = (values: DesignInput) => ({
 	updated_at: new Date()
 });
 
-/** Saves a design (new when id is null) and returns its id; a key another design has fails with 'taken'. */
-export const saveDesign = async (id: number | null, values: DesignInput): Promise<number | 'taken'> => {
+/**
+ * Saves a design of `theme` (new when id is null) and returns its id; a key another design has fails with 'taken'.
+ * Switching it on, or changing when it applies, publishes it anew: players who said no are asked again.
+ */
+export const saveDesign = async (id: number | null, values: DesignInput, theme: string): Promise<number | 'taken'> => {
 	const other = await db().selectFrom('website_theme_designs').select('id').where('slug', '=', values.slug).executeTakeFirst();
 	if (other && other.id !== id) return 'taken';
 
 	if (id === null) {
-		const result = await db().insertInto('website_theme_designs').values({ ...columns(values), created_at: new Date() }).executeTakeFirstOrThrow();
+		const result = await db()
+			.insertInto('website_theme_designs')
+			.values({ ...columns(values), theme, offer_key: randomUUID(), created_at: new Date() })
+			.executeTakeFirstOrThrow();
 		return Number(result.insertId);
 	}
-	await db().updateTable('website_theme_designs').set(columns(values)).where('id', '=', id).execute();
+
+	const before = await db().selectFrom('website_theme_designs').selectAll().where('id', '=', id).executeTakeFirst();
+	const next = columns(values);
+	const time = (date: Date | null | undefined) => date?.getTime() ?? null;
+	const republished =
+		!before ||
+		(before.enabled !== 1 && next.enabled === 1) ||
+		before.schedule !== next.schedule ||
+		before.starts_on !== next.starts_on ||
+		before.ends_on !== next.ends_on ||
+		time(before.starts_at) !== time(next.starts_at) ||
+		time(before.ends_at) !== time(next.ends_at);
+
+	await db()
+		.updateTable('website_theme_designs')
+		.set({ ...next, ...(republished ? { offer_key: randomUUID() } : {}) })
+		.where('id', '=', id)
+		.execute();
 	return id;
 };
 

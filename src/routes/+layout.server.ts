@@ -1,7 +1,7 @@
 import { enabledProviders } from '#lib/server/auth/social.ts';
 import { captchaConfig } from '#lib/server/captcha.ts';
 import { clientPreload } from '#lib/server/clientPreload.ts';
-import { activeDesign } from '#lib/server/designs.ts';
+import { activeDesign, designChoice, designFor } from '#lib/server/designs.ts';
 import { CONSENT_COOKIE, parseConsent } from '#lib/consent.ts';
 import { balances } from '#lib/server/currency.ts';
 import { canEnterHousekeeping, canUse } from '#lib/server/housekeeping/access.ts';
@@ -12,15 +12,18 @@ import { onlineCount } from '#lib/server/users.ts';
 import type { LayoutServerLoad } from './$types';
 
 export const load: LayoutServerLoad = async ({ locals, cookies }) => {
-	const [siteInfo, online, wallet, housekeeping, logoGenerator, themeSettings, design] = await Promise.all([
+	const [siteInfo, online, wallet, housekeeping, logoGenerator, themeSettings, live, choice] = await Promise.all([
 		site(),
 		onlineCount(),
 		locals.user ? balances(locals.user.id, locals.user.credits) : Promise.resolve(null),
 		canEnterHousekeeping(locals.user),
 		canUse(locals.user, 'logo'),
 		themeValues(),
-		activeDesign()
+		activeDesign(),
+		locals.user ? designChoice(locals.user.id) : Promise.resolve(null)
 	]);
+	// Players choose whether they wear the seasons (always, never, or when asked); guests see the live design.
+	const { design, offer } = designFor(live, choice);
 
 	return {
 		user: locals.user,
@@ -38,8 +41,14 @@ export const load: LayoutServerLoad = async ({ locals, cookies }) => {
 		site: siteInfo,
 		/** Each theme's settings (housekeeping: Theme settings), by theme name: the hotel's value or the theme's default. */
 		themeSettings,
-		/** Today's site design (housekeeping: Theme settings → Site designs), or null: seasons and events for themes that wear them. */
+		/** The site design this visitor sees now (housekeeping: Themes → Designs), or null: seasons and events for themes that wear them. */
 		design,
+		/** The live design the player is asked about (accept or decline), or null. */
+		designOffer: offer
+			? { name: offer.name, title: offer.offerTitle, text: offer.offerText, logo: offer.logo, background: offer.background, accent: offer.accent, offerKey: offer.offerKey }
+			: null,
+		/** How the player follows the designs (ask, always, never); null for guests. */
+		designMode: choice?.mode ?? null,
 		online,
 		/** The game client's code and gamedata to fetch ahead while a player is on the website (players only). */
 		clientPreload: locals.user ? clientPreload() : null,

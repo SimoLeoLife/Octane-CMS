@@ -587,6 +587,20 @@ export const MIGRATIONS: Migration[] = [
 			await describe('winter', 'Ice blue, cool cyan and fresh snow: wintry without Christmas decorations.');
 			await describe('christmas', 'Ruby red, warm gold and dark fir green with a festive hotel panorama.');
 		}
+	},
+	{
+		id: 33,
+		name: 'designs per theme and player choice',
+		up: async (db) => {
+			// Every design belongs to one theme; the seasons so far were made for prime-theme.
+			await addColumn(db, 'website_theme_designs', 'theme', "VARCHAR(64) NOT NULL DEFAULT 'prime-theme'");
+			// Changes when a design is (re)published: players are asked again.
+			await addColumn(db, 'website_theme_designs', 'offer_key', 'CHAR(36) NULL');
+			await run(db, 'UPDATE website_theme_designs SET offer_key = UUID() WHERE offer_key IS NULL');
+			// Per player: follow the seasons always, never, or when asked (with the answer to the latest offer).
+			await create(db, 'website_user_designs', `user_id INT UNSIGNED NOT NULL PRIMARY KEY, mode VARCHAR(10) NOT NULL DEFAULT 'ask',
+				offer_key CHAR(36) NULL, answer VARCHAR(10) NULL, updated_at TIMESTAMP NULL`);
+		}
 	}
 ];
 

@@ -151,7 +151,21 @@ export interface WebsiteThemeDesignsTable {
 	/** A message on the dashboard while the design is live (optional). */
 	offer_title: string | null;
 	offer_text: string | null;
+	/** The theme this design is for. */
+	theme: Generated<string>;
+	/** Changes when the design is (re)published: players are asked again. */
+	offer_key: string | null;
 	created_at: Date | null;
+	updated_at: Date | null;
+}
+
+export interface WebsiteUserDesignsTable {
+	user_id: number;
+	/** ask (the dashboard asks per design), always or never. */
+	mode: Generated<string>;
+	/** The offer the player last answered, and how (accepted or declined). */
+	offer_key: string | null;
+	answer: string | null;
 	updated_at: Date | null;
 }
 
@@ -661,6 +675,7 @@ export interface Database {
 	website_password_resets: WebsitePasswordResetsTable;
 	website_beta_codes: WebsiteBetaCodesTable;
 	website_theme_designs: WebsiteThemeDesignsTable;
+	website_user_designs: WebsiteUserDesignsTable;
 	website_article_categories: WebsiteArticleCategoriesTable;
 	user_referrals: UserReferralsTable;
 	referrals: ReferralsTable;

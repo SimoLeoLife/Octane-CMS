@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { inWindow, isLive } from './designs';
+import { designFor, inWindow, isLive } from './designs';
 
 describe('site design dates', () => {
 	it('applies inside a yearly window, including one past New Year', () => {
@@ -41,5 +41,31 @@ describe('when a site design is live', () => {
 		expect(isLive(event, at('2026-12-05T23:30:00'))).toBe(false);
 		expect(isLive({ ...event, ends_at: null }, at('2027-01-01T00:00:00'))).toBe(true);
 		expect(isLive({ ...event, starts_at: null, ends_at: null }, at('2026-12-05T21:00:00'))).toBe(false);
+	});
+});
+
+describe('who sees the live design', () => {
+	const design = { id: 1, name: 'Winter', slug: 'winter', description: 'Snow', accent: '#000000', secondary: '#000000', surface: '#000000', surfaceRaised: '#000000', surfaceDeep: '#000000', background: null, logo: null, offerTitle: 'Winter is here', offerText: '', offerKey: 'k1' };
+
+	it('shows it to guests and to players who always follow the seasons', () => {
+		expect(designFor(design, null)).toEqual({ design, offer: null });
+		expect(designFor(design, { mode: 'always', offerKey: null, answer: null })).toEqual({ design, offer: null });
+	});
+
+	it('never shows it to players who never want it', () => {
+		expect(designFor(design, { mode: 'never', offerKey: 'k1', answer: 'accepted' })).toEqual({ design: null, offer: null });
+	});
+
+	it('asks the others until they answer this offer', () => {
+		expect(designFor(design, { mode: 'ask', offerKey: null, answer: null })).toEqual({ design: null, offer: design });
+		expect(designFor(design, { mode: 'ask', offerKey: 'k1', answer: 'accepted' })).toEqual({ design, offer: null });
+		expect(designFor(design, { mode: 'ask', offerKey: 'k1', answer: 'declined' })).toEqual({ design: null, offer: null });
+		// A new offer (the design published again) asks again.
+		expect(designFor(design, { mode: 'ask', offerKey: 'k0', answer: 'declined' })).toEqual({ design: null, offer: design });
+	});
+
+	it('asks with the name and description when the design has no message', () => {
+		const plain = { ...design, offerTitle: '', offerText: '' };
+		expect(designFor(plain, { mode: 'ask', offerKey: null, answer: null }).offer).toMatchObject({ offerTitle: 'Winter', offerText: 'Snow' });
 	});
 });

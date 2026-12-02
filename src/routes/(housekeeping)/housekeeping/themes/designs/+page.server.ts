@@ -2,7 +2,9 @@ import { fail, redirect } from '@sveltejs/kit';
 import { audit } from '#lib/server/housekeeping/audit.ts';
 import { deleteDesign, listDesigns, readDesign, saveDesign } from '#lib/server/housekeeping/designs.ts';
 import { translate } from '#lib/server/i18n/translate.ts';
+import { themeManifests } from '#lib/server/themeSettings.ts';
 import { storeImage, UploadError } from '#lib/server/uploads.ts';
+import { themeName } from '#lib/theme.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 /** A new design starts in the Prime green with no pictures. */
@@ -26,15 +28,23 @@ const BLANK = {
 	ends_at: '',
 	priority: 0,
 	offer_title: '',
-	offer_text: ''
+	offer_text: '',
+	offer_key: ''
+};
+
+/** The theme whose designs are shown: ?theme=, else the theme in use. */
+const themeOf = (value: string | null) => {
+	const names = themeManifests().map((theme) => theme.name);
+	return value && names.includes(value) ? value : names.includes(themeName) ? themeName : (names[0] ?? themeName);
 };
 
 export const load: PageServerLoad = async ({ url }) => {
-	const designs = await listDesigns();
+	const theme = themeOf(url.searchParams.get('theme'));
+	const designs = await listDesigns(theme);
 	const chosen = Number(url.searchParams.get('design'));
 	const selected = url.searchParams.has('new') ? BLANK : (designs.find((design) => design.id === chosen) ?? null);
 
-	return { designs, selected, saved: url.searchParams.has('saved') };
+	return { themes: themeManifests().map((each) => each.name), active: themeName, theme, designs, selected, saved: url.searchParams.has('saved') };
 };
 
 /** An uploaded picture (stored under /storage/themes), or undefined when none was chosen. */
@@ -49,6 +59,7 @@ export const actions: Actions = {
 		const t = (text: string) => translate(event.locals.locale, text);
 		const form = await event.request.formData();
 		const id = Number(form.get('id')) || null;
+		const theme = themeOf(String(form.get('theme') ?? ''));
 
 		const uploaded: { background?: string; logo?: string } = {};
 		try {
@@ -61,22 +72,23 @@ export const actions: Actions = {
 
 		const { values, errors } = readDesign(form, uploaded);
 		if (Object.keys(errors).length) {
-			return fail(422, { values: { ...values, id }, errors: Object.fromEntries(Object.entries(errors).map(([key, message]) => [key, t(message)])) });
+			return fail(422, { values: { ...values, id, offer_key: '' }, errors: Object.fromEntries(Object.entries(errors).map(([key, message]) => [key, t(message)])) });
 		}
 
-		const saved = await saveDesign(id, values);
-		if (saved === 'taken') return fail(422, { values: { ...values, id }, errors: { slug: t('Another design already has this key.') } as Record<string, string> });
+		const saved = await saveDesign(id, values, theme);
+		if (saved === 'taken') return fail(422, { values: { ...values, id, offer_key: '' }, errors: { slug: t('Another design already has this key.') } as Record<string, string> });
 
-		await audit(event, id === null ? 'themes.designs.create' : 'themes.designs.update', saved, { name: values.name, slug: values.slug, enabled: values.enabled, schedule: values.schedule });
-		redirect(303, `/housekeeping/themes/designs?design=${saved}&saved`);
+		await audit(event, id === null ? 'themes.designs.create' : 'themes.designs.update', saved, { theme, name: values.name, slug: values.slug, enabled: values.enabled, schedule: values.schedule });
+		redirect(303, `/housekeeping/themes/designs?theme=${encodeURIComponent(theme)}&design=${saved}&saved`);
 	},
 
 	delete: async (event) => {
-		const id = Number((await event.request.formData()).get('id'));
+		const form = await event.request.formData();
+		const id = Number(form.get('id'));
 		if (!Number.isInteger(id) || id < 1) return fail(422, { errors: { form: 'Unknown design.' } as Record<string, string> });
 
 		await deleteDesign(id);
 		await audit(event, 'themes.designs.delete', id);
-		redirect(303, '/housekeeping/themes/designs');
+		redirect(303, `/housekeeping/themes/designs?theme=${encodeURIComponent(themeOf(String(form.get('theme') ?? '')))}`);
 	}
 };

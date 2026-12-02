@@ -1,3 +1,4 @@
+import { themeName } from '#lib/theme.ts';
 import { db } from './database';
 import { memo } from './memo';
 
@@ -17,9 +18,13 @@ export interface SiteDesign {
 	/** A message for the dashboard while the design is live (both empty: none). */
 	offerTitle: string;
 	offerText: string;
-	/** Changes when the design is saved: a dismissed message comes back after a change. */
-	version: string;
+	/** Changes when the design is (re)published: players who said no are asked again. */
+	offerKey: string;
 }
+
+/** How a player follows the designs: asked per design (default), always or never. */
+export type DesignMode = 'ask' | 'always' | 'never';
+export const DESIGN_MODES: DesignMode[] = ['ask', 'always', 'never'];
 
 export type DesignSchedule = 'manual' | 'yearly' | 'once';
 
@@ -53,15 +58,16 @@ export const COLOR = /^#[0-9a-fA-F]{6}$/;
 export const IMAGE = /^(https?:\/\/|\/)[^\s"'<>()\\]*$/;
 
 /**
- * The design the site wears now: of the live designs the one with the highest priority (the newest on a tie); null
+ * The design the theme wears now: of its live designs the one with the highest priority (the newest on a tie); null
  * for none. Read at most once a minute, so a timed design starts within a minute.
  */
-export const activeDesign = (now = new Date()): Promise<SiteDesign | null> =>
-	memo(`site-design:${Math.floor(now.getTime() / 60_000)}`, 60_000, async () => {
+export const activeDesign = (now = new Date(), theme = themeName): Promise<SiteDesign | null> =>
+	memo(`site-design:${theme}:${Math.floor(now.getTime() / 60_000)}`, 60_000, async () => {
 		const rows = await db()
 			.selectFrom('website_theme_designs')
 			.selectAll()
 			.where('enabled', '=', 1)
+			.where('theme', '=', theme)
 			.orderBy('priority', 'desc')
 			.orderBy('id', 'desc')
 			.execute()
@@ -83,6 +89,45 @@ export const activeDesign = (now = new Date()): Promise<SiteDesign | null> =>
 			logo: row.logo && IMAGE.test(row.logo) ? row.logo : null,
 			offerTitle: row.offer_title ?? '',
 			offerText: row.offer_text ?? '',
-			version: `${row.id}-${row.updated_at?.getTime() ?? 0}`
+			offerKey: row.offer_key ?? String(row.id)
 		};
 	});
+
+export interface DesignChoice {
+	mode: DesignMode;
+	/** The offer the player last answered, and how. */
+	offerKey: string | null;
+	answer: 'accepted' | 'declined' | null;
+}
+
+export const designChoice = async (userId: number): Promise<DesignChoice> => {
+	const row = await db().selectFrom('website_user_designs').selectAll().where('user_id', '=', userId).executeTakeFirst().catch(() => undefined);
+	return {
+		mode: (DESIGN_MODES as string[]).includes(row?.mode ?? '') ? (row!.mode as DesignMode) : 'ask',
+		offerKey: row?.offer_key ?? null,
+		answer: row?.answer === 'accepted' || row?.answer === 'declined' ? row.answer : null
+	};
+};
+
+/**
+ * What a visitor sees of the live design: guests and players who follow the seasons always see it, players who
+ * never do never; the others see it once they accepted this offer, and are asked (offer) until they answer.
+ */
+export const designFor = (design: SiteDesign | null, choice: DesignChoice | null): { design: SiteDesign | null; offer: SiteDesign | null } => {
+	if (!design || !choice || choice.mode === 'always') return { design, offer: null };
+	if (choice.mode === 'never') return { design: null, offer: null };
+	if (choice.offerKey === design.offerKey && choice.answer) return { design: choice.answer === 'accepted' ? design : null, offer: null };
+	return { design: null, offer: design.offerTitle || design.offerText ? design : { ...design, offerTitle: design.name, offerText: design.description } };
+};
+
+const saveChoice = (userId: number, values: { mode?: DesignMode; offer_key?: string; answer?: string }) =>
+	db()
+		.insertInto('website_user_designs')
+		.values({ user_id: userId, mode: values.mode ?? 'ask', offer_key: values.offer_key ?? null, answer: values.answer ?? null, updated_at: new Date() })
+		.onDuplicateKeyUpdate({ ...values, updated_at: new Date() })
+		.execute();
+
+/** The player's answer to the live design's offer. */
+export const answerOffer = (userId: number, offerKey: string, accepted: boolean) => saveChoice(userId, { offer_key: offerKey, answer: accepted ? 'accepted' : 'declined' });
+
+export const setDesignMode = (userId: number, mode: DesignMode) => saveChoice(userId, { mode });

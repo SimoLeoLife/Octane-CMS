@@ -41,22 +41,34 @@
 	};
 	const banner = (background: string, accent: string, deep: string) =>
 		background ? `url("${background.replace(/["\\]/g, '')}")` : `linear-gradient(135deg, ${accent}, ${deep})`;
+	/** A link on this page, for the chosen theme. */
+	const here = (query: string) => `?theme=${encodeURIComponent(data.theme)}${query ? `&${query}` : ''}`;
 	const keep = () => async ({ update }: { update: (options?: { reset?: boolean }) => Promise<void> }) => update({ reset: false });
 </script>
 
 <PageHead title={t()('Designs')} subtitle={t()('Seasons and events the site can wear: background, logo, colours and when they go live.')}>
 	{#snippet actions()}
+		<nav class="hk-tabs" aria-label={t()('Theme')}>
+			{#each data.themes as name (name)}
+				<a href={`?theme=${encodeURIComponent(name)}`} class="hk-tab" aria-current={data.theme === name ? 'page' : undefined}>{name}{#if name === data.active}&nbsp;★{/if}</a>
+			{/each}
+		</nav>
 		<a href="/housekeeping/themes" class="hk-btn"><Icon name="back" />{t()('Theme settings')}</a>
-		<a href="?new" class="hk-btn hk-btn-primary">{t()('New design')}</a>
+		<a href={here('new')} class="hk-btn hk-btn-primary">{t()('New design')}</a>
 	{/snippet}
 </PageHead>
 
 <Flash success={data.saved ? t()('The design was saved. The site shows it within a minute.') : null} error={errors.form ?? null} />
 
-<Panel title={t()('Choose a design')} subtitle={t()('Of the designs that are live, the one with the highest priority is shown.')}>
+<Panel
+	title={`${t()('Choose a design')} · ${data.theme}`}
+	subtitle={data.theme === data.active
+		? t()('Of the designs that are live, the one with the highest priority is shown. Players choose in their settings whether they wear them (always, never, or when asked).')
+		: t()('This theme is not in use (THEME in .env): its designs show once it is.')}
+>
 	<div class="hk-designs">
 		{#each data.designs as design (design.id)}
-			<a href={`?design=${design.id}`} class={['hk-design', data.selected?.id === design.id && 'is-selected']} aria-current={data.selected?.id === design.id ? 'true' : undefined}>
+			<a href={here(`design=${design.id}`)} class={['hk-design', data.selected?.id === design.id && 'is-selected']} aria-current={data.selected?.id === design.id ? 'true' : undefined}>
 				<span class="hk-design__banner" style:background-image={banner(design.background, design.accent, design.surface_deep)}>
 					{#if design.live}<b class="hk-design__live">{t()('Live')}</b>{/if}
 					{#if data.selected?.id === design.id}<span class="hk-design__check" aria-hidden="true">✓</span>{/if}
@@ -76,7 +88,7 @@
 				</span>
 			</a>
 		{/each}
-		<a href="?new" class={['hk-design hk-design--new', data.selected && data.selected.id === null && 'is-selected']}>
+		<a href={here('new')} class={['hk-design hk-design--new', data.selected && data.selected.id === null && 'is-selected']}>
 			<span>+</span>
 			<strong>{t()('New design')}</strong>
 			<small>{t()('Your own season or event')}</small>
@@ -87,6 +99,7 @@
 {#if draft}
 	<form method="POST" action="?/save" enctype="multipart/form-data" use:enhance={keep} id="design-form">
 		<input type="hidden" name="id" value={draft.id ?? ''} />
+		<input type="hidden" name="theme" value={data.theme} />
 
 		<Panel title={draft.id === null ? t()('New design') : draft.name} subtitle={t()('Name, pictures and colours.')}>
 			<div class="hk-design-editor">
@@ -213,7 +226,7 @@
 			</label>
 		</Panel>
 
-		<Panel title={t()('Message on the dashboard')} subtitle={t()('Shown on the players\' dashboard while the design is live, until a player closes it. Empty: no message.')}>
+		<Panel title={t()('Offer on the dashboard')} subtitle={t()('Players who decide per design see this on their dashboard while the design is live, with "Use this design" and "No thanks". Empty: the name and description are shown.')}>
 			<div class="hk-form-grid">
 				<label class="hk-field">
 					<span class="hk-label">{t()('Headline')}</span>
@@ -230,13 +243,14 @@
 				{#if draft?.id !== null}
 					<button type="submit" form="design-delete" class="hk-btn hk-btn-danger mr-auto" onclick={(event) => !confirm(t()('Delete this design?')) && event.preventDefault()}>{t()('Delete')}</button>
 				{/if}
-				<a href="/housekeeping/themes/designs" class="hk-btn">{t()('Cancel')}</a>
+				{#if draft?.offer_key}<span class="hk-help mr-3 hk-mono" title={t()('Changes when the design is switched on or its dates change: players are asked again.')}>{t()('Publication')}: {draft.offer_key}</span>{/if}
+				<a href={here('')} class="hk-btn">{t()('Cancel')}</a>
 				<button class="hk-btn hk-btn-primary">{t()('Save design')}</button>
 			{/snippet}
 		</Panel>
 	</form>
 	{#if draft.id !== null}
-		<form method="POST" action="?/delete" id="design-delete" hidden><input type="hidden" name="id" value={draft.id} /></form>
+		<form method="POST" action="?/delete" id="design-delete" hidden><input type="hidden" name="id" value={draft.id} /><input type="hidden" name="theme" value={data.theme} /></form>
 	{/if}
 {/if}
 
