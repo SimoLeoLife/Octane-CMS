@@ -4,13 +4,13 @@
 	import { useTranslator } from '#lib/i18n.ts';
 	import type { MeData, MeForm } from '#lib/theme.ts';
 	import Alert from '../components/account1-Alert.svelte';
-	import { articleImage, backgroundImage, formatDate, formatNumber } from '../components/prime';
+	import { articleImage, backgroundImage, formatDate, formatNumber, timeAgo } from '../components/prime';
 
 	/**
 	 * The Prime player dashboard (user/me.blade.php, "Mein Habbo"): the hero with the avatar and "today for you", the
 	 * wallet, the quick links, friends in the hotel, the latest news and the referral card with the CMS' claim form.
-	 * Events, popular rooms, notifications, seasonal designs and onboarding interests have no backend in Octane CMS
-	 * and are left out (or swapped for news, the Discord widget and referrals).
+	 * Same blocks and order as the original. Events and notifications have no backend in Octane CMS: the event card
+	 * shows the Discord server, the notices card the staff answers on the player's help tickets.
 	 */
 	let { data, form }: { data: MeData; form: MeForm } = $props();
 
@@ -22,6 +22,10 @@
 	const avatar = (look: string, extra = '') => `${data.site.avatarImager}${look}&direction=2&head_direction=2&gesture=sml${extra}`;
 	const homeHref = $derived(`/home/${encodeURIComponent(user.username)}`);
 
+	const overview = $derived(data.overview);
+	const topRoom = $derived(overview.featuredRooms[0] ?? null);
+	const look = $derived(data.themeSettings?.['prime-theme'] ?? {});
+	const slogan = $derived(look.slogan || t('Dreaming is so easy!'));
 	const friendsOnline = $derived(data.friends.length);
 	const latest = $derived(data.articles[0] ?? null);
 	const news = $derived(data.articles.slice(0, 2));
@@ -85,9 +89,9 @@
 					<img src={avatar(user.look, '&action=wav&size=l')} alt={user.username} />
 				</a>
 				<div class="hp-me2-hero__copy">
-					<span class="prime-kicker"><i class="is-online"></i>{t('On :hotel right now', { hotel })}</span>
+					<span class="prime-kicker"><i class=""></i>{overview.lastOnline > 0 ? t('Last online :time', { time: timeAgo(data.locale, overview.lastOnline) }) : t('On :hotel right now', { hotel })}</span>
 					<h1>{t('Great to see you,')}<br /><strong>{user.username}</strong></h1>
-					<p>{user.motto || t('Your next :hotel moment is already waiting.', { hotel })}</p>
+					<p>{hotel} - {slogan}</p>
 					<div class="hp-me2-actions">
 						<a class="prime-button prime-button--primary" href="/game/nitro" target="hotel-client">{t('Enter hotel')}</a>
 						<a class="prime-button prime-button--secondary" href="/user/settings/account">{t('Edit profile')}</a>
@@ -101,23 +105,23 @@
 					<a href="/user/settings/account" aria-label={t('Open settings')}>⚙</a>
 				</div>
 				<a class="hp-me2-today__item is-featured" href={latest ? `/community/article/${latest.slug}` : '/community/articles'}>
-					<i>▤</i>
-					<span><small>{t('Latest news')}</small><strong>{latest?.title ?? t('Discover the news')}</strong><em>{latest ? formatDate(data.locale, latest.date, { day: '2-digit', month: 'short', year: 'numeric' }) : t('See what is new')}</em></span>
+					<i>◇</i>
+					<span><small>{t('Latest news')}</small><strong>{latest ? excerpt(latest.title, 40) : t('Discover the news')}</strong><em>{latest ? formatDate(data.locale, latest.date, { day: '2-digit', month: 'short', year: 'numeric' }) : t('See what is new')}</em></span>
 				</a>
 				<a class="hp-me2-today__item" href="#hp-me2-friends">
 					<i>●</i><span><small>{t('Friends online')}</small><strong>{number(friendsOnline)}</strong><em>{friendsOnline === 0 ? t('Nobody online right now') : friendsOnline === 1 ? t('1 friend is here right now') : t(':count friends are here right now', { count: number(friendsOnline) })}</em></span>
 				</a>
-				<a class="hp-me2-today__item" href="#hp-me2-referral">
-					<i>🎁</i><span><small>{t('Referrals')}</small><strong>{number(referrals.total)}</strong><em>{canClaim ? t('Your reward is ready') : t('Invite your friends')}</em></span>
+				<a class="hp-me2-today__item" href="/help-center/tickets">
+					<i>!</i><span><small>{t('New answers')}</small><strong>{number(overview.answers.length)}</strong><em>{overview.answers.length > 0 ? t('Take a quick look') : t('No new answers')}</em></span>
 				</a>
 			</aside>
 		</section>
 
 		<section class="prime-card prime-card--secondary hp-me2-wallet" aria-label={t('Your balance')}>
 			<div class="hp-me2-wallet__profile">
-				<span>{t('Your account')}</span>
-				<strong>{user.username}</strong>
-				<small>{t(':count friends online', { count: number(friendsOnline) })} · {t(':count players in the hotel', { count: number(data.online) })}</small>
+				<span>{t('Your rank')}</span>
+				<strong>{overview.rank || user.username}</strong>
+				<small>{t(':count friends', { count: number(overview.friends) })} · {t(':count rooms', { count: number(overview.rooms) })} · {t(':count badges', { count: number(overview.badges) })}</small>
 			</div>
 			<div class="hp-me2-wallet__currencies">
 				{#each currencies as currency (currency.icon)}
@@ -128,13 +132,17 @@
 
 		<section class="prime-card prime-card--content hp-me2-focus">
 			<div class="hp-me2-section-head">
-				<div><span>{t('Picked for you')}</span><h2>{t('New rooms, news and special moments')}</h2><p>{t('Your start shows you first what there is to discover on :hotel.', { hotel })}</p></div>
-				<a class="prime-button prime-button--secondary prime-button--small" href="/community">{t('Discover :hotel', { hotel })}</a>
+				<div><span>{t('Picked for you')}</span><h2>{t('Friends, events and life in the hotel')}</h2><p>{t('See who is online, what happens next and where the community meets.')}</p></div>
+				<a class="prime-button prime-button--secondary prime-button--small" href="#hp-me2-friends">{t('View friends')}</a>
 			</div>
 			<div class="hp-me2-quick-grid">
 				<a href="/game/nitro" target="hotel-client"><i>⌂</i><span><strong>{t('Enter hotel')}</strong><small>{t('Straight into the Nitro client')}</small></span><b>→</b></a>
-				<a href="/community/rooms"><i>▦</i><span><strong>{t('Explore rooms')}</strong><small>{t('The community is waiting')}</small></span><b>→</b></a>
-				<a href="/community/photos"><i>▧</i><span><strong>{t('Photos')}</strong><small>{t('Moments from the hotel')}</small></span><b>→</b></a>
+				{#if topRoom}
+					<a href={`/game/nitro?room=${topRoom.id}`} target="hotel-client"><i>▦</i><span><strong>{topRoom.name}</strong><small>{t('Open the room directly')}</small></span><b>→</b></a>
+				{:else}
+					<a href="/community/rooms"><i>▦</i><span><strong>{t('Explore rooms')}</strong><small>{t('The community is waiting')}</small></span><b>→</b></a>
+				{/if}
+				<a href="#hp-me2-friends"><i>●</i><span><strong>{t('View friends')}</strong><small>{t('Who is in the hotel')}</small></span><b>→</b></a>
 				<a href={homeHref}><i>★</i><span><strong>{t('My page')}</strong><small>{t('Your public home')}</small></span><b>→</b></a>
 			</div>
 		</section>
@@ -143,6 +151,7 @@
 			<section id="hp-me2-friends" class="prime-card prime-card--content hp-me2-friends">
 				<div class="hp-me2-section-head hp-me2-section-head--compact">
 					<div><span>{t('Your community')}</span><h2>{t('Friends in the hotel')}</h2></div>
+					<a href="/community">{t('View all')} →</a>
 				</div>
 				{#if data.friends.length > 0}
 					<div class="hp-me2-friend-list">
@@ -155,26 +164,43 @@
 				{/if}
 			</section>
 
-			{#if data.discordWidgetId}
-				<section class="prime-card prime-card--content hp-me2-event">
-					<div class="hp-me2-section-head hp-me2-section-head--compact">
-						<div><span>{t('Discord')}</span><h2>{guild?.name ?? t('Our Discord server')}</h2></div>
-						{#if guild?.instant_invite}<a href={guild.instant_invite} target="_blank" rel="noopener">{t('Join server')} →</a>{/if}
+			<section class="prime-card prime-card--content hp-me2-event">
+				<div class="hp-me2-section-head hp-me2-section-head--compact">
+					<div><span>{t('Discord')}</span><h2>{guild?.name ?? t('Our Discord server')}</h2></div>
+					{#if guild?.instant_invite}<a href={guild.instant_invite} target="_blank" rel="noopener">{t('Join server')} →</a>{:else if data.site.discord}<a href={data.site.discord} target="_blank" rel="noopener">{t('Join server')} →</a>{/if}
+				</div>
+				{#if guild && guild.members.length > 0}
+					<div class="hp-me2-friend-list">
+						{#each guild.members.slice(0, 4) as member (member.username + member.avatar_url)}
+							<a href={guild.instant_invite ?? undefined} target="_blank" rel="noopener"><span><img src={member.avatar_url} alt="" /></span><strong>{member.nick ?? member.username}</strong><small>{t(member.status === 'online' ? 'Online' : member.status === 'idle' ? 'Idle' : 'Do not disturb')}</small></a>
+						{/each}
 					</div>
-					{#if guild && guild.members.length > 0}
-						<div class="hp-me2-friend-list">
-							{#each guild.members.slice(0, 4) as member (member.username + member.avatar_url)}
-								<a href={guild.instant_invite ?? undefined} target="_blank" rel="noopener"><span><img src={member.avatar_url} alt="" /></span><strong>{member.nick ?? member.username}</strong><small>{t(member.status === 'online' ? 'Online' : member.status === 'idle' ? 'Idle' : 'Do not disturb')}</small></a>
-							{/each}
-						</div>
-					{:else}
-						<div class="hp-me2-empty"><i>◇</i><div><strong>{t('Meet the community')}</strong><p>{t('Chat with other players on our Discord server.')}</p></div></div>
-					{/if}
-				</section>
-			{/if}
+				{:else}
+					<div class="hp-me2-empty"><i>◇</i><div><strong>{t('Meet the community')}</strong><p>{t('Chat with other players on our Discord server.')}</p></div>{#if data.site.discord}<a href={data.site.discord} target="_blank" rel="noopener">{t('Join server')}</a>{/if}</div>
+				{/if}
+			</section>
 		</div>
 
 		<div class="hp-me2-grid hp-me2-grid--discover">
+			<section class="prime-card prime-card--media hp-me2-rooms">
+				<div class="hp-me2-section-head hp-me2-section-head--compact">
+					<div><span>{t('Your world')}</span><h2>{t('Rooms that stand out right now')}</h2></div>
+					<a href="/community/rooms">{t('More rooms')} →</a>
+				</div>
+				{#if overview.featuredRooms.length > 0}
+					<div class="hp-me2-room-grid">
+						{#each overview.featuredRooms as room (room.id)}
+							<a href={`/game/nitro?room=${room.id}`} target="hotel-client">
+								<div class="hp-me2-room-visual"><span class="hp-me2-room-house">⌂</span>{#if room.ownerLook}<img src={avatar(room.ownerLook, '&size=m')} alt="" />{/if}</div>
+								<div><small>{room.users === 1 ? t('1 visitor') : t(':count visitors', { count: number(room.users) })}</small><strong>{room.name}</strong><span>{t('by :name', { name: room.owner })}</span></div><i>{t('Enter')} →</i>
+							</a>
+						{/each}
+					</div>
+				{:else}
+					<div class="hp-me2-empty"><i>▦</i><div><strong>{t('No rooms yet')}</strong><p>{t('Rooms show up here as soon as players build them.')}</p></div></div>
+				{/if}
+			</section>
+
 			<section class="prime-card prime-card--media hp-me2-news">
 				<div class="hp-me2-section-head hp-me2-section-head--compact">
 					<div><span>{t('Latest')}</span><h2>{t('News from :hotel', { hotel })}</h2></div>
@@ -194,12 +220,22 @@
 		</div>
 
 		<div class="hp-me2-grid hp-me2-grid--utility">
+			<section class="prime-card prime-card--notice hp-me2-alerts">
+				<div class="hp-me2-section-head hp-me2-section-head--compact">
+					<div><span>{t('Important for you')}</span><h2>{t('Notices and answers')}</h2></div>
+					<a href="/help-center/tickets">{t('My tickets')} →</a>
+				</div>
+				<div class="hp-me2-alert-list">
+					{#each overview.answers as answer (answer.ticketId + ':' + answer.at)}
+						<a href={`/help-center/tickets/${answer.ticketId}`} class="is-unread"><i>▰</i><span><strong>{answer.title}</strong><small>{answer.text}</small></span><em>{timeAgo(data.locale, answer.at)}</em></a>
+					{:else}
+						<div class="hp-me2-empty"><i>✓</i><div><strong>{t('All caught up')}</strong><p>{t('Answers to your help tickets show up here.')}</p></div></div>
+					{/each}
+				</div>
+			</section>
+
 			<aside id="hp-me2-referral" class="prime-card prime-card--secondary hp-me2-referral">
-				<div class="hp-me2-section-head hp-me2-section-head--compact"><div><span>{t('Start together')}</span><h2>{t('Invite friends')}</h2></div><i>🎁</i></div>
-				<p class="hp-me2-referral__copy">
-					{t('Here at :hotel we have added a referral system, allowing you to obtain a bonus for every :needed users that registers through your referral link will allow you to claim a reward of :amount diamonds!', { hotel, needed: referrals.needed, amount: referrals.reward })}
-					<small>{t('Boosting referrals by making own accounts will lead to removal of all progress, currency, inventory and a potential ban')}</small>
-				</p>
+				<div class="hp-me2-section-head hp-me2-section-head--compact"><div><span>{t('Start together')}</span><h2>{t('Invite friends')}</h2></div><i title={t('Here at :hotel we have added a referral system, allowing you to obtain a bonus for every :needed users that registers through your referral link will allow you to claim a reward of :amount diamonds!', { hotel, needed: referrals.needed, amount: referrals.reward })}>🎁</i></div>
 				<div class="hp-me2-referral__progress">
 					<span><strong>{number(referrals.total)}</strong> {t('referrals')}</span>
 					<b>{canClaim ? t('Your reward is ready') : t(':count more until the next reward', { count: remaining })}</b>
@@ -217,10 +253,6 @@
 					<form method="POST" action="?/claimReferral" use:enhance>
 						<button class="prime-button prime-button--primary hp-me2-referral__claim">{t('Claim your referrals reward!')}</button>
 					</form>
-				{:else}
-					<button class="prime-button prime-button--secondary hp-me2-referral__claim" disabled>
-						{t('You need to refer :needed more users, before being able to claim your reward', { needed: remaining })}
-					</button>
 				{/if}
 			</aside>
 		</div>
@@ -228,21 +260,7 @@
 </div>
 
 <style>
-	/* The referral card also carries the CMS' explanation and claim button (not in the Prime card). */
-	.hp-me2-referral__copy {
-		margin: 0 0 14px;
-		color: #b7c2b8;
-		font-size: 13px;
-		line-height: 1.55;
-	}
-
-	.hp-me2-referral__copy small {
-		display: block;
-		margin-top: 6px;
-		color: #7f8b82;
-		font-size: 11px;
-	}
-
+	/* The claim button appears under the link once the reward is ready (not in the Prime card). */
 	.hp-me2-referral__claim {
 		width: 100%;
 		margin-top: 12px;
