@@ -50,6 +50,7 @@ export const formPage = (section: Resource['section']) => async (event: RequestE
 		resource: { key: item.key, title: item.title, singular: item.singular, section },
 		fields: await formFields(item),
 		row: row ? plain(row) : null,
+		initial: row ? null : Object.fromEntries(item.fields.filter((field) => field.initial).map((field) => [field.name, field.initial!()])),
 		saved: event.url.searchParams.has('saved')
 	};
 };

@@ -85,6 +85,9 @@ export const resetPassword = async (token: string, password: string): Promise<bo
 	await db().updateTable('users').set({ password: await hashPassword(password) }).where('id', '=', userId).execute();
 	await db().deleteFrom('website_password_resets').where('token', '=', hashResetToken(token)).execute();
 	await endOtherSessions(userId);
+	// Whoever had the account may have connected a sign-in of their own: a reset removes them all (the owner can
+	// connect theirs again in the account settings).
+	await db().deleteFrom('website_social_logins').where('user_id', '=', userId).execute();
 
 	return true;
 };

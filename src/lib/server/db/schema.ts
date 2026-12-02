@@ -66,6 +66,14 @@ export interface BansTable {
 	type: 'account' | 'ip' | 'machine' | 'super';
 }
 
+/** Two-factor bookkeeping per player: the last accepted time step and recent wrong codes. */
+export interface OctaneCmsTwoFactorTable {
+	user_id: number;
+	last_step: number;
+	failures: number;
+	window_start: number;
+}
+
 /** Octane CMS's own login sessions (only a hash of the cookie token is stored). */
 export interface OctaneCmsSessionsTable {
 	id: string;
@@ -405,6 +413,8 @@ export interface WebsiteUsedShopVouchersTable {
 	id: Generated<number>;
 	user_id: number;
 	voucher_id: number;
+	/** The network it was redeemed from (an IPv4 address, or an IPv6 /64): one use per voucher per connection. */
+	ip_address: string | null;
 	created_at: Date | null;
 	updated_at: Date | null;
 }
@@ -603,6 +613,7 @@ export interface Database {
 	permissions: PermissionsTable;
 	bans: BansTable;
 	octane_cms_sessions: OctaneCmsSessionsTable;
+	octane_cms_two_factor: OctaneCmsTwoFactorTable;
 	users_currency: UsersCurrencyTable;
 	website_articles: WebsiteArticlesTable;
 	website_password_resets: WebsitePasswordResetsTable;
