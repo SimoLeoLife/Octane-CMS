@@ -143,6 +143,14 @@ export interface WebsiteThemeDesignsTable {
 	ends_on: string | null;
 	priority: number;
 	enabled: number;
+	description: string | null;
+	/** manual (enabled = live), yearly (starts_on/ends_on) or once (starts_at/ends_at). */
+	schedule: Generated<string>;
+	starts_at: Date | null;
+	ends_at: Date | null;
+	/** A message on the dashboard while the design is live (optional). */
+	offer_title: string | null;
+	offer_text: string | null;
 	created_at: Date | null;
 	updated_at: Date | null;
 }

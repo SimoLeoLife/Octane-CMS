@@ -557,6 +557,36 @@ export const MIGRATIONS: Migration[] = [
 			// A line about the category, shown on the news page when it is chosen.
 			await addColumn(db, 'website_article_categories', 'description', 'VARCHAR(255) NULL');
 		}
+	},
+	{
+		id: 32,
+		name: 'site design publishing',
+		up: async (db) => {
+			// How a design goes live: manual (on/off), yearly (MM-DD window) or once (a date and time window), plus a
+			// description for the housekeeping and an optional message on the dashboard while it is live.
+			await addColumn(db, 'website_theme_designs', 'description', 'VARCHAR(255) NULL');
+			await addColumn(db, 'website_theme_designs', 'schedule', "VARCHAR(10) NOT NULL DEFAULT 'yearly'");
+			await addColumn(db, 'website_theme_designs', 'starts_at', 'DATETIME NULL');
+			await addColumn(db, 'website_theme_designs', 'ends_at', 'DATETIME NULL');
+			await addColumn(db, 'website_theme_designs', 'offer_title', 'VARCHAR(100) NULL');
+			await addColumn(db, 'website_theme_designs', 'offer_text', 'VARCHAR(500) NULL');
+			// The seasons without dates are events: switched on by hand.
+			await run(db, "UPDATE website_theme_designs SET schedule = 'manual' WHERE starts_on IS NULL AND ends_on IS NULL");
+			const describe = (slug: string, text: string) => sql`UPDATE website_theme_designs SET description = ${text} WHERE slug = ${slug} AND description IS NULL`.execute(db);
+			await describe('prime_opening', 'The biggest show in the hotel: fireworks, laser light, golden rain, fountains of sparks and a glowing entrance.');
+			await describe('hubbo_festival', 'An elegant festival night with a big lotus stage, light architecture, water installations and a sparkling night sky.');
+			await describe('neon_nights', 'Midnight blue, electric cyan and violet over a glowing hotel skyline.');
+			await describe('first_anniversary', 'Midnight blue, champagne gold and an elegant first anniversary evening in the hotel.');
+			await describe('valentine', 'Ruby red, rosé and warm gold with hearts, roses and romantic hotel lights.');
+			await describe('spring', 'Fresh leaf green, blossom pink and soft morning light around the hotel entrance.');
+			await describe('easter', 'Pastel pink, mint and lavender with flowers, Easter eggs and playful details.');
+			await describe('summer', 'Petrol, turquoise and sun gold in front of a warm hotel panorama.');
+			await describe('pride', 'The biggest pride festival in the hotel with rainbow fireworks, laser light, fountains, confetti and festival arches.');
+			await describe('autumn', 'Copper leaves, warm orange and golden light for a calm, cosy hotel season.');
+			await describe('halloween', 'Midnight violet, pumpkin orange and playfully spooky hotel details without horror.');
+			await describe('winter', 'Ice blue, cool cyan and fresh snow: wintry without Christmas decorations.');
+			await describe('christmas', 'Ruby red, warm gold and dark fir green with a festive hotel panorama.');
+		}
 	}
 ];
 

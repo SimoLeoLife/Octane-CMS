@@ -51,6 +51,23 @@
 		return value.length > length ? `${value.slice(0, length - 1)}…` : value;
 	};
 
+	// The live design's message (housekeeping: Themes → Designs), until the player closes it; it comes back when the
+	// design is changed.
+	const offer = $derived(data.design && (data.design.offerTitle || data.design.offerText) ? data.design : null);
+	let closedOffer = $state<string | null>(null);
+	$effect(() => {
+		try {
+			closedOffer = localStorage.getItem('prime-design-offer');
+		} catch {}
+	});
+	const closeOffer = () => {
+		if (!offer) return;
+		closedOffer = offer.version;
+		try {
+			localStorage.setItem('prime-design-offer', offer.version);
+		} catch {}
+	};
+
 	let copied = $state(false);
 	const copy = async () => {
 		try {
@@ -116,6 +133,18 @@
 				</a>
 			</aside>
 		</section>
+
+		{#if offer && closedOffer !== offer.version}
+			<section class="prime-card hp-me2-offer" aria-label={offer.offerTitle || offer.name} style:background-image={offer.background ? backgroundImage(offer.background) : undefined}>
+				{#if offer.logo}<img src={offer.logo} alt="" />{/if}
+				<div>
+					<span>{offer.name}</span>
+					{#if offer.offerTitle}<strong>{offer.offerTitle}</strong>{/if}
+					{#if offer.offerText}<p>{offer.offerText}</p>{/if}
+				</div>
+				<button type="button" onclick={closeOffer} aria-label={t('Close')}>×</button>
+			</section>
+		{/if}
 
 		<section class="prime-card prime-card--secondary hp-me2-wallet" aria-label={t('Your balance')}>
 			<div class="hp-me2-wallet__profile">
@@ -260,6 +289,84 @@
 </div>
 
 <style>
+	/* The live design's message: its picture behind a dark veil, the logo, the text and a close button. */
+	.hp-me2-offer {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: 20px;
+		padding: 22px 64px 22px 24px;
+		overflow: hidden;
+		border: 1px solid rgba(var(--prime-accent-rgb), 0.35);
+		background-color: var(--prime-seasonal-surface, #0c140d);
+		background-size: cover;
+		background-position: center;
+	}
+
+	.hp-me2-offer::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(90deg, rgba(4, 7, 5, 0.94), rgba(4, 7, 5, 0.72) 60%, rgba(4, 7, 5, 0.45));
+	}
+
+	.hp-me2-offer > * {
+		position: relative;
+	}
+
+	.hp-me2-offer img {
+		max-width: 140px;
+		max-height: 70px;
+		object-fit: contain;
+	}
+
+	.hp-me2-offer span {
+		display: block;
+		color: var(--prime-accent-hover, #9be15d);
+		font-size: 11px;
+		font-weight: 900;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+
+	.hp-me2-offer strong {
+		display: block;
+		margin-top: 4px;
+		color: #fff;
+		font-size: 22px;
+		font-weight: 950;
+		letter-spacing: -0.02em;
+	}
+
+	.hp-me2-offer p {
+		margin: 6px 0 0;
+		color: rgba(255, 255, 255, 0.78);
+		font-size: 14px;
+		font-weight: 650;
+		line-height: 1.5;
+	}
+
+	.hp-me2-offer button {
+		position: absolute;
+		top: 14px;
+		right: 14px;
+		width: 34px;
+		height: 34px;
+		border: 1px solid rgba(255, 255, 255, 0.14);
+		border-radius: 10px;
+		background: rgba(255, 255, 255, 0.08);
+		color: #fff;
+		font-size: 20px;
+		cursor: pointer;
+	}
+
+	@media (max-width: 640px) {
+		.hp-me2-offer {
+			flex-direction: column;
+			align-items: flex-start;
+		}
+	}
+
 	/* The claim button appears under the link once the reward is ready (not in the Prime card). */
 	.hp-me2-referral__claim {
 		width: 100%;
