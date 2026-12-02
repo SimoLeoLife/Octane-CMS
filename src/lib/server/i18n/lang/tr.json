@@ -1928,5 +1928,15 @@
     "Important for you": "Senin için önemli",
     "Notices and answers": "Bildirimler ve yanıtlar",
     "All caught up": "Her şey tamam",
-    "Answers to your help tickets show up here.": "Yardım taleplerine gelen yanıtlar burada görünür."
+    "Answers to your help tickets show up here.": "Yardım taleplerine gelen yanıtlar burada görünür.",
+    ":count views": ":count görüntülenme",
+    "Filter by author": "Yazara göre filtrele",
+    "All authors": "Tüm yazarlar",
+    "Choose the order": "Sıralamayı seç",
+    "Newest first": "En yeniler önce",
+    "Most read first": "En çok okunanlar önce",
+    "Most comments": "En çok yorum",
+    "Popular news": "Popüler haberler",
+    "1 article found": "1 makale bulundu",
+    ":count articles found": ":count makale bulundu"
 }

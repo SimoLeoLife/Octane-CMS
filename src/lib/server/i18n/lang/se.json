@@ -1931,5 +1931,15 @@
     "Important for you": "Viktigt för dig",
     "Notices and answers": "Meddelanden och svar",
     "All caught up": "Allt klart",
-    "Answers to your help tickets show up here.": "Svar på dina hjälpärenden visas här."
+    "Answers to your help tickets show up here.": "Svar på dina hjälpärenden visas här.",
+    ":count views": ":count visningar",
+    "Filter by author": "Filtrera efter författare",
+    "All authors": "Alla författare",
+    "Choose the order": "Välj ordning",
+    "Newest first": "Nyaste först",
+    "Most read first": "Mest lästa först",
+    "Most comments": "Flest kommentarer",
+    "Popular news": "Populära nyheter",
+    "1 article found": "1 artikel hittad",
+    ":count articles found": ":count artiklar hittade"
 }

@@ -1928,5 +1928,15 @@
     "Important for you": "Important for you",
     "Notices and answers": "Notices and answers",
     "All caught up": "All caught up",
-    "Answers to your help tickets show up here.": "Answers to your help tickets show up here."
+    "Answers to your help tickets show up here.": "Answers to your help tickets show up here.",
+    ":count views": ":count views",
+    "Filter by author": "Filter by author",
+    "All authors": "All authors",
+    "Choose the order": "Choose the order",
+    "Newest first": "Newest first",
+    "Most read first": "Most read first",
+    "Most comments": "Most comments",
+    "Popular news": "Popular news",
+    "1 article found": "1 article found",
+    ":count articles found": ":count articles found"
 }

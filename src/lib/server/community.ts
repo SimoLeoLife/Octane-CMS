@@ -6,6 +6,7 @@ import { hasPermission } from './permissions';
 import { isTruthy, settings } from './settings';
 import { containsFilteredWord } from './auth/registration';
 import { ARTICLE_MORPH, articleIdsWithTag, tagsForArticles } from './articleTags';
+import { hit } from './ratelimit';
 
 /** Public user fields everywhere on the community pages (AtomCMS' PublicUserData). */
 export interface PublicUser {
@@ -28,31 +29,109 @@ export const REACTIONS = [
 
 const authorJoin = sql`CAST(a.user_id AS UNSIGNED)`;
 
-export const articlePage = async (page: number, search: string, perPage = 8, tagId: number | null = null) => {
+export type ArticleSort = 'latest' | 'popular' | 'comments';
+
+export interface ArticleFilter {
+	/** Only articles by this author (username). */
+	author?: string | null;
+	/** Newest first (default), most read first or most commented first. */
+	sort?: ArticleSort;
+}
+
+const commentCount = sql<number>`(SELECT COUNT(*) FROM website_article_comments c WHERE c.article_id = a.id)`;
+const reactionCount = sql<number>`(SELECT COUNT(*) FROM website_article_reactions r WHERE r.article_id = a.id)`;
+
+export const articlePage = async (page: number, search: string, perPage = 8, tagId: number | null = null, filter: ArticleFilter = {}) => {
 	let query = db()
 		.selectFrom('website_articles as a')
 		.leftJoin('users as u', (join) => join.on(sql`u.id`, '=', authorJoin))
 		.where('a.deleted_at', 'is', null);
 
 	if (tagId !== null) query = query.where('a.id', 'in', articleIdsWithTag(tagId));
+	if (filter.author) query = query.where('u.username', '=', filter.author);
 
 	if (search) {
 		const like = `%${search.replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
 		query = query.where((eb) => eb.or([eb('a.title', 'like', like), eb('a.short_story', 'like', like)]));
 	}
 
+	let listed = query.select(['a.id', 'a.slug', 'a.title', 'a.short_story', 'a.image', 'a.created_at', 'a.views', 'u.username', 'u.look', 'u.motto', 'u.online', commentCount.as('comments'), reactionCount.as('reactions')]);
+	if (filter.sort === 'popular') listed = listed.orderBy('a.views', 'desc');
+	else if (filter.sort === 'comments') listed = listed.orderBy(commentCount, 'desc');
+
 	const [rows, total] = await Promise.all([
-		query.select(['a.id', 'a.slug', 'a.title', 'a.short_story', 'a.image', 'a.created_at', 'u.username', 'u.look', 'u.motto', 'u.online']).orderBy('a.created_at', 'desc').orderBy('a.id', 'desc').limit(perPage).offset((page - 1) * perPage).execute(),
+		listed.orderBy('a.created_at', 'desc').orderBy('a.id', 'desc').limit(perPage).offset((page - 1) * perPage).execute(),
 		query.select((eb) => eb.fn.countAll<number>().as('count')).executeTakeFirst()
 	]);
 
 	const tags = await tagsForArticles(rows.map((row) => row.id));
 
 	return {
-		articles: rows.map((row) => ({ id: row.id, slug: row.slug, title: row.title, shortStory: row.short_story, image: row.image, createdAt: row.created_at?.toISOString() ?? null, author: publicUser(row), tags: tags.get(row.id) ?? [] })),
+		articles: rows.map((row) => ({
+			id: row.id,
+			slug: row.slug,
+			title: row.title,
+			shortStory: row.short_story,
+			image: row.image,
+			createdAt: row.created_at?.toISOString() ?? null,
+			author: publicUser(row),
+			tags: tags.get(row.id) ?? [],
+			views: Number(row.views ?? 0),
+			comments: Number(row.comments ?? 0),
+			reactions: Number(row.reactions ?? 0)
+		})),
 		page,
+		total: Number(total?.count ?? 0),
 		pages: Math.max(1, Math.ceil(Number(total?.count ?? 0) / perPage))
 	};
+};
+
+/**
+ * What the newsroom shows around the list: how many articles each category (tag) has, every author, and the most
+ * read articles. Kept a minute.
+ */
+export const newsroomOverview = () =>
+	memo('newsroom-overview', 60_000, async () => {
+		const [tagCounts, authors, popular, total] = await Promise.all([
+			sql<{ tag_id: number; n: number }>`
+				SELECT x.tag_id, COUNT(*) AS n FROM taggables x INNER JOIN website_articles a ON a.id = x.taggable_id AND a.deleted_at IS NULL
+				WHERE x.taggable_type = ${ARTICLE_MORPH} GROUP BY x.tag_id`
+				.execute(db())
+				.then((result) => result.rows),
+			sql<{ username: string }>`
+				SELECT DISTINCT u.username FROM website_articles a INNER JOIN users u ON u.id = CAST(a.user_id AS UNSIGNED)
+				WHERE a.deleted_at IS NULL ORDER BY u.username LIMIT 100`
+				.execute(db())
+				.then((result) => result.rows.map((row) => row.username)),
+			db()
+				.selectFrom('website_articles as a')
+				.select(['a.slug', 'a.title', 'a.image'])
+				.where('a.deleted_at', 'is', null)
+				.orderBy('a.views', 'desc')
+				.orderBy(reactionCount, 'desc')
+				.orderBy('a.id', 'desc')
+				.limit(3)
+				.execute(),
+			db().selectFrom('website_articles').select((eb) => eb.fn.countAll<number>().as('n')).where('deleted_at', 'is', null).executeTakeFirst()
+		]);
+
+		return {
+			total: Number(total?.n ?? 0),
+			tagCounts: Object.fromEntries(tagCounts.map((row) => [Number(row.tag_id), Number(row.n)])) as Record<number, number>,
+			authors,
+			popular: popular.map((row) => ({ slug: row.slug, title: row.title, image: row.image }))
+		};
+	});
+
+/** Counts a read: once per visitor per article every six hours, so reloading does not pump the number up. */
+export const countArticleView = async (articleId: number, visitor: string): Promise<void> => {
+	if (!hit(`article-view:${articleId}:${visitor}`, 1, 6 * 3_600_000)) return;
+	await db()
+		.updateTable('website_articles')
+		.set((eb) => ({ views: eb('views', '+', 1) }))
+		.where('id', '=', articleId)
+		.execute()
+		.catch(() => {});
 };
 
 export const articleBySlug = async (slug: string) => {

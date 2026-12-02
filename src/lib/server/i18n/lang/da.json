@@ -1928,5 +1928,15 @@
     "Important for you": "Vigtigt for dig",
     "Notices and answers": "Beskeder og svar",
     "All caught up": "Alt er klaret",
-    "Answers to your help tickets show up here.": "Svar på dine hjælpe-tickets vises her."
+    "Answers to your help tickets show up here.": "Svar på dine hjælpe-tickets vises her.",
+    ":count views": ":count visninger",
+    "Filter by author": "Filtrer efter forfatter",
+    "All authors": "Alle forfattere",
+    "Choose the order": "Vælg rækkefølgen",
+    "Newest first": "Nyeste først",
+    "Most read first": "Mest læste først",
+    "Most comments": "Flest kommentarer",
+    "Popular news": "Populære nyheder",
+    "1 article found": "1 artikel fundet",
+    ":count articles found": ":count artikler fundet"
 }

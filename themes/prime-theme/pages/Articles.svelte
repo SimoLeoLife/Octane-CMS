@@ -3,12 +3,12 @@
 	import { page as current } from '$app/state';
 	import { useTranslator } from '#lib/i18n.ts';
 	import type { ArticlesData } from '#lib/theme.ts';
-	import { backgroundImage, formatDate } from '../components/prime';
+	import { backgroundImage, formatDate, formatNumber } from '../components/prime';
 	import { articleHref, displayTitle, NEWS_ARTWORK, newsImage, pageHref, pageWindow } from '../components/community-1';
 
 	/**
-	 * The Prime newsroom (community/articles.blade.php): the hero, the tag chips, the top story with two more beside it,
-	 * search and filter in the sidebar and every article of the page below, with the page numbers.
+	 * The Prime newsroom (community/articles.blade.php): the hero, the category chips with their counts, the top story with two more
+	 * beside it, search, filter (category, author, order) and the most read news in the sidebar and every article of the page below, with the page numbers.
 	 */
 	let { data }: { data: ArticlesData } = $props();
 
@@ -20,13 +20,9 @@
 	const side = $derived(data.articles.slice(1, 3));
 	const pages = $derived(pageWindow(data.page, data.pages));
 	const href = (target: number) => pageHref(current.url, target);
-	const tagHref = (id: number | null) => {
-		const params = new URLSearchParams();
-		if (data.search) params.set('search', data.search);
-		if (id !== null) params.set('tag', String(id));
-		const query = params.toString();
-		return `/community/articles${query ? `?${query}` : ''}`;
-	};
+	const tagHref = (id: number | null) => (id === null ? '/community/articles' : `/community/articles?tag=${id}`);
+	const count = (value: number) => formatNumber(data.locale, value);
+	const comments = (value: number) => t(':count comments', { count: count(value) });
 	const submitOnChange = (event: Event) => (event.currentTarget as HTMLSelectElement).form?.requestSubmit();
 </script>
 
@@ -45,9 +41,9 @@
 
 	{#if data.tags.length}
 		<nav class="hp-news-chips hp-news-card-shell" aria-label={t('News categories')}>
-			<a href={tagHref(null)} class={['hp-news-chip', !data.tag && 'is-active']}>{t('All')}</a>
+			<a href={tagHref(null)} class={['hp-news-chip', !data.tag && 'is-active']}>{t('All')} <span>{count(data.overview.total)}</span></a>
 			{#each data.tags as tag (tag.id)}
-				<a href={tagHref(tag.id)} class={['hp-news-chip', data.tag?.id === tag.id && 'is-active']}>{tag.name}</a>
+				<a href={tagHref(tag.id)} class={['hp-news-chip', data.tag?.id === tag.id && 'is-active']}>{tag.name} <span>{count(data.overview.tagCounts[tag.id] ?? 0)}</span></a>
 			{/each}
 		</nav>
 	{/if}
@@ -63,7 +59,8 @@
 					<div class="hp-meta">
 						<span>▣ {day(featured.createdAt)}</span>
 						<span>♟ {featured.author?.username ?? '[SYSTEM]'}</span>
-						{#each featured.tags.slice(0, 2) as tag (tag.id)}<span>◆ {tag.name}</span>{/each}
+						<span>☁ {comments(featured.comments)}</span>
+						<span>👁 {t(':count views', { count: count(featured.views) })}</span>
 					</div>
 					<span class="hp-news-feature__cta">{t('Read more')}</span>
 				</div>
@@ -95,26 +92,35 @@
 					</button>
 				</form>
 			</div>
-			{#if data.tags.length}
-				<div class="hp-panel hp-panel-pad">
-					<h3>{t('Filter')}</h3>
-					<form class="hp-filter-stack" action="/community/articles" method="GET">
-						{#if data.search}<input type="hidden" name="search" value={data.search} />{/if}
+			<div class="hp-panel hp-panel-pad">
+				<h3>{t('Filter')}</h3>
+				<form class="hp-filter-stack" action="/community/articles" method="GET">
+					{#if data.search}<input type="hidden" name="search" value={data.search} />{/if}
+					{#if data.tags.length}
 						<select class="hp-select" name="tag" aria-label={t('Filter by category')} onchange={submitOnChange}>
 							<option value="" selected={!data.tag}>{t('All categories')}</option>
 							{#each data.tags as tag (tag.id)}<option value={tag.id} selected={data.tag?.id === tag.id}>{tag.name}</option>{/each}
 						</select>
-						<noscript><button type="submit" class="hp-all-btn">{t('Filter')}</button></noscript>
-					</form>
-				</div>
-			{/if}
-			{#if data.search || data.tag}
+					{/if}
+					<select class="hp-select" name="author" aria-label={t('Filter by author')} onchange={submitOnChange}>
+						<option value="" selected={!data.author}>{t('All authors')}</option>
+						{#each data.overview.authors as name (name)}<option value={name} selected={data.author === name}>{name}</option>{/each}
+					</select>
+					<select class="hp-select" name="sort" aria-label={t('Choose the order')} onchange={submitOnChange}>
+						<option value="latest" selected={data.sort === 'latest'}>{t('Newest first')}</option>
+						<option value="popular" selected={data.sort === 'popular'}>{t('Most read first')}</option>
+						<option value="comments" selected={data.sort === 'comments'}>{t('Most comments')}</option>
+					</select>
+					<noscript><button type="submit" class="hp-all-btn">{t('Filter')}</button></noscript>
+				</form>
+			</div>
+			{#if data.overview.popular.length}
 				<div class="hp-panel hp-panel-pad">
-					<h3>{t('Your filter')}</h3>
-					<div class="hp-list-sub">
-						{#if data.search}{t('Search: :search', { search: data.search })}{/if}
-						{#if data.search && data.tag}<br />{/if}
-						{#if data.tag}{t('Category: :name', { name: data.tag.name })}{/if}
+					<h3>{t('Popular news')}</h3>
+					<div class="hp-popular">
+						{#each data.overview.popular as article (article.slug)}
+							<a href={articleHref(article.slug)}><img src={newsImage(article.image)} alt={article.title} /><strong>{displayTitle(article.title).length > 42 ? `${displayTitle(article.title).slice(0, 42)}...` : displayTitle(article.title)}</strong></a>
+						{/each}
 					</div>
 					<a class="hp-all-btn" href="/community/articles">{t('View all news')}</a>
 				</div>
@@ -123,8 +129,8 @@
 
 		<div class="hp-panel hp-news-list">
 			<h3>{t('Current')}</h3>
-			<h2>{t('All news')}</h2>
-			<div class="hp-list-sub">{t('Page :page of :pages', { page: data.page, pages: data.pages })}</div>
+			<h2>{data.tag?.name ?? t('All news')}</h2>
+			<div class="hp-list-sub">{data.total === 1 ? t('1 article found') : t(':count articles found', { count: count(data.total) })}</div>
 			<div class="hp-card-list">
 				{#each data.articles as article (article.id)}
 					<a class="hp-news-item" href={articleHref(article.slug)}>
@@ -138,8 +144,10 @@
 							<div class="hp-item-meta">
 								<span>{day(article.createdAt)}</span>
 								<span>{article.author?.username ?? '[SYSTEM]'}</span>
+								<span>{comments(article.comments)}</span>
 							</div>
 						</div>
+						<div class="hp-stats"><span class="hp-stat">👁 {count(article.views)}</span><span class="hp-stat">♡ {count(article.reactions)}</span></div>
 					</a>
 				{:else}
 					<div class="hp-empty">{t('No news found at the moment.')}</div>

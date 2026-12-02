@@ -1928,5 +1928,15 @@
     "Important for you": "Tärkeää sinulle",
     "Notices and answers": "Ilmoitukset ja vastaukset",
     "All caught up": "Kaikki ajan tasalla",
-    "Answers to your help tickets show up here.": "Vastaukset tukipyyntöihisi näkyvät täällä."
+    "Answers to your help tickets show up here.": "Vastaukset tukipyyntöihisi näkyvät täällä.",
+    ":count views": ":count katselua",
+    "Filter by author": "Suodata kirjoittajan mukaan",
+    "All authors": "Kaikki kirjoittajat",
+    "Choose the order": "Valitse järjestys",
+    "Newest first": "Uusimmat ensin",
+    "Most read first": "Luetuimmat ensin",
+    "Most comments": "Eniten kommentteja",
+    "Popular news": "Suositut uutiset",
+    "1 article found": "1 artikkeli löytyi",
+    ":count articles found": ":count artikkelia löytyi"
 }

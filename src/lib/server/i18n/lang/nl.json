@@ -2118,5 +2118,15 @@
     "Important for you": "Belangrijk voor jou",
     "Notices and answers": "Meldingen en antwoorden",
     "All caught up": "Helemaal bij",
-    "Answers to your help tickets show up here.": "Antwoorden op je helptickets verschijnen hier."
+    "Answers to your help tickets show up here.": "Antwoorden op je helptickets verschijnen hier.",
+    ":count views": ":count keer bekeken",
+    "Filter by author": "Filter op auteur",
+    "All authors": "Alle auteurs",
+    "Choose the order": "Kies de volgorde",
+    "Newest first": "Nieuwste eerst",
+    "Most read first": "Meest gelezen eerst",
+    "Most comments": "Meeste reacties",
+    "Popular news": "Populair nieuws",
+    "1 article found": "1 artikel gevonden",
+    ":count articles found": ":count artikelen gevonden"
 }

@@ -523,6 +523,14 @@ export const MIGRATIONS: Migration[] = [
 					('Neon nights', 'neon_nights', '#b44dff', '#27e1ff', '#0d0a1a', '#151129', '#06040d', '/themes/prime-theme/images/seasons/neon-nights-background.jpg', '/themes/prime-theme/images/seasons/neon-nights-logo.webp', NULL, NULL, 50, 0, NOW(), NOW()),
 					('First anniversary', 'first_anniversary', '#ffcb45', '#8edb32', '#15120a', '#211c10', '#0b0905', '/themes/prime-theme/images/seasons/first-anniversary-background.jpg', '/themes/prime-theme/images/seasons/first-anniversary-logo.webp', NULL, NULL, 50, 0, NOW(), NOW())`);
 		}
+	},
+	{
+		id: 29,
+		name: 'article views',
+		up: async (db) => {
+			// How often an article was read (the Prime newsroom shows it and sorts by it).
+			await addColumn(db, 'website_articles', 'views', 'INT UNSIGNED NOT NULL DEFAULT 0');
+		}
 	}
 ];
 

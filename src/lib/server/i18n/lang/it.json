@@ -1931,5 +1931,15 @@
     "Important for you": "Importante per te",
     "Notices and answers": "Avvisi e risposte",
     "All caught up": "Tutto in ordine",
-    "Answers to your help tickets show up here.": "Le risposte ai tuoi ticket di aiuto compaiono qui."
+    "Answers to your help tickets show up here.": "Le risposte ai tuoi ticket di aiuto compaiono qui.",
+    ":count views": ":count visualizzazioni",
+    "Filter by author": "Filtra per autore",
+    "All authors": "Tutti gli autori",
+    "Choose the order": "Scegli l'ordine",
+    "Newest first": "Più recenti prima",
+    "Most read first": "Più lette prima",
+    "Most comments": "Più commenti",
+    "Popular news": "Notizie popolari",
+    "1 article found": "1 articolo trovato",
+    ":count articles found": ":count articoli trovati"
 }

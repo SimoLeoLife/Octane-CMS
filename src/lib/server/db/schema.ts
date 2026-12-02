@@ -102,6 +102,7 @@ export interface WebsiteArticlesTable {
 	user_id: string | number | null;
 	image: string;
 	can_comment: number;
+	views: Generated<number>;
 	created_at: Date | null;
 	updated_at: Date | null;
 	deleted_at: Date | null;
