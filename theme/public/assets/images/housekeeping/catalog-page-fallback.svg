@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Katalogsymbol nicht verfügbar">
-    <rect width="64" height="64" rx="12" fill="#eef2f4"/>
-    <rect x="1" y="1" width="62" height="62" rx="11" fill="none" stroke="#d6dde2" stroke-width="2"/>
-    <path d="M17 20h30v25H17z" fill="#fff" stroke="#7b8994" stroke-width="3"/>
-    <path d="M22 20v-5h20v5M24 28h16M24 34h16M24 40h10" fill="none" stroke="#65b947" stroke-linecap="round" stroke-width="3"/>
-</svg>
