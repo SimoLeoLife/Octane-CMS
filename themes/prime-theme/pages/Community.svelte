@@ -396,7 +396,12 @@
 		overflow: hidden;
 	}
 
+	/* A head-only picture has its head low in the frame: lift it so the whole head shows. */
 	.hp-community-head img {
+		width: 100%;
+		height: 100%;
+		object-fit: none;
+		object-position: center -20px;
 		image-rendering: pixelated;
 	}
 
@@ -436,6 +441,7 @@
 		width: 54px;
 		height: 54px;
 		object-fit: none;
+		object-position: center -13px;
 		border-radius: 14px;
 		background: rgba(255, 255, 255, 0.04);
 		image-rendering: pixelated;

@@ -170,6 +170,14 @@
 		border-radius: 50%;
 		background: rgba(var(--prime-accent-rgb), 0.1);
 	}
+	/* The head sits low in a head-only picture: lift it so the whole head shows in the circle. */
+	.hp-holder__avatar img {
+		width: 100%;
+		height: 100%;
+		object-fit: none;
+		object-position: center -16px;
+		image-rendering: pixelated;
+	}
 	.hp-holder__body {
 		display: grid;
 		gap: 8px;

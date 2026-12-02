@@ -292,6 +292,8 @@
 		height: 54px;
 		flex: 0 0 54px;
 		object-fit: none;
+		/* The head sits low in a head-only picture: show it centred. */
+		object-position: center -13px;
 		border-radius: 14px;
 		background: rgba(var(--prime-accent-rgb), 0.09);
 		image-rendering: pixelated;
