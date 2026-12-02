@@ -192,7 +192,7 @@ export const RESOURCES: Resource[] = [
 	{
 		key: 'article-categories',
 		section: 'community',
-		table: 'website_article_categories',
+		table: 'octane_cms_article_categories',
 		title: 'Article categories',
 		singular: 'article category',
 		orderBy: 'position',
