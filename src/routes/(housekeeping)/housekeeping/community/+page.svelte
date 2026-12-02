@@ -7,4 +7,4 @@
 	const t = useTranslator();
 </script>
 
-<SectionIndex title={t()('Community')} subtitle={t()('Teams, rules, open positions, rare values, help center boxes and maintenance tasks.')} icon="community" resources={data.resources} />
+<SectionIndex title={t()('Community')} subtitle={t()('Teams, rules, open positions, rare values, help center boxes, maintenance tasks and the changelog.')} icon="community" resources={data.resources} extra={[{ href: '/housekeeping/community/changelog', title: 'Changelog' }]} />

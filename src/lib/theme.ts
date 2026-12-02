@@ -149,6 +149,10 @@ import type { load as vacanciesLoad } from '../routes/(site)/community/vacancies
 
 export type CommunityData = LayoutData & Loaded<typeof communityLoad>;
 export type TagsData = LayoutData & Loaded<typeof tagsLoad>;
+
+import type { load as changelogLoad } from '../routes/(site)/changelog/+page.server';
+
+export type ChangelogData = LayoutData & Loaded<typeof changelogLoad>;
 export type TagsForm = ActionResult<typeof tagsActions.add> | ActionResult<typeof tagsActions.remove> | ActionResult<typeof tagsActions.fight> | null;
 export type VacanciesData = LayoutData & Loaded<typeof vacanciesLoad>;
 

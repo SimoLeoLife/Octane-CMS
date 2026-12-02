@@ -601,6 +601,20 @@ export const MIGRATIONS: Migration[] = [
 			await create(db, 'website_user_designs', `user_id INT UNSIGNED NOT NULL PRIMARY KEY, mode VARCHAR(10) NOT NULL DEFAULT 'ask',
 				offer_key CHAR(36) NULL, answer VARCHAR(10) NULL, updated_at TIMESTAMP NULL`);
 		}
+	},
+	{
+		id: 34,
+		name: 'changelog',
+		up: async (db) => {
+			// The hotel's releases (version, title, summary, area, status, date) and their changes, kept in the housekeeping.
+			await create(db, 'website_changelog_releases', `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, version VARCHAR(40) NOT NULL UNIQUE,
+				title VARCHAR(150) NOT NULL, summary VARCHAR(1000) NULL, area VARCHAR(60) NOT NULL DEFAULT 'Website',
+				status VARCHAR(30) NOT NULL DEFAULT 'stable', released_on DATE NOT NULL, published TINYINT(1) NOT NULL DEFAULT 0,
+				${stamps}, INDEX website_changelog_releases_list (published, released_on)`);
+			await create(db, 'website_changelog_entries', `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, release_id BIGINT UNSIGNED NOT NULL,
+				type VARCHAR(30) NOT NULL DEFAULT 'feature', title VARCHAR(150) NOT NULL, body VARCHAR(2000) NULL, position INT NOT NULL DEFAULT 0,
+				INDEX website_changelog_entries_release (release_id, position), INDEX website_changelog_entries_type (type)`);
+		}
 	}
 ];
 

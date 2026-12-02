@@ -159,6 +159,31 @@ export interface WebsiteThemeDesignsTable {
 	updated_at: Date | null;
 }
 
+export interface WebsiteChangelogReleasesTable {
+	id: Generated<number>;
+	version: string;
+	title: string;
+	summary: string | null;
+	/** The part of the site the release is about (Shop, Housekeeping, ...). */
+	area: string;
+	/** stable, rc, beta, hotfix, development, ... */
+	status: string;
+	released_on: Date;
+	published: number;
+	created_at: Date | null;
+	updated_at: Date | null;
+}
+
+export interface WebsiteChangelogEntriesTable {
+	id: Generated<number>;
+	release_id: number;
+	/** new, feature, improvement, fix, change, security, design, accessibility, ... */
+	type: string;
+	title: string;
+	body: string | null;
+	position: number;
+}
+
 export interface WebsiteUserDesignsTable {
 	user_id: number;
 	/** ask (the dashboard asks per design), always or never. */
@@ -676,6 +701,8 @@ export interface Database {
 	website_beta_codes: WebsiteBetaCodesTable;
 	website_theme_designs: WebsiteThemeDesignsTable;
 	website_user_designs: WebsiteUserDesignsTable;
+	website_changelog_releases: WebsiteChangelogReleasesTable;
+	website_changelog_entries: WebsiteChangelogEntriesTable;
 	website_article_categories: WebsiteArticleCategoriesTable;
 	user_referrals: UserReferralsTable;
 	referrals: ReferralsTable;
