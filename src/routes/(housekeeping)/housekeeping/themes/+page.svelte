@@ -29,7 +29,7 @@
 
 <Panel title={t()('Site designs')}>
 	<div class="flex flex-wrap items-center justify-between gap-3">
-		<p class="hk-help">{t()('Seasons and events the theme can wear: colours, background, logo and the dates they apply (used by prime-theme).')}</p>
+		<p class="hk-help">{t()('Seasons and events a theme can wear: colours, background, logo and when they apply.')}</p>
 		<a href="/housekeeping/themes/designs" class="hk-btn hk-btn-primary">{t()('Manage designs')}</a>
 	</div>
 </Panel>

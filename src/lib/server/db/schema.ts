@@ -115,7 +115,7 @@ export interface WebsitePasswordResetsTable {
 	created_at: Date | null;
 }
 
-/** Seasonal and custom site designs (prime-theme): colours, pictures and the dates they apply. */
+/** Seasonal and custom site designs (per theme): colours, pictures and when they apply. */
 export interface WebsiteArticleCategoriesTable {
 	id: Generated<number>;
 	name: string;

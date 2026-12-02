@@ -115,4 +115,19 @@ those, and the site's checks do the rest.
 ## Images
 
 `/assets/...` is AtomCMS' `public/assets` folder (badges, flags, icons). Put a theme's own images in
-`static/themes/<name>/` and use them as `/themes/<name>/...`.
+`themes/<name>/static/` and use them as `/themes/<name>/...`: when the dev server or a build starts, they are copied
+to `static/themes/<name>/` (not in git; change the files in the theme folder).
+
+## A theme in one folder
+
+Everything a theme brings lives in `themes/<name>/`, so a theme can be kept private or left out: without its folder
+it is not in the build, not in the housekeeping (Theme settings, Designs) and not on the site.
+
+| In the theme folder | What it is |
+| --- | --- |
+| `theme.json` → `settings` | its settings in the housekeeping (image, color, text, toggle) |
+| `theme.json` → `designs` | starter designs (seasons, events), added once, switched off, when the theme is first here |
+| `static/` | its pictures, served as `/themes/<name>/...` |
+| `lang/<locale>.json` | texts only this theme uses (merged over `src/lib/server/i18n/lang/`) |
+
+The `changelog` toggle switches /changelog on or off for the theme.
