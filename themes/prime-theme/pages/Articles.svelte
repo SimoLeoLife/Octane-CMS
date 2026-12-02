@@ -132,6 +132,7 @@
 		<div class="hp-panel hp-news-list">
 			<h3>{t('Current')}</h3>
 			<h2>{data.category?.name ?? data.tag?.name ?? t('All news')}</h2>
+			{#if data.category?.description}<p class="hp-category-description">{data.category.description}</p>{/if}
 			<div class="hp-list-sub">{data.total === 1 ? t('1 article found') : t(':count articles found', { count: count(data.total) })}</div>
 			<div class="hp-card-list">
 				{#each data.articles as article (article.id)}
@@ -185,3 +186,15 @@
 		</div>
 	</section>
 </div>
+
+<style>
+	/* The chosen category's description (housekeeping), under its name. */
+	.hp-category-description {
+		max-width: 720px;
+		margin: 6px 0 4px;
+		color: rgba(255, 255, 255, 0.68);
+		font-size: 14px;
+		font-weight: 650;
+		line-height: 1.55;
+	}
+</style>

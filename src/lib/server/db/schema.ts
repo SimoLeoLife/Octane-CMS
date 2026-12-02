@@ -121,6 +121,7 @@ export interface WebsiteArticleCategoriesTable {
 	name: string;
 	slug: string;
 	color: string;
+	description: string | null;
 	position: number;
 	created_at: Date | null;
 	updated_at: Date | null;

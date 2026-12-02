@@ -549,6 +549,14 @@ export const MIGRATIONS: Migration[] = [
 				('Hotel', 'hotel', '#1fc8c3', 5, NOW(), NOW()), ('Maintenance', 'maintenance', '#ffcb45', 6, NOW(), NOW()),
 				('Competitions', 'competitions', '#ff5c8a', 7, NOW(), NOW())`);
 		}
+	},
+	{
+		id: 31,
+		name: 'article category descriptions',
+		up: async (db) => {
+			// A line about the category, shown on the news page when it is chosen.
+			await addColumn(db, 'website_article_categories', 'description', 'VARCHAR(255) NULL');
+		}
 	}
 ];
 

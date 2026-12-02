@@ -201,6 +201,7 @@ export const RESOURCES: Resource[] = [
 		fields: [
 			{ name: 'name', label: 'Name', type: 'text', required: true, max: 50 },
 			{ name: 'slug', label: 'Address', type: 'text', required: true, max: 60, pattern: CATEGORY_SLUG, patternHint: 'Lower case letters, digits and dashes (updates, events).', help: 'The news page filters with it: /community/articles?category=updates' },
+			{ name: 'description', label: 'Description', type: 'textarea', max: 255, help: 'Shown on the news page when this category is chosen.' },
 			{ name: 'color', label: 'Colour', type: 'color', required: true },
 			{ name: 'position', label: 'Position', type: 'number', min: 0, max: 1000, help: 'Lower comes first.' }
 		],
