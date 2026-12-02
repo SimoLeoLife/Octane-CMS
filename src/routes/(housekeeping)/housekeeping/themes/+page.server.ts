@@ -30,6 +30,8 @@ export const actions: Actions = {
 
 		for (const setting of theme.settings) {
 			let value = String(form.get(`value:${setting.key}`) ?? '').trim();
+			// A switch sends its value only when on.
+			if (setting.type === 'toggle') value = form.has(`value:${setting.key}`) ? '1' : '0';
 
 			// A picture can be uploaded instead of given as an address; "default" empties it.
 			const file = form.get(`upload:${setting.key}`);

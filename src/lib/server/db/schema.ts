@@ -102,6 +102,8 @@ export interface WebsiteArticlesTable {
 	user_id: string | number | null;
 	image: string;
 	can_comment: number;
+	views: Generated<number>;
+	category_id: Generated<number | null>;
 	created_at: Date | null;
 	updated_at: Date | null;
 	deleted_at: Date | null;
@@ -111,6 +113,85 @@ export interface WebsitePasswordResetsTable {
 	email: string;
 	token: string;
 	created_at: Date | null;
+}
+
+/** Seasonal and custom site designs (prime-theme): colours, pictures and the dates they apply. */
+export interface WebsiteArticleCategoriesTable {
+	id: Generated<number>;
+	name: string;
+	slug: string;
+	color: string;
+	description: string | null;
+	position: number;
+	created_at: Date | null;
+	updated_at: Date | null;
+}
+
+export interface WebsiteThemeDesignsTable {
+	id: Generated<number>;
+	name: string;
+	slug: string;
+	accent: string;
+	secondary: string;
+	surface: string;
+	surface_raised: string;
+	surface_deep: string;
+	background: string | null;
+	logo: string | null;
+	/** MM-DD; with ends_on a yearly window (may wrap past New Year). Both empty: always, while enabled. */
+	starts_on: string | null;
+	ends_on: string | null;
+	priority: number;
+	enabled: number;
+	description: string | null;
+	/** manual (enabled = live), yearly (starts_on/ends_on) or once (starts_at/ends_at). */
+	schedule: Generated<string>;
+	starts_at: Date | null;
+	ends_at: Date | null;
+	/** A message on the dashboard while the design is live (optional). */
+	offer_title: string | null;
+	offer_text: string | null;
+	/** The theme this design is for. */
+	theme: Generated<string>;
+	/** Changes when the design is (re)published: players are asked again. */
+	offer_key: string | null;
+	created_at: Date | null;
+	updated_at: Date | null;
+}
+
+export interface WebsiteChangelogReleasesTable {
+	id: Generated<number>;
+	version: string;
+	title: string;
+	summary: string | null;
+	/** The part of the site the release is about (Shop, Housekeeping, ...). */
+	area: string;
+	/** stable, rc, beta, hotfix, development, ... */
+	status: string;
+	released_on: Date;
+	published: number;
+	created_at: Date | null;
+	updated_at: Date | null;
+}
+
+export interface WebsiteChangelogEntriesTable {
+	id: Generated<number>;
+	release_id: number;
+	/** new, feature, improvement, fix, change, security, design, accessibility, ... */
+	type: string;
+	title: string;
+	body: string | null;
+	position: number;
+}
+
+export interface WebsiteUserDesignsTable {
+	user_id: number;
+	/** ask (the dashboard asks per design), always or never. */
+	mode: Generated<string>;
+	/** The offer the player last answered, and how (accepted or declined). */
+	offer_key: string | null;
+	answer: string | null;
+	updated_at: Date | null;
 }
 
 export interface WebsiteBetaCodesTable {
@@ -242,7 +323,7 @@ export interface CameraWebTable {
 
 export interface WebsiteRulesTable {
 	id: Generated<number>;
-	category_id: number | null;
+	category_id: Generated<number | null>;
 	paragraph: string;
 	rule: string;
 }
@@ -332,7 +413,7 @@ export interface WebsiteHelpCenterCategoriesTable {
 export interface WebsiteHelpCenterTicketsTable {
 	id: Generated<number>;
 	user_id: number | null;
-	category_id: number | null;
+	category_id: Generated<number | null>;
 	title: string;
 	content: string;
 	open: number;
@@ -618,6 +699,11 @@ export interface Database {
 	website_articles: WebsiteArticlesTable;
 	website_password_resets: WebsitePasswordResetsTable;
 	website_beta_codes: WebsiteBetaCodesTable;
+	website_theme_designs: WebsiteThemeDesignsTable;
+	website_user_designs: WebsiteUserDesignsTable;
+	octane_cms_changelog_releases: WebsiteChangelogReleasesTable;
+	octane_cms_changelog_entries: WebsiteChangelogEntriesTable;
+	website_article_categories: WebsiteArticleCategoriesTable;
 	user_referrals: UserReferralsTable;
 	referrals: ReferralsTable;
 	website_wordfilter: WebsiteWordfilterTable;

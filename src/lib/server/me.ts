@@ -81,3 +81,62 @@ export const claimReferralReward = async (userId: number, ip: string): Promise<C
 			return 'claimed';
 		});
 };
+
+export interface MeOverview {
+	/** The player's rank name (permissions.rank_name). */
+	rank: string;
+	/** Unix time of the player's last visit to the hotel (0 when never). */
+	lastOnline: number;
+	friends: number;
+	rooms: number;
+	badges: number;
+	/** Rooms worth a visit: the busiest first, then the best rated, with the owner's look. */
+	featuredRooms: { id: number; name: string; users: number; owner: string; ownerLook: string }[];
+	/** Staff answers on the player's help tickets, newest first. */
+	answers: { ticketId: number; title: string; text: string; at: number }[];
+}
+
+const count = async (query: Promise<{ n: number | string | bigint } | undefined>): Promise<number> => Number((await query.catch(() => undefined))?.n ?? 0);
+
+/** What the dashboard shows about the player beyond the session: rank, counts, rooms to visit and ticket answers. */
+export const meOverview = async (userId: number): Promise<MeOverview> => {
+	const [profile, friends, rooms, badges, featured, answers] = await Promise.all([
+		sql<{ rank_name: string | null; last_online: number }>`
+			SELECT p.rank_name, u.last_online FROM users u LEFT JOIN permissions p ON p.id = u.\`rank\` WHERE u.id = ${userId}`
+			.execute(db())
+			.then((result) => result.rows[0])
+			.catch(() => undefined),
+		count(db().selectFrom('messenger_friendships').select((eb) => eb.fn.countAll<number>().as('n')).where('user_one_id', '=', userId).executeTakeFirst()),
+		count(sql<{ n: number }>`SELECT COUNT(*) AS n FROM rooms WHERE owner_id = ${userId}`.execute(db()).then((result) => result.rows[0])),
+		count(db().selectFrom('users_badges').select((eb) => eb.fn.countAll<number>().as('n')).where('user_id', '=', userId).executeTakeFirst()),
+		sql<{ id: number; name: string; users: number; owner_name: string; look: string | null }>`
+			SELECT r.id, r.name, r.users, r.owner_name, u.look FROM rooms r LEFT JOIN users u ON u.id = r.owner_id
+			WHERE r.state <> 'invisible' ORDER BY r.users DESC, r.score DESC, r.id LIMIT 2`
+			.execute(db())
+			.then((result) => result.rows)
+			.catch(() => []),
+		sql<{ ticket_id: number; title: string; content: string; created_at: Date | null }>`
+			SELECT r.ticket_id, t.title, r.content, r.created_at FROM website_help_center_ticket_replies r
+			INNER JOIN website_help_center_tickets t ON t.id = r.ticket_id
+			WHERE t.user_id = ${userId} AND r.user_id <> ${userId} ORDER BY r.id DESC LIMIT 2`
+			.execute(db())
+			.then((result) => result.rows)
+			.catch(() => [])
+	]);
+
+	return {
+		rank: profile?.rank_name ?? '',
+		lastOnline: Number(profile?.last_online ?? 0),
+		friends,
+		rooms,
+		badges,
+		featuredRooms: featured.map((row) => ({ id: row.id, name: row.name, users: Number(row.users), owner: row.owner_name, ownerLook: row.look ?? '' })),
+		// Shown as text: tags dropped, long answers cut.
+		answers: answers.map((row) => ({
+			ticketId: row.ticket_id,
+			title: row.title,
+			text: row.content.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140),
+			at: row.created_at ? Math.floor(row.created_at.getTime() / 1000) : 0
+		}))
+	};
+};

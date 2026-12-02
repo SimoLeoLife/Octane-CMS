@@ -4,7 +4,7 @@ import { latestArticles } from '#lib/server/articles.ts';
 import { clientIp } from '#lib/server/auth/login.ts';
 import { env } from '#lib/server/env.ts';
 import { translate } from '#lib/server/i18n/translate.ts';
-import { claimReferralReward, onlineFriends, referralStatus } from '#lib/server/me.ts';
+import { claimReferralReward, meOverview, onlineFriends, referralStatus } from '#lib/server/me.ts';
 import { hit } from '#lib/server/ratelimit.ts';
 import { settings } from '#lib/server/settings.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -12,12 +12,13 @@ import type { Actions, PageServerLoad } from './$types';
 export const load: PageServerLoad = async ({ locals }) => {
 	if (!locals.user) redirect(303, '/');
 
-	const [friends, referrals, latest, values] = await Promise.all([onlineFriends(locals.user.id), referralStatus(locals.user.id), latestArticles(7), settings()]);
+	const [friends, referrals, latest, values, overview] = await Promise.all([onlineFriends(locals.user.id), referralStatus(locals.user.id), latestArticles(7), settings(), meOverview(locals.user.id)]);
 	const tags = await tagsForArticles(latest.map((article) => article.id));
 	const articles = latest.map((article) => ({ ...article, tags: tags.get(article.id) ?? [] }));
 
 	return {
 		friends,
+		overview,
 		referrals: { ...referrals, link: referrals.code ? `${env.origin}/register/${encodeURIComponent(referrals.code)}` : '' },
 		articles,
 		backdrop: values.get('cms_me_backdrop') ?? '',

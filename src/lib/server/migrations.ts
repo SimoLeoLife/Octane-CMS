@@ -489,6 +489,157 @@ export const MIGRATIONS: Migration[] = [
 			const index = await sql<{ n: number }>`SELECT COUNT(*) AS n FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'website_used_shop_vouchers' AND index_name = 'website_used_shop_vouchers_address'`.execute(db);
 			if (Number(index.rows[0]?.n) === 0) await run(db, 'CREATE INDEX website_used_shop_vouchers_address ON website_used_shop_vouchers (voucher_id, ip_address)');
 		}
+	},
+	{
+		id: 27,
+		name: 'beta testers during maintenance',
+		up: async (db) => {
+			await sql`INSERT IGNORE INTO website_settings (\`key\`, \`value\`, \`comment\`)
+				VALUES ('maintenance_beta_access', '1', '1 = players holding a beta code may log in during maintenance')`.execute(db);
+		}
+	},
+	{
+		id: 28,
+		name: 'site designs',
+		up: async (db) => {
+			// Seasonal and custom looks a theme can wear (prime-theme): colours, background, logo, and when they apply.
+			await create(db, 'website_theme_designs', `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, name VARCHAR(100) NOT NULL, slug VARCHAR(64) NOT NULL UNIQUE,
+				accent CHAR(7) NOT NULL, secondary CHAR(7) NOT NULL, surface CHAR(7) NOT NULL, surface_raised CHAR(7) NOT NULL, surface_deep CHAR(7) NOT NULL,
+				background VARCHAR(255) NULL, logo VARCHAR(255) NULL, starts_on CHAR(5) NULL, ends_on CHAR(5) NULL, priority INT NOT NULL DEFAULT 0,
+				enabled TINYINT(1) NOT NULL DEFAULT 0, ${stamps}`);
+			// The Hubbo Prime seasons, all switched off: the hotel turns on the ones it wants.
+			await run(db, `INSERT IGNORE INTO website_theme_designs (name, slug, accent, secondary, surface, surface_raised, surface_deep, background, logo, starts_on, ends_on, priority, enabled, created_at, updated_at) VALUES
+					('Christmas', 'christmas', '#e53b3b', '#2fbf71', '#1a0f12', '#26161a', '#0d0708', '/themes/prime-theme/images/seasons/christmas-background.jpg', '/themes/prime-theme/images/seasons/christmas-logo.webp', '12-01', '12-26', 30, 0, NOW(), NOW()),
+					('Winter', 'winter', '#6cc6ff', '#a9d8ff', '#0c1622', '#132233', '#060b12', '/themes/prime-theme/images/seasons/winter-background.jpg', '/themes/prime-theme/images/seasons/winter-logo.webp', '12-27', '02-28', 10, 0, NOW(), NOW()),
+					('Valentine''s day', 'valentine', '#ff5c8a', '#ffb3c8', '#1f0d14', '#2c1320', '#10060a', '/themes/prime-theme/images/seasons/valentine-background.jpg', '/themes/prime-theme/images/seasons/valentine-logo.webp', '02-10', '02-15', 40, 0, NOW(), NOW()),
+					('Easter', 'easter', '#ffd25c', '#8fe08a', '#18170d', '#242213', '#0c0b06', '/themes/prime-theme/images/seasons/easter-background.jpg', '/themes/prime-theme/images/seasons/easter-logo.webp', '03-28', '04-21', 30, 0, NOW(), NOW()),
+					('Spring', 'spring', '#7fd65a', '#ffd1e8', '#0f1a10', '#172617', '#070d08', '/themes/prime-theme/images/seasons/spring-background.jpg', '/themes/prime-theme/images/seasons/spring-logo.webp', '03-01', '05-31', 10, 0, NOW(), NOW()),
+					('Summer', 'summer', '#ffb02e', '#33c9ff', '#1a140a', '#261d0f', '#0d0a05', '/themes/prime-theme/images/seasons/summer-background.jpg', '/themes/prime-theme/images/seasons/summer-logo.webp', '06-01', '08-31', 10, 0, NOW(), NOW()),
+					('Pride', 'pride', '#ff4fa3', '#4fb6ff', '#120f1c', '#1b1729', '#08060e', '/themes/prime-theme/images/seasons/pride-background.jpg', '/themes/prime-theme/images/seasons/pride-logo.webp', '06-01', '06-30', 20, 0, NOW(), NOW()),
+					('Autumn', 'autumn', '#ff8a2b', '#d4a017', '#1a110a', '#26190f', '#0d0805', '/themes/prime-theme/images/seasons/autumn-background.jpg', '/themes/prime-theme/images/seasons/autumn-logo.webp', '09-01', '11-30', 10, 0, NOW(), NOW()),
+					('Halloween', 'halloween', '#ff7a1a', '#9b5cff', '#140d18', '#1f1424', '#09060c', '/themes/prime-theme/images/seasons/halloween-background.jpg', '/themes/prime-theme/images/seasons/halloween-logo.webp', '10-20', '11-02', 30, 0, NOW(), NOW()),
+					('Prime opening', 'prime_opening', '#8edb32', '#ffd24a', '#0c140d', '#132015', '#060a06', '/themes/prime-theme/images/seasons/prime-opening-background.jpg', '/themes/prime-theme/images/seasons/prime-opening-logo.webp', NULL, NULL, 50, 0, NOW(), NOW()),
+					('Hotel festival', 'hubbo_festival', '#1fc8c3', '#eabf63', '#07151a', '#0d2026', '#030b0e', '/themes/prime-theme/images/seasons/hotel-festival-background.jpg', '/themes/prime-theme/images/seasons/hotel-festival-logo.webp', NULL, NULL, 50, 0, NOW(), NOW()),
+					('Neon nights', 'neon_nights', '#b44dff', '#27e1ff', '#0d0a1a', '#151129', '#06040d', '/themes/prime-theme/images/seasons/neon-nights-background.jpg', '/themes/prime-theme/images/seasons/neon-nights-logo.webp', NULL, NULL, 50, 0, NOW(), NOW()),
+					('First anniversary', 'first_anniversary', '#ffcb45', '#8edb32', '#15120a', '#211c10', '#0b0905', '/themes/prime-theme/images/seasons/first-anniversary-background.jpg', '/themes/prime-theme/images/seasons/first-anniversary-logo.webp', NULL, NULL, 50, 0, NOW(), NOW())`);
+		}
+	},
+	{
+		id: 29,
+		name: 'article views',
+		up: async (db) => {
+			// How often an article was read (the Prime newsroom shows it and sorts by it).
+			await addColumn(db, 'website_articles', 'views', 'INT UNSIGNED NOT NULL DEFAULT 0');
+		}
+	},
+	{
+		id: 30,
+		name: 'article categories',
+		up: async (db) => {
+			// One category per article (news, updates, events...), next to the free tags.
+			await create(db, 'website_article_categories', `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, name VARCHAR(50) NOT NULL, slug VARCHAR(60) NOT NULL UNIQUE,
+				color CHAR(7) NOT NULL DEFAULT '#327fa8', position INT NOT NULL DEFAULT 0, ${stamps}`);
+			await addColumn(db, 'website_articles', 'category_id', 'BIGINT UNSIGNED NULL');
+			const index = await sql<{ n: number }>`SELECT COUNT(*) AS n FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'website_articles' AND index_name = 'website_articles_category'`.execute(db);
+			if (Number(index.rows[0]?.n) === 0) await run(db, 'CREATE INDEX website_articles_category ON website_articles (category_id)');
+			// The Hubbo Prime newsroom's categories; the hotel renames, removes or adds its own in the housekeeping.
+			await run(db, `INSERT IGNORE INTO website_article_categories (name, slug, color, position, created_at, updated_at) VALUES
+				('Updates', 'updates', '#4da3ff', 1, NOW(), NOW()), ('Events', 'events', '#ff8a3d', 2, NOW(), NOW()),
+				('Community', 'community', '#8edb32', 3, NOW(), NOW()), ('Development', 'development', '#b07cff', 4, NOW(), NOW()),
+				('Hotel', 'hotel', '#1fc8c3', 5, NOW(), NOW()), ('Maintenance', 'maintenance', '#ffcb45', 6, NOW(), NOW()),
+				('Competitions', 'competitions', '#ff5c8a', 7, NOW(), NOW())`);
+		}
+	},
+	{
+		id: 31,
+		name: 'article category descriptions',
+		up: async (db) => {
+			// A line about the category, shown on the news page when it is chosen.
+			await addColumn(db, 'website_article_categories', 'description', 'VARCHAR(255) NULL');
+		}
+	},
+	{
+		id: 32,
+		name: 'site design publishing',
+		up: async (db) => {
+			// How a design goes live: manual (on/off), yearly (MM-DD window) or once (a date and time window), plus a
+			// description for the housekeeping and an optional message on the dashboard while it is live.
+			await addColumn(db, 'website_theme_designs', 'description', 'VARCHAR(255) NULL');
+			await addColumn(db, 'website_theme_designs', 'schedule', "VARCHAR(10) NOT NULL DEFAULT 'yearly'");
+			await addColumn(db, 'website_theme_designs', 'starts_at', 'DATETIME NULL');
+			await addColumn(db, 'website_theme_designs', 'ends_at', 'DATETIME NULL');
+			await addColumn(db, 'website_theme_designs', 'offer_title', 'VARCHAR(100) NULL');
+			await addColumn(db, 'website_theme_designs', 'offer_text', 'VARCHAR(500) NULL');
+			// The seasons without dates are events: switched on by hand.
+			await run(db, "UPDATE website_theme_designs SET schedule = 'manual' WHERE starts_on IS NULL AND ends_on IS NULL");
+			const describe = (slug: string, text: string) => sql`UPDATE website_theme_designs SET description = ${text} WHERE slug = ${slug} AND description IS NULL`.execute(db);
+			await describe('prime_opening', 'The biggest show in the hotel: fireworks, laser light, golden rain, fountains of sparks and a glowing entrance.');
+			await describe('hubbo_festival', 'An elegant festival night with a big lotus stage, light architecture, water installations and a sparkling night sky.');
+			await describe('neon_nights', 'Midnight blue, electric cyan and violet over a glowing hotel skyline.');
+			await describe('first_anniversary', 'Midnight blue, champagne gold and an elegant first anniversary evening in the hotel.');
+			await describe('valentine', 'Ruby red, rosé and warm gold with hearts, roses and romantic hotel lights.');
+			await describe('spring', 'Fresh leaf green, blossom pink and soft morning light around the hotel entrance.');
+			await describe('easter', 'Pastel pink, mint and lavender with flowers, Easter eggs and playful details.');
+			await describe('summer', 'Petrol, turquoise and sun gold in front of a warm hotel panorama.');
+			await describe('pride', 'The biggest pride festival in the hotel with rainbow fireworks, laser light, fountains, confetti and festival arches.');
+			await describe('autumn', 'Copper leaves, warm orange and golden light for a calm, cosy hotel season.');
+			await describe('halloween', 'Midnight violet, pumpkin orange and playfully spooky hotel details without horror.');
+			await describe('winter', 'Ice blue, cool cyan and fresh snow: wintry without Christmas decorations.');
+			await describe('christmas', 'Ruby red, warm gold and dark fir green with a festive hotel panorama.');
+		}
+	},
+	{
+		id: 33,
+		name: 'designs per theme and player choice',
+		up: async (db) => {
+			// Every design belongs to one theme; the seasons so far were made for prime-theme.
+			await addColumn(db, 'website_theme_designs', 'theme', "VARCHAR(64) NOT NULL DEFAULT 'prime-theme'");
+			// Changes when a design is (re)published: players are asked again.
+			await addColumn(db, 'website_theme_designs', 'offer_key', 'CHAR(36) NULL');
+			await run(db, 'UPDATE website_theme_designs SET offer_key = UUID() WHERE offer_key IS NULL');
+			// Per player: follow the seasons always, never, or when asked (with the answer to the latest offer).
+			await create(db, 'website_user_designs', `user_id INT UNSIGNED NOT NULL PRIMARY KEY, mode VARCHAR(10) NOT NULL DEFAULT 'ask',
+				offer_key CHAR(36) NULL, answer VARCHAR(10) NULL, updated_at TIMESTAMP NULL`);
+		}
+	},
+	{
+		id: 34,
+		name: 'changelog',
+		// Replaced by 35: these names could be the old Prime site's own changelog tables.
+		up: async () => {}
+	},
+	{
+		id: 35,
+		name: 'changelog tables of our own',
+		up: async (db) => {
+			// The hotel's releases (version, title, summary, area, status, date) and their changes, kept in the housekeeping.
+			await create(db, 'octane_cms_changelog_releases', `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, version VARCHAR(40) NOT NULL UNIQUE,
+				title VARCHAR(150) NOT NULL, summary VARCHAR(1000) NULL, area VARCHAR(60) NOT NULL DEFAULT 'Website',
+				status VARCHAR(30) NOT NULL DEFAULT 'stable', released_on DATE NOT NULL, published TINYINT(1) NOT NULL DEFAULT 0,
+				${stamps}, INDEX octane_cms_changelog_releases_list (published, released_on)`);
+			await create(db, 'octane_cms_changelog_entries', `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, release_id BIGINT UNSIGNED NOT NULL,
+				type VARCHAR(30) NOT NULL DEFAULT 'feature', title VARCHAR(150) NOT NULL, body VARCHAR(2000) NULL, position INT NOT NULL DEFAULT 0,
+				INDEX octane_cms_changelog_entries_release (release_id, position), INDEX octane_cms_changelog_entries_type (type)`);
+
+			// A hotel that ran the first version (34) has its releases under the website_ names: moved here when those
+			// tables have exactly our columns (an old site's tables of that name are left alone).
+			const ours = async (table: string, columns: string[]) => {
+				const found = await sql<{ name: string }>`SELECT column_name AS name FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ${table}`.execute(db);
+				const names = found.rows.map((row) => row.name.toLowerCase());
+				return names.length === columns.length + 1 && columns.every((column) => names.includes(column));
+			};
+			if (
+				(await ours('website_changelog_releases', ['version', 'title', 'summary', 'area', 'status', 'released_on', 'published', 'created_at', 'updated_at'])) &&
+				(await ours('website_changelog_entries', ['release_id', 'type', 'title', 'body', 'position']))
+			) {
+				await run(db, `INSERT IGNORE INTO octane_cms_changelog_releases (id, version, title, summary, area, status, released_on, published, created_at, updated_at)
+					SELECT id, version, title, summary, area, status, released_on, published, created_at, updated_at FROM website_changelog_releases`);
+				await run(db, `INSERT IGNORE INTO octane_cms_changelog_entries (id, release_id, type, title, body, position)
+					SELECT id, release_id, type, title, body, position FROM website_changelog_entries`);
+				await run(db, 'DROP TABLE website_changelog_entries');
+				await run(db, 'DROP TABLE website_changelog_releases');
+			}
+		}
 	}
 ];
 

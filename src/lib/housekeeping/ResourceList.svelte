@@ -15,8 +15,9 @@
 			columns: { name: string; label: string; type: string; options: { value: string; label: string }[] | null }[];
 			rows: Record<string, Cell>[];
 			locale: string;
+			generate?: number | null;
 		};
-		form: { success?: string; error?: string } | null;
+		form: { success?: string; error?: string; generated?: string[] } | null;
 	}
 
 	let { data, form }: Props = $props();
@@ -36,6 +37,24 @@
 	{#snippet actions()}<a href={`${base}/new`} class="hk-btn hk-btn-primary"><Icon name="plus" />{t()('Add')}</a>{/snippet}
 </PageHead>
 <Flash success={form?.success ?? null} error={form?.error ?? null} />
+
+{#if data.generate}
+	<Panel title={t()('Generate')}>
+		<form method="POST" action="?/generate" use:enhance class="flex flex-wrap items-end gap-3">
+			<label class="hk-field">
+				<span class="hk-label">{t()('How many?')}</span>
+				<input name="count" type="number" min="1" max={data.generate} value="10" required class="hk-input w-28" />
+			</label>
+			<button class="hk-btn hk-btn-primary"><Icon name="plus" />{t()('Generate')}</button>
+		</form>
+		{#if form?.generated?.length}
+			<label class="hk-field mt-4">
+				<span class="hk-label">{t()('New codes (copy them now)')}</span>
+				<textarea readonly rows={Math.min(10, form.generated.length)} class="hk-input hk-mono" onfocus={(event) => event.currentTarget.select()}>{form.generated.join('\n')}</textarea>
+			</label>
+		{/if}
+	</Panel>
+{/if}
 
 <Panel title={t()(data.resource.title)} flush>
 	{#if data.rows.length === 0}

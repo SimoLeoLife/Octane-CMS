@@ -1,3 +1,4 @@
+import { CATEGORY_SLUG } from '../articleCategories';
 import { randomBytes } from 'node:crypto';
 import { sql } from 'kysely';
 import { db } from '../database';
@@ -7,6 +8,9 @@ import { HOME_CURRENCIES } from '../homes';
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 /** A random code of easily read characters (no 0/O or 1/I), equally likely each. */
 const randomCode = (length: number): string => [...randomBytes(length)].map((byte) => CODE_ALPHABET[byte % CODE_ALPHABET.length]).join('');
+
+/** A beta code: HABBO-BETA-XXXX-XXXX (two groups of 4 easily read letters and digits, 32^8 possibilities). */
+export const betaCode = (): string => `HABBO-BETA-${randomCode(4)}-${randomCode(4)}`;
 
 /**
  * The housekeeping's simple tables, described once: one editor (list, add, edit, remove) serves them all. Each
@@ -32,7 +36,7 @@ export interface Field {
 
 export interface Resource {
 	key: string;
-	section: 'community' | 'security' | 'shop' | 'homes';
+	section: 'community' | 'security' | 'shop' | 'homes' | 'themes';
 	table: string;
 	title: string;
 	singular: string;
@@ -45,6 +49,8 @@ export interface Resource {
 	check?: (values: Values) => Record<string, string>;
 	/** Runs after a row is deleted (rows elsewhere that point at it). */
 	onDelete?: (id: number) => Promise<void>;
+	/** A "generate" button on the list: makes `max` or fewer new rows at once, `field` filled by `make` (unique codes). */
+	generator?: { field: string; make: () => string; max: number };
 }
 
 const ranks = async () => (await db().selectFrom('permissions').select(['id', 'rank_name']).orderBy('id').execute()).map((rank) => ({ value: String(rank.id), label: `${rank.id} - ${rank.rank_name}` }));
@@ -184,6 +190,27 @@ export const RESOURCES: Resource[] = [
 		]
 	},
 	{
+		key: 'article-categories',
+		section: 'community',
+		table: 'website_article_categories',
+		title: 'Article categories',
+		singular: 'article category',
+		orderBy: 'position',
+		timestamps: true,
+		list: ['name', 'slug', 'color', 'position'],
+		fields: [
+			{ name: 'name', label: 'Name', type: 'text', required: true, max: 50 },
+			{ name: 'slug', label: 'Address', type: 'text', required: true, max: 60, pattern: CATEGORY_SLUG, patternHint: 'Lower case letters, digits and dashes (updates, events).', help: 'The news page filters with it: /community/articles?category=updates' },
+			{ name: 'description', label: 'Description', type: 'textarea', max: 255, help: 'Shown on the news page when this category is chosen.' },
+			{ name: 'color', label: 'Colour', type: 'color', required: true },
+			{ name: 'position', label: 'Position', type: 'number', min: 0, max: 1000, help: 'Lower comes first.' }
+		],
+		onDelete: async (id) => {
+			// Its articles stay, without a category.
+			await db().updateTable('website_articles').set({ category_id: null }).where('category_id', '=', id).execute();
+		}
+	},
+	{
 		key: 'article-tags',
 		section: 'community',
 		table: 'tags',
@@ -234,7 +261,18 @@ export const RESOURCES: Resource[] = [
 		orderBy: 'id',
 		timestamps: true,
 		list: ['code', 'user_id'],
-		fields: [{ name: 'code', label: 'Code', type: 'text', required: true, max: 255, pattern: /^[A-Za-z0-9_-]{4,255}$/, patternHint: 'At least 4 letters, digits, - or _.' }]
+		generator: { field: 'code', make: betaCode, max: 100 },
+		fields: [
+			{ name: 'code', label: 'Code', type: 'text', required: true, max: 255, pattern: /^[A-Za-z0-9_-]{4,255}$/, patternHint: 'At least 4 letters, digits, - or _.', initial: betaCode },
+			{
+				name: 'user_id',
+				label: 'Player ID',
+				type: 'number',
+				min: 1,
+				max: 2147483647,
+				help: 'Empty: the code is free to use (at sign-up, or on the maintenance page). A player ID: that player holds the code and may log in during maintenance (setting maintenance_beta_access).'
+			}
+		]
 	},
 	{
 		key: 'categories',

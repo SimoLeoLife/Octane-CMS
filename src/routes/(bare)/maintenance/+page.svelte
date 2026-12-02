@@ -1,8 +1,8 @@
 <script lang="ts">
 	import Page from '#theme/pages/Maintenance.svelte';
-	import type { PageData } from './$types';
+	import type { ActionData, PageData } from './$types';
 
-	let { data }: { data: PageData } = $props();
+	let { data, form }: { data: PageData; form: ActionData } = $props();
 </script>
 
-<Page {data} />
+<Page {data} {form} />

@@ -5,8 +5,10 @@
 export interface AccessFacts {
 	path: string;
 	method: string;
-	user: { rank: number; twoFactorEnabled: boolean } | null;
-	maintenance: { enabled: boolean; minRank: number };
+	/** betaAccess: the account holds a claimed beta code (only looked up while maintenance is on). */
+	user: { rank: number; twoFactorEnabled: boolean; betaAccess?: boolean } | null;
+	/** betaAccess: beta code holders may use the site during maintenance (setting maintenance_beta_access). */
+	maintenance: { enabled: boolean; minRank: number; betaAccess?: boolean };
 	banned: { ip: boolean; account: boolean };
 	staffTwoFactor: { required: boolean; minRank: number };
 }
@@ -32,8 +34,9 @@ export const decideAccess = (facts: AccessFacts): AccessDecision => {
 
 	if (always(path)) return allow;
 
-	// Maintenance: staff of min_maintenance_login_rank and up pass; the login steps stay open so they can sign in.
-	const staffPasses = user !== null && user.rank >= facts.maintenance.minRank;
+	// Maintenance: staff of min_maintenance_login_rank and up pass, and beta testers (an account holding a beta code)
+	// when the hotel lets them; the login steps stay open so they can sign in.
+	const staffPasses = user !== null && (user.rank >= facts.maintenance.minRank || (facts.maintenance.betaAccess === true && user.betaAccess === true));
 	// Signing in with Google / Facebook / Apple is a login step too; picking a name for a new account is not.
 	const loginStep = path === '/login' || path === '/two-factor-challenge' || (path.startsWith('/auth/') && path !== '/auth/complete');
 

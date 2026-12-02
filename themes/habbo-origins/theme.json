@@ -136,6 +136,13 @@
 			"type": "image",
 			"default": "/themes/habbo-origins/today-paper.png",
 			"help": "The paper of the news block (241 x 58: title and dotted bar on top, torn edge at the bottom; it is stretched by its middle)."
+		},
+		{
+			"key": "changelog",
+			"label": "Changelog",
+			"type": "toggle",
+			"default": "0",
+			"help": "The /changelog page with the releases kept in the housekeeping (Community → Changelog). Off: the page is not there and its menu link is hidden."
 		}
 	]
 }
