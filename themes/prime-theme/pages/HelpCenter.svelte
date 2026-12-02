@@ -109,6 +109,7 @@
 							name="q"
 							placeholder={t('Search for help articles, rules or topics...')}
 							autocomplete="off"
+							role="combobox"
 							aria-autocomplete="list"
 							aria-controls="horizon-search-results"
 							aria-expanded={searchOpen && query.trim().length >= 2}
