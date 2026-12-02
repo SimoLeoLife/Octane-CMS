@@ -1115,5 +1115,8 @@
     "Leave the hotel first: payments are checked against your saved balance.": "Lämna hotellet först: betalningar kontrolleras mot ditt sparade saldo.",
     "This ticket has reached the maximum number of replies. Please open a new ticket.": "Det här ärendet har nått max antal svar. Öppna ett nytt ärende.",
     "You already have :count open tickets. Please wait until staff have answered them.": "Du har redan :count öppna ärenden. Vänta tills personalen har svarat på dem.",
-    "You already have :count badges waiting for staff. Please wait until they are checked.": "Du har redan :count emblem som väntar på personalen. Vänta tills de har kontrollerats."
+    "You already have :count badges waiting for staff. Please wait until they are checked.": "Du har redan :count emblem som väntar på personalen. Vänta tills de har kontrollerats.",
+    "You can own at most :max home items.": "Du kan äga högst :max hem-saker.",
+    "This voucher has already been used from your internet connection.": "Den här kupongen har redan använts från din internetanslutning.",
+    "Your balance cannot hold this voucher. Spend some of it first.": "Ditt saldo kan inte rymma den här kupongen. Använd en del av det först."
 }

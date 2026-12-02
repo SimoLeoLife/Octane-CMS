@@ -469,6 +469,26 @@ export const MIGRATIONS: Migration[] = [
 			await sql`INSERT IGNORE INTO website_settings (\`key\`, \`value\`, \`comment\`)
 				VALUES ('leaderboard_show_staff', '0', '1 = staff (min_staff_rank and up) are on the leaderboards too')`.execute(db);
 		}
+	},
+	{
+		id: 25,
+		name: 'two-factor attempts',
+		up: async (db) => {
+			// Per player: the last accepted code's time step (a code works once) and the wrong codes in the current
+			// window, kept in the database so a restart does not reset them.
+			await create(db, 'octane_cms_two_factor', `user_id INT NOT NULL PRIMARY KEY, last_step BIGINT NOT NULL DEFAULT -1,
+				failures INT UNSIGNED NOT NULL DEFAULT 0, window_start INT UNSIGNED NOT NULL DEFAULT 0`);
+		}
+	},
+	{
+		id: 26,
+		name: 'voucher addresses',
+		up: async (db) => {
+			// Where a voucher was redeemed, so one person with many accounts gets it once, not once per account.
+			await addColumn(db, 'website_used_shop_vouchers', 'ip_address', 'VARCHAR(64) NULL');
+			const index = await sql<{ n: number }>`SELECT COUNT(*) AS n FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'website_used_shop_vouchers' AND index_name = 'website_used_shop_vouchers_address'`.execute(db);
+			if (Number(index.rows[0]?.n) === 0) await run(db, 'CREATE INDEX website_used_shop_vouchers_address ON website_used_shop_vouchers (voucher_id, ip_address)');
+		}
 	}
 ];
 

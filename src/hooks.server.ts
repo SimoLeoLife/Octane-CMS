@@ -52,6 +52,15 @@ const tooMany = (): Response =>
 		headers: { 'content-type': 'text/plain; charset=utf-8', 'retry-after': '60' }
 	});
 
+/**
+ * A page from PUBLIC_DIR (the game client's index.html is opened with ?sso=<login ticket>): it sends no Referer, so
+ * the ticket in its address never reaches the files and sites it loads, or their logs.
+ */
+const publicFile = (file: Response): Response => {
+	if (file.headers.get('content-type')?.startsWith('text/html')) file.headers.set('referrer-policy', 'no-referrer');
+	return file;
+};
+
 let proxyWarned = false;
 let loopbackWarned = false;
 
@@ -104,7 +113,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 		}
 		if (env.publicDir && !pathname.startsWith('/assets/') && !pathname.startsWith('/storage/') && pathname !== '/habbo-imaging/avatarimage') {
 			const file = await serveAsset(env.publicDir, `/assets${pathname}`);
-			if (file) return file;
+			if (file) return publicFile(file);
 		}
 	}
 
@@ -200,7 +209,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 	if (response.status === 404 && env.publicDir && (event.request.method === 'GET' || event.request.method === 'HEAD')) {
 		const file = await serveAsset(env.publicDir, `/assets${pathname}`);
 
-		if (file) return file;
+		if (file) return publicFile(file);
 	}
 
 	// Browsers that once saw the site over https keep using https (only sent over https itself).

@@ -14,6 +14,15 @@
 	let { values, errors = {}, image = null, tags = [] }: { values: Values; errors?: Record<string, string>; image?: string | null; tags?: { id: number; name: string; color: string }[] } = $props();
 	const t = useTranslator();
 	let preview = $state(false);
+	/** The body as the published article shows it (cleaned on the server), or null while it loads. */
+	let cleaned = $state<string | null>(null);
+	const showPreview = async () => {
+		preview = !preview;
+		if (!preview) return;
+		cleaned = null;
+		const response = await fetch('/housekeeping/articles/preview', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ html: body }) }).catch(() => null);
+		cleaned = response?.ok ? ((await response.json()) as { html: string }).html : '';
+	};
 	let body = $state('');
 	$effect(() => {
 		body = values.full_story;
@@ -40,12 +49,12 @@
 	<div class="hk-field">
 		<div class="flex items-center justify-between">
 			<label for="full_story" class="hk-label">{t()('Article')} <span class="hk-help font-normal">HTML</span></label>
-			<button type="button" class="hk-btn hk-btn-sm" onclick={() => (preview = !preview)}>{preview ? t()('Edit') : t()('Preview')}</button>
+			<button type="button" class="hk-btn hk-btn-sm" onclick={showPreview}>{preview ? t()('Edit') : t()('Preview')}</button>
 		</div>
 		<textarea id="full_story" name="full_story" bind:value={body} rows="16" class={['hk-input hk-mono', preview && 'hidden']}></textarea>
 		{#if preview}
 			<!-- Preview only; the server cleans the HTML again when it is saved and when it is shown. -->
-			<div class="prose max-w-none rounded-lg border p-4 dark:prose-invert" style="border-color: var(--hk-border)">{@html body.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/\son\w+\s*=/gi, ' data-x=')}</div>
+			<div class="prose max-w-none rounded-lg border p-4 dark:prose-invert" style="border-color: var(--hk-border)">{#if cleaned === null}…{:else}{@html cleaned}{/if}</div>
 		{/if}
 		{#if errors.full_story}<span class="hk-error">{errors.full_story}</span>{/if}
 	</div>

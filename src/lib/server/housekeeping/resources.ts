@@ -1,7 +1,12 @@
+import { randomBytes } from 'node:crypto';
 import { sql } from 'kysely';
 import { db } from '../database';
 import { checkTypeValue, ITEM_TYPES } from '../shop';
 import { HOME_CURRENCIES } from '../homes';
+
+const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+/** A random code of easily read characters (no 0/O or 1/I), equally likely each. */
+const randomCode = (length: number): string => [...randomBytes(length)].map((byte) => CODE_ALPHABET[byte % CODE_ALPHABET.length]).join('');
 
 /**
  * The housekeeping's simple tables, described once: one editor (list, add, edit, remove) serves them all. Each
@@ -21,6 +26,8 @@ export interface Field {
 	/** For select: the choices, read when the form is shown and checked again when it is saved. */
 	options?: () => Promise<{ value: string; label: string }[]>;
 	help?: string;
+	/** The value a new row's form starts with (a random voucher code). */
+	initial?: () => string;
 }
 
 export interface Resource {
@@ -317,7 +324,8 @@ export const RESOURCES: Resource[] = [
 		timestamps: true,
 		list: ['code', 'amount', 'use_count', 'max_uses', 'expires_at'],
 		fields: [
-			{ name: 'code', label: 'Code', type: 'text', required: true, max: 255, pattern: /^[A-Za-z0-9_-]{4,255}$/, patternHint: 'At least 4 letters, digits, - or _.' },
+			// A new voucher starts with a random 16-character code (about 95 bits): nobody guesses that one.
+			{ name: 'code', label: 'Code', type: 'text', required: true, max: 255, pattern: /^[A-Za-z0-9_-]{4,255}$/, patternHint: 'At least 4 letters, digits, - or _.', initial: () => randomCode(16) },
 			{ name: 'amount', label: 'Adds to the balance (cents)', type: 'number', required: true, min: 1, max: 100000000 },
 			{ name: 'max_uses', label: 'Uses in total', type: 'number', required: true, min: 1, max: 1000000 },
 			{ name: 'use_count', label: 'Used so far', type: 'number', min: 0, max: 1000000 },
@@ -470,4 +478,4 @@ export const deleteRow = async (item: Resource, id: number): Promise<void> => {
 
 /** Field definitions without their functions, with the select options read now (for the page). */
 export const formFields = async (item: Resource) =>
-	Promise.all(item.fields.map(async ({ options, pattern, ...field }) => ({ ...field, options: options ? await options() : null })));
+	Promise.all(item.fields.map(async ({ options, pattern, initial, ...field }) => ({ ...field, options: options ? await options() : null })));

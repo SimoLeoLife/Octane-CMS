@@ -400,8 +400,11 @@
 	gap: 10px;
 }
 
-.hb-social a {
+.hb-social :is(a, button) {
 	position: relative;
+	width: 100%;
+	font-family: inherit;
+	cursor: pointer;
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -416,18 +419,18 @@
 	transition: background-color 0.15s;
 }
 
-.hb-social a:hover {
+.hb-social :is(a, button):hover {
 	background: #4a94f2;
 }
 
-.hb-social a.hb-apple {
+.hb-social :is(a, button).hb-apple {
 	background: #fff;
 	color: #111;
 	border-color: #fff;
 	font-size: 14px;
 }
 
-.hb-social a.hb-apple:hover {
+.hb-social :is(a, button).hb-apple:hover {
 	background: #eef2f6;
 }
 
@@ -441,7 +444,7 @@
 	background: #fff;
 }
 
-.hb-social a.hb-apple svg {
+.hb-social :is(a, button).hb-apple svg {
 	background: transparent;
 }
 
@@ -3244,11 +3247,11 @@
 }
 
 /* Sign-in buttons keep their own text colour inside a box. */
-.hb-box-flow .hb-social a {
+.hb-box-flow .hb-social :is(a, button) {
 	color: #fff;
 }
 
-.hb-box-flow .hb-social a.hb-apple {
+.hb-box-flow .hb-social :is(a, button).hb-apple {
 	color: #111;
 }
 

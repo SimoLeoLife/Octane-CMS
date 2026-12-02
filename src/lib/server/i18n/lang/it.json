@@ -1116,5 +1116,8 @@
     "Leave the hotel first: payments are checked against your saved balance.": "Esci prima dall'hotel: i pagamenti vengono controllati sul tuo saldo salvato.",
     "This ticket has reached the maximum number of replies. Please open a new ticket.": "Questo ticket ha raggiunto il numero massimo di risposte. Apri un nuovo ticket.",
     "You already have :count open tickets. Please wait until staff have answered them.": "Hai già :count ticket aperti. Attendi che lo staff risponda.",
-    "You already have :count badges waiting for staff. Please wait until they are checked.": "Hai già :count distintivi in attesa dello staff. Attendi che vengano controllati."
+    "You already have :count badges waiting for staff. Please wait until they are checked.": "Hai già :count distintivi in attesa dello staff. Attendi che vengano controllati.",
+    "You can own at most :max home items.": "Puoi possedere al massimo :max oggetti della home.",
+    "This voucher has already been used from your internet connection.": "Questo voucher è già stato usato dalla tua connessione internet.",
+    "Your balance cannot hold this voucher. Spend some of it first.": "Il tuo saldo non può contenere questo voucher. Spendine prima una parte."
 }

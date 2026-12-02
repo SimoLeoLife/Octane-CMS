@@ -61,7 +61,7 @@ export const voucherAction = async (event: RequestEvent) => {
 	const code = String((await event.request.formData()).get('code') ?? '').trim().slice(0, 255);
 
 	try {
-		const amount = await redeemVoucher(user.id, code);
+		const amount = await redeemVoucher(user.id, code, ipBucket(clientIp(event)).slice(0, 64));
 		return { success: t('Your balance has been increased by :amount', { amount: money(amount, event.locals.locale) }) };
 	} catch (failure) {
 		if (failure instanceof ShopError) {

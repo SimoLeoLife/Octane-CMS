@@ -322,8 +322,15 @@ export const shopHistory = async (userId: number): Promise<HistoryEntry[]> => {
 
 // ---------------------------------------------------------------- vouchers
 
-/** Adds the voucher's amount to the balance; each player uses a voucher once, max_uses in total, until it expires. */
-export const redeemVoucher = async (userId: number, code: string): Promise<number> =>
+/** The most a shop balance may hold (the column is a signed INT of cents). */
+const MAX_BALANCE_CENTS = 2_000_000_000;
+
+/**
+ * Adds the voucher's amount to the balance; each player uses a voucher once, max_uses in total, until it expires.
+ * One use per voucher per internet connection too (`network`: an IPv4 address or an IPv6 /64), so one person with
+ * many accounts gets it once. The voucher row stays locked until the end, so two redemptions never both pass.
+ */
+export const redeemVoucher = async (userId: number, code: string, network: string): Promise<number> =>
 	db()
 		.transaction()
 		.execute(async (trx) => {
@@ -336,8 +343,16 @@ export const redeemVoucher = async (userId: number, code: string): Promise<numbe
 			const used = await trx.selectFrom('website_used_shop_vouchers').select('id').where('user_id', '=', userId).where('voucher_id', '=', voucher.id).executeTakeFirst();
 			if (used) throw new ShopError('You can only use each shop voucher once');
 
+			if (network && (await trx.selectFrom('website_used_shop_vouchers').select('id').where('voucher_id', '=', voucher.id).where('ip_address', '=', network).executeTakeFirst())) {
+				throw new ShopError('This voucher has already been used from your internet connection.');
+			}
+
+			const me = await trx.selectFrom('users').select('website_balance').where('id', '=', userId).forUpdate().executeTakeFirst();
+			if (!me) throw new ShopError('No active voucher with the given code was found');
+			if (Number(me.website_balance) + Number(voucher.amount) > MAX_BALANCE_CENTS) throw new ShopError('Your balance cannot hold this voucher. Spend some of it first.');
+
 			const stamp = new Date();
-			await trx.insertInto('website_used_shop_vouchers').values({ user_id: userId, voucher_id: voucher.id, created_at: stamp, updated_at: stamp }).execute();
+			await trx.insertInto('website_used_shop_vouchers').values({ user_id: userId, voucher_id: voucher.id, ip_address: network || null, created_at: stamp, updated_at: stamp }).execute();
 			await trx.updateTable('users').set((eb) => ({ website_balance: eb('website_balance', '+', Number(voucher.amount)) })).where('id', '=', userId).execute();
 			await trx.updateTable('website_shop_vouchers').set((eb) => ({ use_count: eb('use_count', '+', 1) })).where('id', '=', voucher.id).execute();
 

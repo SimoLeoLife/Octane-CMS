@@ -1,6 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { clearPendingTwoFactor, completeLogin, pendingTwoFactor } from '#lib/server/auth/login.ts';
-import { verifyTwoFactor } from '#lib/server/auth/twoFactor.ts';
+import { twoFactorWait, verifyTwoFactor } from '#lib/server/auth/twoFactor.ts';
 import { translate } from '#lib/server/i18n/translate.ts';
 import { hit } from '#lib/server/ratelimit.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -17,8 +17,14 @@ export const actions: Actions = {
 
 		if (userId === null) redirect(303, '/');
 
-		if (!hit(`two-factor:${userId}`, 5, 60_000) || !hit(`two-factor-hour:${userId}`, 20, 3_600_000)) {
+		if (!hit(`two-factor:${userId}`, 5, 60_000)) {
 			return fail(429, { error: t('Too many attempts. Please wait a minute and try again.') });
+		}
+
+		// Ten wrong codes in 15 minutes, counted in the database (a restart does not reset them).
+		const wait = await twoFactorWait(userId);
+		if (wait > 0) {
+			return fail(429, { error: translate(event.locals.locale, 'Too many login attempts. Please try again in :seconds seconds.', { seconds: wait }) });
 		}
 
 		const form = await event.request.formData();
