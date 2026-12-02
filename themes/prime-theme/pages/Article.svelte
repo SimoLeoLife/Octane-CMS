@@ -16,6 +16,8 @@
 	const t = $derived(translate());
 	const hotel = $derived(data.site.hotelName);
 	const article = $derived(data.article);
+	/** The short story as text: some hotels wrote HTML in it, which would show as tags here. */
+	const plainShortStory = $derived((article.shortStory ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim());
 	const author = $derived(article.author);
 	const day = (iso: string | null) => formatDate(data.locale, iso);
 
@@ -36,7 +38,7 @@
 
 <svelte:head>
 	<title>{article.title} - {hotel}</title>
-	<meta name="description" content={article.shortStory} />
+	<meta name="description" content={plainShortStory} />
 	{#if article.image}<meta property="og:image" content={newsImage(article.image)} />{/if}
 </svelte:head>
 
@@ -57,7 +59,7 @@
 				<span class="hp-label">{t('News')}</span>
 			{/if}
 			<h1>{displayTitle(article.title)}</h1>
-			<p>{article.shortStory}</p>
+			<p>{plainShortStory}</p>
 			<div class="hp-meta">
 				<span>▣ {day(article.createdAt)}</span>
 				<span>♟ {author?.username ?? '[SYSTEM]'}</span>

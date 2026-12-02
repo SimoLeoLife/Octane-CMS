@@ -54,11 +54,11 @@
 								<span class="hp-rare-card__body">
 									<strong title={rare.name}>{limit(rare.name, 20)}</strong>
 									<span class="hp-rare-card__value hp-rare-card__value--credits">
-										<i><img src="/assets/images/icons/currency/credits.png" alt="" /></i>
+										<i><img src="/themes/prime-theme/images/icons/currency/credits.png" alt="" /></i>
 										<em>{rare.creditValue ?? 0} {t('credits')}</em>
 									</span>
 									<span class="hp-rare-card__value">
-										<i><img src={`/assets/images/icons/currency/${rare.currencyType}.png`} alt="" onerror={(event) => ((event.currentTarget as HTMLImageElement).src = '/assets/images/icons/navigation/shop.png')} /></i>
+										<i><img src={`/themes/prime-theme/images/icons/currency/${rare.currencyType}.png`} alt="" onerror={(event) => ((event.currentTarget as HTMLImageElement).src = '/themes/prime-theme/images/icons/navigation/shop.png')} /></i>
 										<em>{rare.currencyValue ?? 0} {currencyName(rare.currencyType)}</em>
 									</span>
 								</span>

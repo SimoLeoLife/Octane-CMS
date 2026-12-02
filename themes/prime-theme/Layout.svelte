@@ -36,7 +36,7 @@
 	const context = $derived(
 		[
 			path === '/' && 'hp-index-context',
-			is('/register') && 'hp-register-context',
+			(is('/register') || path === '/auth/complete') && 'hp-register-context',
 			path === '/two-factor-challenge' && 'hp-two-factor-context',
 			path === '/user/me' && 'hp-home-context',
 			is('/user/settings') && 'hp-settings-context',

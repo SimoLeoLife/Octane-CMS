@@ -109,3 +109,53 @@ body:has(.hp-body) {
 		box-shadow: 0 12px 24px rgba(var(--prime-accent-rgb), 0.24), inset 0 1px rgba(255, 255, 255, 0.35);
 	}
 }
+
+/* The CMS cookie banner and its settings window (CookieConsent.svelte) in the Prime glass look. */
+body:has(.hp-body) .occ-banner {
+	background: linear-gradient(180deg, rgba(15, 20, 17, 0.94), rgba(7, 10, 8, 0.96));
+	border-top: 1px solid rgba(var(--prime-accent-rgb, 142, 219, 50), 0.22);
+	box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.5);
+	backdrop-filter: blur(18px);
+	color: #dfe8dd;
+	font-family: Inter, system-ui, sans-serif;
+}
+
+body:has(.hp-body) .occ-dialog {
+	background: #0d120f;
+	color: #dfe8dd;
+	border: 1px solid rgba(255, 255, 255, 0.09);
+	border-radius: 20px;
+	font-family: Inter, system-ui, sans-serif;
+}
+
+body:has(.hp-body) .occ-head,
+body:has(.hp-body) .occ-foot {
+	border-color: rgba(255, 255, 255, 0.08);
+}
+
+body:has(.hp-body) .occ-btn {
+	border: 1px solid rgba(255, 255, 255, 0.12);
+	border-radius: 12px;
+	background: rgba(255, 255, 255, 0.06);
+	color: #fff;
+	font-weight: 800;
+}
+
+body:has(.hp-body) .occ-btn:hover {
+	background: rgba(255, 255, 255, 0.1);
+}
+
+body:has(.hp-body) .occ-btn-main {
+	border-color: rgba(var(--prime-accent-rgb, 142, 219, 50), 0.65);
+	background: linear-gradient(135deg, var(--prime-accent-hover, #a6e65a), var(--prime-accent, #8edb32));
+	color: #071005;
+}
+
+body:has(.hp-body) .occ-btn-plain {
+	border-color: transparent;
+	background: none;
+}
+
+body:has(.hp-body) .occ-link {
+	color: var(--prime-accent-hover, #a6e65a);
+}

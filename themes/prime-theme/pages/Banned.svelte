@@ -74,7 +74,7 @@
 				{/if}
 				<div class="hp-two-factor__form-footer">
 					<a href="/help-center">{t('Help center')}</a>
-					<img src="/assets/images/angry_frank.png" alt="" class="hp-banned__frank" />
+					<img src="/themes/prime-theme/images/angry_frank.png" alt="" class="hp-banned__frank" />
 				</div>
 			</div>
 		</div>

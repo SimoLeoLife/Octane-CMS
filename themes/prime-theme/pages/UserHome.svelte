@@ -232,7 +232,7 @@
 		['-1', 'Credits', '/themes/prime-theme/images/icons/currency/credits.png'],
 		['0', 'Duckets', '/themes/prime-theme/images/icons/currency/duckets.png'],
 		['5', 'Diamonds', '/themes/prime-theme/images/icons/currency/diamonds.png'],
-		['101', 'Points', '/assets/images/icons/currency/diamonds.png']
+		['101', 'Points', '/themes/prime-theme/images/icons/currency/diamonds.png']
 	];
 	const currency = (type: number) => currencies.find(([key]) => key === String(type)) ?? currencies[0];
 	const once = (item: HomeShopItem) => item.type === 'b' || item.type === 'w';

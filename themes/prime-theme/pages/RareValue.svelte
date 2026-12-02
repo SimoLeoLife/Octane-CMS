@@ -35,8 +35,8 @@
 			</div>
 		</div>
 		<div class="hp-page-header__actions hp-rare-values">
-			<span class="hp-rare-value hp-rare-value--credits"><img src="/assets/images/icons/currency/credits.png" alt="" /> {value.creditValue ?? 0} {t('credits')}</span>
-			<span class="hp-rare-value"><img src={`/assets/images/icons/currency/${value.currencyType}.png`} alt="" onerror={(event) => ((event.currentTarget as HTMLImageElement).src = '/assets/images/icons/navigation/shop.png')} /> {value.currencyValue ?? 0} {currencyName(value.currencyType)}</span>
+			<span class="hp-rare-value hp-rare-value--credits"><img src="/themes/prime-theme/images/icons/currency/credits.png" alt="" /> {value.creditValue ?? 0} {t('credits')}</span>
+			<span class="hp-rare-value"><img src={`/themes/prime-theme/images/icons/currency/${value.currencyType}.png`} alt="" onerror={(event) => ((event.currentTarget as HTMLImageElement).src = '/themes/prime-theme/images/icons/navigation/shop.png')} /> {value.currencyValue ?? 0} {currencyName(value.currencyType)}</span>
 		</div>
 	</header>
 
@@ -57,7 +57,7 @@
 						<span class="hp-holder__avatar"><img src={`${data.site.avatarImager}${holder.look}&headonly=1&direction=2&head_direction=2`} alt="" loading="lazy" /></span>
 						<span class="hp-holder__body">
 							<strong>{holder.username}</strong>
-							<span class="hp-holder__count"><i><img src="/assets/images/icons/amount.png" alt="" /></i><em>{number(holder.count)} {t('owned')}</em></span>
+							<span class="hp-holder__count"><i><img src="/themes/prime-theme/images/icons/amount.png" alt="" /></i><em>{number(holder.count)} {t('owned')}</em></span>
 						</span>
 					</a>
 				{/each}
