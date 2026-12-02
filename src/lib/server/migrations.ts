@@ -605,15 +605,40 @@ export const MIGRATIONS: Migration[] = [
 	{
 		id: 34,
 		name: 'changelog',
+		// Replaced by 35: these names could be the old Prime site's own changelog tables.
+		up: async () => {}
+	},
+	{
+		id: 35,
+		name: 'changelog tables of our own',
 		up: async (db) => {
 			// The hotel's releases (version, title, summary, area, status, date) and their changes, kept in the housekeeping.
-			await create(db, 'website_changelog_releases', `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, version VARCHAR(40) NOT NULL UNIQUE,
+			await create(db, 'octane_cms_changelog_releases', `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, version VARCHAR(40) NOT NULL UNIQUE,
 				title VARCHAR(150) NOT NULL, summary VARCHAR(1000) NULL, area VARCHAR(60) NOT NULL DEFAULT 'Website',
 				status VARCHAR(30) NOT NULL DEFAULT 'stable', released_on DATE NOT NULL, published TINYINT(1) NOT NULL DEFAULT 0,
-				${stamps}, INDEX website_changelog_releases_list (published, released_on)`);
-			await create(db, 'website_changelog_entries', `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, release_id BIGINT UNSIGNED NOT NULL,
+				${stamps}, INDEX octane_cms_changelog_releases_list (published, released_on)`);
+			await create(db, 'octane_cms_changelog_entries', `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, release_id BIGINT UNSIGNED NOT NULL,
 				type VARCHAR(30) NOT NULL DEFAULT 'feature', title VARCHAR(150) NOT NULL, body VARCHAR(2000) NULL, position INT NOT NULL DEFAULT 0,
-				INDEX website_changelog_entries_release (release_id, position), INDEX website_changelog_entries_type (type)`);
+				INDEX octane_cms_changelog_entries_release (release_id, position), INDEX octane_cms_changelog_entries_type (type)`);
+
+			// A hotel that ran the first version (34) has its releases under the website_ names: moved here when those
+			// tables have exactly our columns (an old site's tables of that name are left alone).
+			const ours = async (table: string, columns: string[]) => {
+				const found = await sql<{ name: string }>`SELECT column_name AS name FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ${table}`.execute(db);
+				const names = found.rows.map((row) => row.name.toLowerCase());
+				return names.length === columns.length + 1 && columns.every((column) => names.includes(column));
+			};
+			if (
+				(await ours('website_changelog_releases', ['version', 'title', 'summary', 'area', 'status', 'released_on', 'published', 'created_at', 'updated_at'])) &&
+				(await ours('website_changelog_entries', ['release_id', 'type', 'title', 'body', 'position']))
+			) {
+				await run(db, `INSERT IGNORE INTO octane_cms_changelog_releases (id, version, title, summary, area, status, released_on, published, created_at, updated_at)
+					SELECT id, version, title, summary, area, status, released_on, published, created_at, updated_at FROM website_changelog_releases`);
+				await run(db, `INSERT IGNORE INTO octane_cms_changelog_entries (id, release_id, type, title, body, position)
+					SELECT id, release_id, type, title, body, position FROM website_changelog_entries`);
+				await run(db, 'DROP TABLE website_changelog_entries');
+				await run(db, 'DROP TABLE website_changelog_releases');
+			}
 		}
 	}
 ];

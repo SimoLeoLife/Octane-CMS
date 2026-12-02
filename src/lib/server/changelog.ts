@@ -40,17 +40,17 @@ const day = (value: Date | string) => (value instanceof Date ? `${value.getFullY
 export const changelogOverview = () =>
 	memo('changelog-overview', 60_000, async () => {
 		const [areas, types, current] = await Promise.all([
-			sql<{ area: string; n: number }>`SELECT area, COUNT(*) AS n FROM website_changelog_releases WHERE published = 1 GROUP BY area ORDER BY area`
+			sql<{ area: string; n: number }>`SELECT area, COUNT(*) AS n FROM octane_cms_changelog_releases WHERE published = 1 GROUP BY area ORDER BY area`
 				.execute(db())
 				.then((result) => result.rows)
 				.catch(() => []),
 			sql<{ type: string; n: number }>`
-				SELECT e.type, COUNT(*) AS n FROM website_changelog_entries e INNER JOIN website_changelog_releases r ON r.id = e.release_id AND r.published = 1
+				SELECT e.type, COUNT(*) AS n FROM octane_cms_changelog_entries e INNER JOIN octane_cms_changelog_releases r ON r.id = e.release_id AND r.published = 1
 				GROUP BY e.type ORDER BY e.type`
 				.execute(db())
 				.then((result) => result.rows)
 				.catch(() => []),
-			db().selectFrom('website_changelog_releases').select('id').where('published', '=', 1).orderBy('released_on', 'desc').orderBy('id', 'desc').executeTakeFirst().catch(() => undefined)
+			db().selectFrom('octane_cms_changelog_releases').select('id').where('published', '=', 1).orderBy('released_on', 'desc').orderBy('id', 'desc').executeTakeFirst().catch(() => undefined)
 		]);
 		const areaList = areas.map((row) => ({ name: row.area, slug: areaSlug(row.area), count: Number(row.n) }));
 		const typeList = types.map((row) => ({ type: row.type, count: Number(row.n) }));
@@ -75,13 +75,13 @@ export interface ChangelogFilter {
 
 /** A page of published releases (newest first) with their changes, for the filter. */
 export const changelogPage = async (filter: ChangelogFilter, areaNames: { name: string; slug: string }[], perPage = 10) => {
-	let query = db().selectFrom('website_changelog_releases as r').where('r.published', '=', 1);
+	let query = db().selectFrom('octane_cms_changelog_releases as r').where('r.published', '=', 1);
 
 	const area = filter.area ? areaNames.find((each) => each.slug === filter.area) : null;
 	if (area) query = query.where('r.area', '=', area.name);
 	if (filter.type) {
 		const type = filter.type;
-		query = query.where('r.id', 'in', db().selectFrom('website_changelog_entries').select('release_id').where('type', '=', type));
+		query = query.where('r.id', 'in', db().selectFrom('octane_cms_changelog_entries').select('release_id').where('type', '=', type));
 	}
 	if (filter.search) {
 		const like = `%${filter.search.replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
@@ -90,7 +90,7 @@ export const changelogPage = async (filter: ChangelogFilter, areaNames: { name: 
 				eb('r.version', 'like', like),
 				eb('r.title', 'like', like),
 				eb('r.summary', 'like', like),
-				eb('r.id', 'in', db().selectFrom('website_changelog_entries').select('release_id').where((inner) => inner.or([inner('title', 'like', like), inner('body', 'like', like)])))
+				eb('r.id', 'in', db().selectFrom('octane_cms_changelog_entries').select('release_id').where((inner) => inner.or([inner('title', 'like', like), inner('body', 'like', like)])))
 			])
 		);
 	}
@@ -106,7 +106,7 @@ export const changelogPage = async (filter: ChangelogFilter, areaNames: { name: 
 		.offset((page - 1) * perPage)
 		.execute();
 
-	let entryQuery = db().selectFrom('website_changelog_entries').select(['release_id', 'type', 'title', 'body']).orderBy('position').orderBy('id');
+	let entryQuery = db().selectFrom('octane_cms_changelog_entries').select(['release_id', 'type', 'title', 'body']).orderBy('position').orderBy('id');
 	if (filter.type) entryQuery = entryQuery.where('type', '=', filter.type);
 	const entries = rows.length ? await entryQuery.where('release_id', 'in', rows.map((row) => row.id)).execute() : [];
 
@@ -133,6 +133,6 @@ export const changelogPage = async (filter: ChangelogFilter, areaNames: { name: 
 /** The newest published release, with its summary (the "current version" card). */
 export const currentRelease = async (id: number | null) => {
 	if (id === null) return null;
-	const row = await db().selectFrom('website_changelog_releases').select(['version', 'title', 'summary', 'status', 'released_on']).where('id', '=', id).executeTakeFirst();
+	const row = await db().selectFrom('octane_cms_changelog_releases').select(['version', 'title', 'summary', 'status', 'released_on']).where('id', '=', id).executeTakeFirst();
 	return row ? { id, version: row.version, title: row.title, summary: row.summary ?? '', status: row.status, releasedOn: day(row.released_on) } : null;
 };

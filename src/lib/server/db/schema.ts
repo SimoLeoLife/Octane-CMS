@@ -701,8 +701,8 @@ export interface Database {
 	website_beta_codes: WebsiteBetaCodesTable;
 	website_theme_designs: WebsiteThemeDesignsTable;
 	website_user_designs: WebsiteUserDesignsTable;
-	website_changelog_releases: WebsiteChangelogReleasesTable;
-	website_changelog_entries: WebsiteChangelogEntriesTable;
+	octane_cms_changelog_releases: WebsiteChangelogReleasesTable;
+	octane_cms_changelog_entries: WebsiteChangelogEntriesTable;
 	website_article_categories: WebsiteArticleCategoriesTable;
 	user_referrals: UserReferralsTable;
 	referrals: ReferralsTable;

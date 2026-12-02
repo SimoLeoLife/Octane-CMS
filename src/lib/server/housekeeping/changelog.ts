@@ -28,14 +28,14 @@ const day = (value: Date) => `${value.getFullYear()}-${String(value.getMonth() +
 export const listReleases = async () =>
 	(
 		await sql<{ id: number; version: string; title: string; area: string; status: string; released_on: Date; published: number; entries: number }>`
-			SELECT r.id, r.version, r.title, r.area, r.status, r.released_on, r.published, (SELECT COUNT(*) FROM website_changelog_entries e WHERE e.release_id = r.id) AS entries
-			FROM website_changelog_releases r ORDER BY r.released_on DESC, r.id DESC LIMIT 1000`.execute(db())
+			SELECT r.id, r.version, r.title, r.area, r.status, r.released_on, r.published, (SELECT COUNT(*) FROM octane_cms_changelog_entries e WHERE e.release_id = r.id) AS entries
+			FROM octane_cms_changelog_releases r ORDER BY r.released_on DESC, r.id DESC LIMIT 1000`.execute(db())
 	).rows.map((row) => ({ ...row, released_on: day(new Date(row.released_on)), published: row.published === 1, entries: Number(row.entries) }));
 
 export const releaseForEdit = async (id: number): Promise<(ReleaseInput & { id: number }) | null> => {
-	const row = await db().selectFrom('website_changelog_releases').selectAll().where('id', '=', id).executeTakeFirst();
+	const row = await db().selectFrom('octane_cms_changelog_releases').selectAll().where('id', '=', id).executeTakeFirst();
 	if (!row) return null;
-	const entries = await db().selectFrom('website_changelog_entries').select(['type', 'title', 'body']).where('release_id', '=', id).orderBy('position').orderBy('id').execute();
+	const entries = await db().selectFrom('octane_cms_changelog_entries').select(['type', 'title', 'body']).where('release_id', '=', id).orderBy('position').orderBy('id').execute();
 	return {
 		id: row.id,
 		version: row.version,
@@ -51,7 +51,7 @@ export const releaseForEdit = async (id: number): Promise<(ReleaseInput & { id: 
 
 /** The areas used so far, for the form's suggestions. */
 export const knownAreas = async () =>
-	(await db().selectFrom('website_changelog_releases').select('area').distinct().orderBy('area').limit(200).execute()).map((row) => row.area);
+	(await db().selectFrom('octane_cms_changelog_releases').select('area').distinct().orderBy('area').limit(200).execute()).map((row) => row.area);
 
 const KEY = /^[a-z0-9-]{2,30}$/;
 
@@ -93,7 +93,7 @@ export const readRelease = (form: FormData): { values: ReleaseInput; errors: Rec
 
 /** Saves a release with its changes (all replaced), in one transaction; 'taken' when another release has the version. */
 export const saveRelease = async (id: number | null, values: ReleaseInput): Promise<number | 'taken'> => {
-	const other = await db().selectFrom('website_changelog_releases').select('id').where('version', '=', values.version).executeTakeFirst();
+	const other = await db().selectFrom('octane_cms_changelog_releases').select('id').where('version', '=', values.version).executeTakeFirst();
 	if (other && other.id !== id) return 'taken';
 
 	return db()
@@ -111,15 +111,15 @@ export const saveRelease = async (id: number | null, values: ReleaseInput): Prom
 			};
 			let releaseId = id;
 			if (releaseId === null) {
-				const result = await trx.insertInto('website_changelog_releases').values({ ...columns, created_at: new Date() }).executeTakeFirstOrThrow();
+				const result = await trx.insertInto('octane_cms_changelog_releases').values({ ...columns, created_at: new Date() }).executeTakeFirstOrThrow();
 				releaseId = Number(result.insertId);
 			} else {
-				await trx.updateTable('website_changelog_releases').set(columns).where('id', '=', releaseId).execute();
-				await trx.deleteFrom('website_changelog_entries').where('release_id', '=', releaseId).execute();
+				await trx.updateTable('octane_cms_changelog_releases').set(columns).where('id', '=', releaseId).execute();
+				await trx.deleteFrom('octane_cms_changelog_entries').where('release_id', '=', releaseId).execute();
 			}
 			if (values.entries.length) {
 				await trx
-					.insertInto('website_changelog_entries')
+					.insertInto('octane_cms_changelog_entries')
 					.values(values.entries.map((entry, position) => ({ release_id: releaseId!, type: entry.type, title: entry.title, body: entry.body || null, position })))
 					.execute();
 			}
@@ -131,6 +131,6 @@ export const deleteRelease = (id: number) =>
 	db()
 		.transaction()
 		.execute(async (trx) => {
-			await trx.deleteFrom('website_changelog_entries').where('release_id', '=', id).execute();
-			await trx.deleteFrom('website_changelog_releases').where('id', '=', id).execute();
+			await trx.deleteFrom('octane_cms_changelog_entries').where('release_id', '=', id).execute();
+			await trx.deleteFrom('octane_cms_changelog_releases').where('id', '=', id).execute();
 		});

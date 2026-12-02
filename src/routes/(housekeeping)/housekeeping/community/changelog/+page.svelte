@@ -22,6 +22,19 @@
 
 <Flash success={form && 'success' in form ? form.success : null} error={form && 'error' in form ? form.error : null} />
 
+{#if data.old}
+	<Panel title={t()('Import from the old site')} subtitle={t()('The old Prime changelog was found in the database. Its versions and changes can be copied here; versions you already have are skipped.')}>
+		<div class="flex flex-wrap items-center justify-between gap-3">
+			<p class="hk-help">
+				<span class="hk-mono">{data.old.versions}</span>: {data.old.versionCount} {t()('versions')}{#if data.old.entries} · <span class="hk-mono">{data.old.entries}</span>: {data.old.entryCount} {t()('changes')}{:else} · {t()('no table with their changes was found')}{/if}
+			</p>
+			<form method="POST" action="?/import" use:enhance={({ cancel }) => { if (!confirm(t()('Copy the old changelog here?'))) cancel(); }}>
+				<button class="hk-btn hk-btn-primary">{t()('Import')}</button>
+			</form>
+		</div>
+	</Panel>
+{/if}
+
 <Panel title={t()('Releases')} flush>
 	{#if data.releases.length === 0}
 		<Empty text={t()('No releases yet. Add the first one with "New release".')} />
