@@ -171,3 +171,15 @@ body:has(.hp-body) .occ-link {
 .hp-body.hubbo-prime-body > .hubbo-site-shell + .hp-footer-prime {
 	margin-top: 0 !important;
 }
+
+/* Front page "What is happening": the head-only picture is pulled up so the whole head shows in its frame
+   (the old rule pushed it down, cutting off the face). */
+.hp-body .hp-index-activity__avatar {
+	place-items: start center;
+}
+.hp-body .hp-index-activity__avatar img {
+	width: 52px;
+	height: auto;
+	transform: translateY(-10px);
+	image-rendering: pixelated;
+}
