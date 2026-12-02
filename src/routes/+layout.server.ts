@@ -1,5 +1,6 @@
 import { enabledProviders } from '#lib/server/auth/social.ts';
 import { captchaConfig } from '#lib/server/captcha.ts';
+import { clientPreload } from '#lib/server/clientPreload.ts';
 import { CONSENT_COOKIE, parseConsent } from '#lib/consent.ts';
 import { balances } from '#lib/server/currency.ts';
 import { canEnterHousekeeping, canUse } from '#lib/server/housekeeping/access.ts';
@@ -36,6 +37,8 @@ export const load: LayoutServerLoad = async ({ locals, cookies }) => {
 		/** Each theme's settings (housekeeping: Theme settings), by theme name: the hotel's value or the theme's default. */
 		themeSettings,
 		online,
+		/** The game client's code to fetch ahead while a player is on the website (players only). */
+		clientPreload: locals.user ? clientPreload() : null,
 		locale: locals.locale,
 		locales: locales(),
 		messages: messagesFor(locals.locale)

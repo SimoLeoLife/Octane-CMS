@@ -5,6 +5,7 @@
 	import '@fontsource/poppins/700.css';
 	import '#theme/theme.css';
 	import { page } from '$app/state';
+	import ClientPreload from '#lib/components/ClientPreload.svelte';
 	import CookieConsent from '#lib/components/CookieConsent.svelte';
 	import { provideTranslator, translator } from '#lib/i18n.ts';
 	import type { Snippet } from 'svelte';
@@ -19,5 +20,8 @@
 </script>
 
 {@render children()}
+
+<!-- Not on the game page itself (the client loads there) or in the housekeeping. -->
+{#if banner}<ClientPreload preload={data.clientPreload} />{/if}
 
 {#if banner}<CookieConsent consent={data.consent} hotel={data.site.hotelName} />{/if}
