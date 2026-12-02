@@ -20,7 +20,9 @@
 	const side = $derived(data.articles.slice(1, 3));
 	const pages = $derived(pageWindow(data.page, data.pages));
 	const href = (target: number) => pageHref(current.url, target);
-	const tagHref = (id: number | null) => (id === null ? '/community/articles' : `/community/articles?tag=${id}`);
+	const categoryHref = (slug: string | null) => (slug === null ? '/community/articles' : `/community/articles?category=${encodeURIComponent(slug)}`);
+	/** An article's label: its category, else its first tag. */
+	const label = (article: (typeof data.articles)[number]) => article.category?.name ?? article.tags[0]?.name ?? t('Update');
 	const count = (value: number) => formatNumber(data.locale, value);
 	const comments = (value: number) => t(':count comments', { count: count(value) });
 	const submitOnChange = (event: Event) => (event.currentTarget as HTMLSelectElement).form?.requestSubmit();
@@ -39,11 +41,11 @@
 		</div>
 	</section>
 
-	{#if data.tags.length}
+	{#if data.categories.length}
 		<nav class="hp-news-chips hp-news-card-shell" aria-label={t('News categories')}>
-			<a href={tagHref(null)} class={['hp-news-chip', !data.tag && 'is-active']}>{t('All')} <span>{count(data.overview.total)}</span></a>
-			{#each data.tags as tag (tag.id)}
-				<a href={tagHref(tag.id)} class={['hp-news-chip', data.tag?.id === tag.id && 'is-active']}>{tag.name} <span>{count(data.overview.tagCounts[tag.id] ?? 0)}</span></a>
+			<a href={categoryHref(null)} class={['hp-news-chip', !data.category && 'is-active']}>{t('All')} <span>{count(data.overview.total)}</span></a>
+			{#each data.categories as category (category.id)}
+				<a href={categoryHref(category.slug)} class={['hp-news-chip', data.category?.id === category.id && 'is-active']}>{category.name} <span>{count(category.count)}</span></a>
 			{/each}
 		</nav>
 	{/if}
@@ -53,7 +55,7 @@
 			<a class="hp-news-feature" href={articleHref(featured.slug)}>
 				<div class="hp-news-feature__bg" style:background-image={backgroundImage(newsImage(featured.image))}></div>
 				<div class="hp-news-feature__body">
-					<span class="hp-label">{t('Top news')}</span>
+					<span class="hp-label">{featured.category?.name ?? t('Top news')}</span>
 					<h2>{displayTitle(featured.title)}</h2>
 					<p>{featured.shortStory}</p>
 					<div class="hp-meta">
@@ -86,7 +88,7 @@
 				<h3>{t('Search')}</h3>
 				<form class="hp-search" action="/community/articles" method="GET" role="search">
 					<input type="text" name="search" value={data.search} maxlength="100" placeholder={t('Search news...')} aria-label={t('Search news')} />
-					{#if data.tag}<input type="hidden" name="tag" value={data.tag.id} />{/if}
+					{#if data.category}<input type="hidden" name="category" value={data.category.slug} />{/if}
 					<button type="submit" aria-label={t('Search')}>
 						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4.2-4.2"></path></svg>
 					</button>
@@ -96,10 +98,10 @@
 				<h3>{t('Filter')}</h3>
 				<form class="hp-filter-stack" action="/community/articles" method="GET">
 					{#if data.search}<input type="hidden" name="search" value={data.search} />{/if}
-					{#if data.tags.length}
-						<select class="hp-select" name="tag" aria-label={t('Filter by category')} onchange={submitOnChange}>
-							<option value="" selected={!data.tag}>{t('All categories')}</option>
-							{#each data.tags as tag (tag.id)}<option value={tag.id} selected={data.tag?.id === tag.id}>{tag.name}</option>{/each}
+					{#if data.categories.length}
+						<select class="hp-select" name="category" aria-label={t('Filter by category')} onchange={submitOnChange}>
+							<option value="" selected={!data.category}>{t('All categories')}</option>
+							{#each data.categories as category (category.id)}<option value={category.slug} selected={data.category?.id === category.id}>{category.name}</option>{/each}
 						</select>
 					{/if}
 					<select class="hp-select" name="author" aria-label={t('Filter by author')} onchange={submitOnChange}>
@@ -129,14 +131,14 @@
 
 		<div class="hp-panel hp-news-list">
 			<h3>{t('Current')}</h3>
-			<h2>{data.tag?.name ?? t('All news')}</h2>
+			<h2>{data.category?.name ?? data.tag?.name ?? t('All news')}</h2>
 			<div class="hp-list-sub">{data.total === 1 ? t('1 article found') : t(':count articles found', { count: count(data.total) })}</div>
 			<div class="hp-card-list">
 				{#each data.articles as article (article.id)}
 					<a class="hp-news-item" href={articleHref(article.slug)}>
 						<div class="hp-news-img">
 							<img src={newsImage(article.image)} alt={article.title} loading="lazy" />
-							<span class="hp-label">{article.tags[0]?.name ?? t('Update')}</span>
+							<span class="hp-label" style:background={article.category?.color}>{label(article)}</span>
 						</div>
 						<div>
 							<h3>{displayTitle(article.title)}</h3>

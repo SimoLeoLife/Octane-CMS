@@ -103,6 +103,7 @@ export interface WebsiteArticlesTable {
 	image: string;
 	can_comment: number;
 	views: Generated<number>;
+	category_id: Generated<number | null>;
 	created_at: Date | null;
 	updated_at: Date | null;
 	deleted_at: Date | null;
@@ -115,6 +116,16 @@ export interface WebsitePasswordResetsTable {
 }
 
 /** Seasonal and custom site designs (prime-theme): colours, pictures and the dates they apply. */
+export interface WebsiteArticleCategoriesTable {
+	id: Generated<number>;
+	name: string;
+	slug: string;
+	color: string;
+	position: number;
+	created_at: Date | null;
+	updated_at: Date | null;
+}
+
 export interface WebsiteThemeDesignsTable {
 	id: Generated<number>;
 	name: string;
@@ -264,7 +275,7 @@ export interface CameraWebTable {
 
 export interface WebsiteRulesTable {
 	id: Generated<number>;
-	category_id: number | null;
+	category_id: Generated<number | null>;
 	paragraph: string;
 	rule: string;
 }
@@ -354,7 +365,7 @@ export interface WebsiteHelpCenterCategoriesTable {
 export interface WebsiteHelpCenterTicketsTable {
 	id: Generated<number>;
 	user_id: number | null;
-	category_id: number | null;
+	category_id: Generated<number | null>;
 	title: string;
 	content: string;
 	open: number;
@@ -641,6 +652,7 @@ export interface Database {
 	website_password_resets: WebsitePasswordResetsTable;
 	website_beta_codes: WebsiteBetaCodesTable;
 	website_theme_designs: WebsiteThemeDesignsTable;
+	website_article_categories: WebsiteArticleCategoriesTable;
 	user_referrals: UserReferralsTable;
 	referrals: ReferralsTable;
 	website_wordfilter: WebsiteWordfilterTable;

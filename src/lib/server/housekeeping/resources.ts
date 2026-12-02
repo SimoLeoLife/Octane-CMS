@@ -1,3 +1,4 @@
+import { CATEGORY_SLUG } from '../articleCategories';
 import { randomBytes } from 'node:crypto';
 import { sql } from 'kysely';
 import { db } from '../database';
@@ -187,6 +188,26 @@ export const RESOURCES: Resource[] = [
 			{ name: 'button_border_color', label: 'Button border colour', type: 'color', required: true },
 			{ name: 'small_box', label: 'Small box (right column)', type: 'checkbox' }
 		]
+	},
+	{
+		key: 'article-categories',
+		section: 'community',
+		table: 'website_article_categories',
+		title: 'Article categories',
+		singular: 'article category',
+		orderBy: 'position',
+		timestamps: true,
+		list: ['name', 'slug', 'color', 'position'],
+		fields: [
+			{ name: 'name', label: 'Name', type: 'text', required: true, max: 50 },
+			{ name: 'slug', label: 'Address', type: 'text', required: true, max: 60, pattern: CATEGORY_SLUG, patternHint: 'Lower case letters, digits and dashes (updates, events).', help: 'The news page filters with it: /community/articles?category=updates' },
+			{ name: 'color', label: 'Colour', type: 'color', required: true },
+			{ name: 'position', label: 'Position', type: 'number', min: 0, max: 1000, help: 'Lower comes first.' }
+		],
+		onDelete: async (id) => {
+			// Its articles stay, without a category.
+			await db().updateTable('website_articles').set({ category_id: null }).where('category_id', '=', id).execute();
+		}
 	},
 	{
 		key: 'article-tags',

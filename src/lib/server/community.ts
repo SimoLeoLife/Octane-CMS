@@ -29,11 +29,17 @@ export const REACTIONS = [
 
 const authorJoin = sql`CAST(a.user_id AS UNSIGNED)`;
 
+/** The category an article row carries (joined as category_name, category_slug, category_color), or null. */
+const categoryOf = (row: { category_name: string | null; category_slug: string | null; category_color: string | null }) =>
+	row.category_name && row.category_slug ? { name: row.category_name, slug: row.category_slug, color: /^#[0-9a-fA-F]{6}$/.test(row.category_color ?? '') ? row.category_color! : '#327fa8' } : null;
+
 export type ArticleSort = 'latest' | 'popular' | 'comments';
 
 export interface ArticleFilter {
 	/** Only articles by this author (username). */
 	author?: string | null;
+	/** Only articles in this category (id). */
+	categoryId?: number | null;
 	/** Newest first (default), most read first or most commented first. */
 	sort?: ArticleSort;
 }
@@ -45,17 +51,19 @@ export const articlePage = async (page: number, search: string, perPage = 8, tag
 	let query = db()
 		.selectFrom('website_articles as a')
 		.leftJoin('users as u', (join) => join.on(sql`u.id`, '=', authorJoin))
+		.leftJoin('website_article_categories as cat', 'cat.id', 'a.category_id')
 		.where('a.deleted_at', 'is', null);
 
 	if (tagId !== null) query = query.where('a.id', 'in', articleIdsWithTag(tagId));
 	if (filter.author) query = query.where('u.username', '=', filter.author);
+	if (filter.categoryId) query = query.where('a.category_id', '=', filter.categoryId);
 
 	if (search) {
 		const like = `%${search.replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
 		query = query.where((eb) => eb.or([eb('a.title', 'like', like), eb('a.short_story', 'like', like)]));
 	}
 
-	let listed = query.select(['a.id', 'a.slug', 'a.title', 'a.short_story', 'a.image', 'a.created_at', 'a.views', 'u.username', 'u.look', 'u.motto', 'u.online', commentCount.as('comments'), reactionCount.as('reactions')]);
+	let listed = query.select(['a.id', 'a.slug', 'a.title', 'a.short_story', 'a.image', 'a.created_at', 'a.views', 'u.username', 'u.look', 'u.motto', 'u.online', 'cat.name as category_name', 'cat.slug as category_slug', 'cat.color as category_color', commentCount.as('comments'), reactionCount.as('reactions')]);
 	if (filter.sort === 'popular') listed = listed.orderBy('a.views', 'desc');
 	else if (filter.sort === 'comments') listed = listed.orderBy(commentCount, 'desc');
 
@@ -78,7 +86,8 @@ export const articlePage = async (page: number, search: string, perPage = 8, tag
 			tags: tags.get(row.id) ?? [],
 			views: Number(row.views ?? 0),
 			comments: Number(row.comments ?? 0),
-			reactions: Number(row.reactions ?? 0)
+			reactions: Number(row.reactions ?? 0),
+			category: categoryOf(row)
 		})),
 		page,
 		total: Number(total?.count ?? 0),
@@ -139,7 +148,8 @@ export const articleBySlug = async (slug: string) => {
 		.selectFrom('website_articles as a')
 		.leftJoin('users as u', (join) => join.on(sql`u.id`, '=', authorJoin))
 		.leftJoin('permissions as p', 'p.id', 'u.rank')
-		.select(['a.id', 'a.slug', 'a.title', 'a.short_story', 'a.full_story', 'a.image', 'a.can_comment', 'a.created_at', 'u.username', 'u.look', 'u.motto', 'u.online', 'u.hidden_staff', 'p.rank_name', 'p.staff_background'])
+		.leftJoin('website_article_categories as cat', 'cat.id', 'a.category_id')
+		.select(['a.id', 'a.slug', 'a.title', 'a.short_story', 'a.full_story', 'a.image', 'a.can_comment', 'a.created_at', 'u.username', 'u.look', 'u.motto', 'u.online', 'u.hidden_staff', 'p.rank_name', 'p.staff_background', 'cat.name as category_name', 'cat.slug as category_slug', 'cat.color as category_color'])
 		.where('a.slug', '=', slug)
 		.where('a.deleted_at', 'is', null)
 		.executeTakeFirst();
@@ -158,7 +168,8 @@ export const articleBySlug = async (slug: string) => {
 		author: publicUser(row),
 		authorRank: row.username && !row.hidden_staff ? (row.rank_name ?? 'Member') : 'Member',
 		authorBackground: row.staff_background ?? 'staff-bg.png',
-		tags: (await tagsForArticles([row.id])).get(row.id) ?? []
+		tags: (await tagsForArticles([row.id])).get(row.id) ?? [],
+		category: categoryOf(row)
 	};
 };
 

@@ -51,11 +51,14 @@
 	<section class="hp-hero">
 		<div class="hp-hero-bg" style:background-image={`${backgroundImage(newsImage(article.image))}, ${backgroundImage(NEWS_ARTWORK)}`}></div>
 		<div class="hp-hero-body">
+			{#if article.category}
+				<a class="hp-label hp-article-tag" href={`/community/articles?category=${encodeURIComponent(article.category.slug)}`} style:background-color={article.category.color}>{article.category.name}</a>
+			{/if}
 			{#if article.tags.length}
 				{#each article.tags as tag (tag.id)}
 					<a class="hp-label hp-article-tag" href={`/community/articles?tag=${tag.id}`} style:background-color={tag.color}>{tag.name}</a>
 				{/each}
-			{:else}
+			{:else if !article.category}
 				<span class="hp-label">{t('News')}</span>
 			{/if}
 			<h1>{displayTitle(article.title)}</h1>

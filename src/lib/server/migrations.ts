@@ -531,6 +531,24 @@ export const MIGRATIONS: Migration[] = [
 			// How often an article was read (the Prime newsroom shows it and sorts by it).
 			await addColumn(db, 'website_articles', 'views', 'INT UNSIGNED NOT NULL DEFAULT 0');
 		}
+	},
+	{
+		id: 30,
+		name: 'article categories',
+		up: async (db) => {
+			// One category per article (news, updates, events...), next to the free tags.
+			await create(db, 'website_article_categories', `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, name VARCHAR(50) NOT NULL, slug VARCHAR(60) NOT NULL UNIQUE,
+				color CHAR(7) NOT NULL DEFAULT '#327fa8', position INT NOT NULL DEFAULT 0, ${stamps}`);
+			await addColumn(db, 'website_articles', 'category_id', 'BIGINT UNSIGNED NULL');
+			const index = await sql<{ n: number }>`SELECT COUNT(*) AS n FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'website_articles' AND index_name = 'website_articles_category'`.execute(db);
+			if (Number(index.rows[0]?.n) === 0) await run(db, 'CREATE INDEX website_articles_category ON website_articles (category_id)');
+			// The Hubbo Prime newsroom's categories; the hotel renames, removes or adds its own in the housekeeping.
+			await run(db, `INSERT IGNORE INTO website_article_categories (name, slug, color, position, created_at, updated_at) VALUES
+				('Updates', 'updates', '#4da3ff', 1, NOW(), NOW()), ('Events', 'events', '#ff8a3d', 2, NOW(), NOW()),
+				('Community', 'community', '#8edb32', 3, NOW(), NOW()), ('Development', 'development', '#b07cff', 4, NOW(), NOW()),
+				('Hotel', 'hotel', '#1fc8c3', 5, NOW(), NOW()), ('Maintenance', 'maintenance', '#ffcb45', 6, NOW(), NOW()),
+				('Competitions', 'competitions', '#ff5c8a', 7, NOW(), NOW())`);
+		}
 	}
 ];
 
