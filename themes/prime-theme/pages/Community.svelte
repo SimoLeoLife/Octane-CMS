@@ -351,6 +351,34 @@
 {/if}
 
 <style>
+	/* The photos keep their own size: the panel is as tall as the sidebar beside it, and the rows would grow with it
+	   (one big photo stretched over the whole height). Three rows of 124px: the first photo spans them. */
+	.hp-unity-photos-panel {
+		align-self: start;
+	}
+
+	.hp-unity-photo-grid {
+		min-height: 0;
+		grid-template-rows: repeat(3, 124px);
+		align-content: start;
+	}
+
+	.hp-unity-photo-card--featured {
+		min-height: 0;
+	}
+
+	/* Phones: one photo under the other, as the Prime stylesheet has it. */
+	@media (max-width: 700px) {
+		.hp-unity-photo-grid {
+			grid-template-rows: none;
+		}
+
+		.hp-unity-photo-card,
+		.hp-unity-photo-card--featured {
+			min-height: 210px;
+		}
+	}
+
 	/* Photo cards are buttons here (they open the picture on the page). */
 	.hp-unity-photo-card {
 		padding: 0;
