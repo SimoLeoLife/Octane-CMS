@@ -265,6 +265,10 @@
 		gap: 12px;
 	}
 
+	.hp-tag-players .hp-empty {
+		grid-column: 1 / -1;
+	}
+
 	.hp-tag-player {
 		display: flex;
 		align-items: center;

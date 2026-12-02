@@ -188,13 +188,14 @@
 		font-size: 13px;
 	}
 	.hp-commerce-message {
-		margin: 0 0 18px;
+		margin: 22px 0 0;
 	}
 	.hp-prepaid-grid {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: 14px;
 		align-items: start;
+		margin-top: 22px;
 	}
 	@media (max-width: 1000px) {
 		.hp-prepaid-grid {

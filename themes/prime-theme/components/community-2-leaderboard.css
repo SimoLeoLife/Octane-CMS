@@ -782,3 +782,8 @@
     margin-top: -6px;
   }
 }
+
+/* Octane CMS: the hero children may shrink, so the scrolling tab row does not widen the hero on phones. */
+.hp-legacy-hero > * {
+  min-width: 0;
+}

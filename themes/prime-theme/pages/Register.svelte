@@ -59,6 +59,12 @@
 
 	const firstError = $derived(errors.registration ?? Object.values(errors).find(Boolean) ?? null);
 	const lookIndex = $derived(Math.max(0, (data.looks[gender] as readonly string[]).indexOf(look)));
+	/** The Prime ghost when the avatar imager cannot be reached (as the old page did without an imager). */
+	const GHOST = '/themes/prime-theme/images/dusk/ghost.png';
+	const ghost = (event: Event) => {
+		const image = event.currentTarget as HTMLImageElement;
+		if (!image.src.endsWith(GHOST)) image.src = GHOST;
+	};
 	const avatar = (figure: string) => `${data.site.avatarImager}${figure}&direction=2&head_direction=2&action=wav&size=l`;
 	const shownName = $derived(username.trim() || t('New resident'));
 
@@ -168,7 +174,9 @@
 						return;
 					}
 					for (let index = 1; index <= TOTAL; index++) {
-						if (!steps[index - 1]?.checkValidity()) {
+						// (A fieldset's own checkValidity() always passes: its fields are asked one by one.)
+						const fields = steps[index - 1]?.querySelectorAll<HTMLInputElement>('input:not([type="hidden"])') ?? [];
+						if ([...fields].some((field) => !field.checkValidity())) {
 							cancel();
 							show(index, false).then(() => valid(index));
 							return;
@@ -178,7 +186,10 @@
 					return async ({ result, update }) => {
 						busy = false;
 						await update({ reset: false });
-						if (result.type === 'failure') captcha?.reset();
+						if (result.type === 'failure') {
+							captcha?.reset();
+							document.querySelector('.hp-onboard-alert')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+						}
 					};
 				}}
 			>
@@ -279,7 +290,7 @@
 								{#each data.looks[gender] as figure, index (figure)}
 									<label class="hp-onboard-avatar-option">
 										<input type="radio" name="look" value={figure} bind:group={look} required />
-										<span class="hp-onboard-avatar-option__figure"><img src={avatar(figure)} alt={t('Look')} /></span>
+										<span class="hp-onboard-avatar-option__figure"><img src={avatar(figure)} alt={t('Look')} onerror={ghost} /></span>
 										<span class="hp-onboard-avatar-option__copy"><strong>{t('Start look :number', { number: index + 1 })}</strong><small>{t(gender === 'F' ? 'Girl' : 'Boy')}</small></span>
 										<span class="hp-onboard-avatar-option__check">✓</span>
 									</label>
@@ -324,7 +335,8 @@
 						</fieldset>
 
 						<footer class="hp-onboard-actions">
-							<button type="button" class="hp-onboard-button hp-onboard-button--secondary" hidden={step === 1} onclick={() => show(step - 1)}>{t('Back')}</button>
+							<!-- Kept in its grid cell on the first step (only hidden from view), so the status stays in the middle. -->
+							<button type="button" class="hp-onboard-button hp-onboard-button--secondary" style:visibility={step === 1 ? 'hidden' : null} aria-hidden={step === 1} tabindex={step === 1 ? -1 : null} onclick={() => show(step - 1)}>{t('Back')}</button>
 							<div class="hp-onboard-actions__status">
 								<span>{t('Step :step of :total', { step, total: TOTAL })}</span><i><b style:width="{(step / TOTAL) * 100}%"></b></i>
 							</div>
@@ -339,7 +351,7 @@
 						<div class="hp-onboard-preview__glow" aria-hidden="true"></div>
 						<header><span>{t('Live preview')}</span><strong>{t('Your new resident')}</strong></header>
 						<div class="hp-onboard-preview__avatar">
-							{#key look}<img src={avatar(look)} alt={t('Your chosen avatar')} />{/key}<i></i>
+							{#key look}<img src={avatar(look)} alt={t('Your chosen avatar')} onerror={ghost} />{/key}<i></i>
 						</div>
 						<div class="hp-onboard-preview__identity">
 							<strong>{shownName}</strong>
@@ -362,6 +374,17 @@
 </section>
 
 <style>
+	/* Below the floating navigation bar (the entry stylesheet sets 28px for the register context). */
+	:global(.hp-body.hp-register-context) .hp-onboard-page {
+		padding-top: 132px;
+	}
+
+	@media (max-width: 680px) {
+		:global(.hp-body.hp-register-context) .hp-onboard-page {
+			padding-top: 104px;
+		}
+	}
+
 	/* The gender choice: two Prime option cards side by side above the looks. */
 	.hp-register-gender {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -370,6 +393,11 @@
 
 	.hp-register-gender :global(.hp-onboard-privacy-option) {
 		min-height: 52px;
+	}
+
+	/* Scrolled to on a step change: it stays clear of the floating navigation bar. */
+	.hp-onboard-progress {
+		scroll-margin-top: 120px;
 	}
 
 	.hp-register-beta {

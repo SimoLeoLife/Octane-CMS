@@ -60,7 +60,7 @@
 		</aside>
 	</header>
 
-	<section class="hp-commerce-catalog" id="commerce-history">
+	<section class="hp-commerce-catalog hp-history" id="commerce-history">
 		<div class="hp-commerce-section-head">
 			<div>
 				<small>{t('Shop history')}</small>
@@ -99,6 +99,9 @@
 </section>
 
 <style>
+	.hp-history {
+		margin-top: 30px;
+	}
 	.hp-history-date {
 		white-space: nowrap;
 		color: #9eaa9f !important;

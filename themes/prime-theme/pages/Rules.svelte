@@ -13,7 +13,19 @@
 	const t = $derived(translate());
 	const hotel = $derived(data.site.hotelName);
 
-	type Category = RulesData['categories'][number];
+	interface Rule {
+		id: number;
+		paragraph: string;
+		rule: string;
+	}
+	interface Category {
+		id: number;
+		name: string;
+		description: string;
+		badge: string;
+		rules: Rule[];
+	}
+	const categories: Category[] = $derived(data.categories);
 	const known: Record<string, [title: string, description: string]> = {
 		'general rules': ['General rules', 'Ground rules for fair behaviour, safety and respectful interaction.'],
 		'account rules': ['Account & security', 'Rules about accounts, privacy, bans and fair use.'],
@@ -28,12 +40,12 @@
 		return entry ? t(entry[1]) : (category.description ?? '').trim() || t('Rules and notes for this area.');
 	};
 
-	const rulesCount = $derived(data.categories.reduce((sum, category) => sum + category.rules.length, 0));
+	const rulesCount = $derived(categories.reduce((sum: number, category) => sum + category.rules.length, 0));
 	const supportUrl = $derived(data.user ? '/help-center/tickets/create' : '/#login');
 
 	let term = $state('');
 	const search = $derived(term.trim().toLowerCase());
-	const matches = (category: Category, rule: Category['rules'][number]) =>
+	const matches = (category: Category, rule: Rule) =>
 		!search || `${title(category)} ${description(category)} ${rule.paragraph} ${rule.rule}`.toLowerCase().includes(search);
 </script>
 
@@ -56,7 +68,7 @@
 
 		<div class="hp-rulebook-hero__panel" aria-label={t('Rulebook status')}>
 			<div>
-				<strong>{data.categories.length}</strong>
+				<strong>{categories.length}</strong>
 				<span>{t('Categories')}</span>
 			</div>
 			<div>
@@ -73,7 +85,7 @@
 		</label>
 
 		<div class="hp-rulebook-jump" aria-label={t('Categories')}>
-			{#each data.categories as category (category.id)}
+			{#each categories as category (category.id)}
 				<a href={`#category-${category.id}`}>{title(category)}</a>
 			{:else}
 				<span>{t('No categories yet')}</span>
@@ -95,8 +107,8 @@
 		</aside>
 
 		<div class="hp-rulebook-categories">
-			{#each data.categories as category (category.id)}
-				{@const visible = category.rules.filter((rule) => matches(category, rule))}
+			{#each categories as category (category.id)}
+				{@const visible = category.rules.filter((rule: Rule) => matches(category, rule))}
 				{#if !search || visible.length > 0}
 					<article class="hp-rulebook-category" id={`category-${category.id}`}>
 						<header>

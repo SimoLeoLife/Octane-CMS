@@ -32,7 +32,7 @@
 	const number = (value: number) => formatNumber(data.locale, value);
 
 	const total = $derived(data.tasks.length);
-	const completed = $derived(data.tasks.filter((task) => task.completed).length);
+	const completed = $derived(data.tasks.filter((task: { completed: boolean }) => task.completed).length);
 	const open = $derived(total - completed);
 	const progress = $derived(total ? Math.round((completed / total) * 100) : 0);
 	const message = $derived(data.message.trim());

@@ -260,11 +260,11 @@
 
 				<div class="hp-draw-badge__tools">
 					{#each tools as [value, label, icon] (value)}
-						<button type="button" class="badge-drawer-button" aria-pressed={tool === value} onclick={() => (tool = value)}>{t()(label).replace(/:$/, '')} <span aria-hidden="true">{icon}</span></button>
+						<button type="button" class="hp-draw-badge__tool" aria-pressed={tool === value} onclick={() => (tool = value)}>{t()(label).replace(/:$/, '')} <span aria-hidden="true">{icon}</span></button>
 					{/each}
-					<button type="button" class="badge-drawer-button" disabled={!canUndo} onclick={undo}>{t()('Undo')} <span aria-hidden="true">↶</span></button>
-					<button type="button" class="badge-drawer-button" onclick={() => fileInput?.click()}>{t()('Import Picture:').replace(/:$/, '')} <span aria-hidden="true">📁</span></button>
-					<button type="button" class="badge-drawer-button" aria-pressed={grid} onclick={() => (grid = !grid)}>{t()('Show Grid:').replace(/:$/, '')} <span aria-hidden="true">▦</span></button>
+					<button type="button" class="hp-draw-badge__tool" disabled={!canUndo} onclick={undo}>{t()('Undo')} <span aria-hidden="true">↶</span></button>
+					<button type="button" class="hp-draw-badge__tool" onclick={() => fileInput?.click()}>{t()('Import Picture:').replace(/:$/, '')} <span aria-hidden="true">📁</span></button>
+					<button type="button" class="hp-draw-badge__tool" aria-pressed={grid} onclick={() => (grid = !grid)}>{t()('Show Grid:').replace(/:$/, '')} <span aria-hidden="true">▦</span></button>
 					<input bind:this={fileInput} type="file" accept="image/png,image/gif,image/jpeg" hidden onchange={importPicture} />
 				</div>
 
@@ -293,10 +293,10 @@
 						<p class="hp-draw-badge__label">{t()('Recent color')}</p>
 						<div class="hp-draw-badge__swatches">
 							{#each recent as swatch (swatch)}
-								<button type="button" class="badge-drawer-palette" style:background-color={swatch} aria-label={swatch} onclick={() => useColour(swatch)}></button>
+								<button type="button" class="hp-draw-badge__swatch" style:background-color={swatch} aria-label={swatch} onclick={() => useColour(swatch)}></button>
 							{/each}
 							{#each { length: 12 - recent.length } as _, index (index)}
-								<span class="badge-drawer-palette"></span>
+								<span class="hp-draw-badge__swatch"></span>
 							{/each}
 						</div>
 					</div>
@@ -304,7 +304,7 @@
 						<p class="hp-draw-badge__label">{t()('Palette')}</p>
 						<div class="hp-draw-badge__swatches">
 							{#each PALETTE as swatch (swatch)}
-								<button type="button" class={['badge-drawer-palette', color === swatch && 'is-active']} style:background-color={swatch} aria-label={swatch} onclick={() => useColour(swatch)}></button>
+								<button type="button" class={['hp-draw-badge__swatch', color === swatch && 'is-active']} style:background-color={swatch} aria-label={swatch} onclick={() => useColour(swatch)}></button>
 							{/each}
 						</div>
 					</div>

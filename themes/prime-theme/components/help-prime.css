@@ -66,7 +66,10 @@
 }
 
 .hp-ticket-message__delete {
-	margin: 0 0 0 auto;
+	display: flex;
+	justify-content: flex-end;
+	margin: 0;
+	padding: 0 18px 14px;
 }
 
 .hp-ticket-message__delete button {
@@ -520,7 +523,7 @@
 	gap: 10px;
 }
 
-.badge-drawer-button {
+.hp-draw-badge__tool {
 	display: flex;
 	flex: 1 1 auto;
 	align-items: center;
@@ -540,17 +543,17 @@
 	transition: transform 0.16s ease, filter 0.16s ease, background 0.16s ease;
 }
 
-.badge-drawer-button:hover:not(:disabled) {
+.hp-draw-badge__tool:hover:not(:disabled) {
 	transform: translateY(-1px);
 	filter: brightness(1.1);
 }
 
-.badge-drawer-button:disabled {
+.hp-draw-badge__tool:disabled {
 	opacity: 0.45;
 	cursor: not-allowed;
 }
 
-.badge-drawer-button[aria-pressed="true"] {
+.hp-draw-badge__tool[aria-pressed="true"] {
 	color: #102005;
 	border-color: var(--prime-accent-hover);
 	background: linear-gradient(180deg, var(--prime-accent-hover), var(--prime-accent));
@@ -641,7 +644,7 @@
 	gap: 8px;
 }
 
-.badge-drawer-palette {
+.hp-draw-badge__swatch {
 	display: block;
 	width: 32px;
 	height: 32px;
@@ -651,11 +654,11 @@
 	background: rgba(255, 255, 255, 0.03);
 }
 
-button.badge-drawer-palette {
+button.hp-draw-badge__swatch {
 	cursor: pointer;
 }
 
-.badge-drawer-palette.is-active {
+.hp-draw-badge__swatch.is-active {
 	outline: 2px solid var(--prime-accent-hover);
 	outline-offset: 2px;
 }
@@ -694,6 +697,7 @@ button.badge-drawer-palette {
 }
 
 .hp-draw-badge__buy {
+	flex: 0 0 auto;
 	width: 100%;
 	color: #102005;
 	border-color: var(--prime-accent-hover);
@@ -819,4 +823,34 @@ button.badge-drawer-palette {
 	.hp-draw-badge .hp-container {
 		width: min(100% - 24px, 1320px);
 	}
+}
+
+/* The quick answers fill the width on phones (the Prime flex column kept them at their text width). */
+@media (max-width: 760px) {
+	.hp-horizon-faq__columns .hp-horizon-faq-item {
+		align-self: stretch;
+	}
+}
+
+/* The forms plugin of the base stylesheet gives search fields a border and a focus ring of their own. */
+.hp-horizon-search input[type="search"],
+.hp-horizon-search input[type="search"]:focus {
+	border: 0;
+	outline: none;
+	box-shadow: none;
+}
+
+@media (max-width: 760px) {
+	.hp-ticket-detail-head__actions {
+		display: grid;
+	}
+
+	.hp-ticket-detail-head__actions .hp-ticket-button {
+		width: 100%;
+	}
+}
+
+/* The CMS knows two ticket states (open, closed): two counters fill the row. */
+.hp-ticket-page--management .hp-ticket-stats {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
 }

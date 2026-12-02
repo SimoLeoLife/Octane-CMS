@@ -507,7 +507,7 @@
 		}
 	}
 	.hp-commerce-message {
-		margin: 0 0 18px;
+		margin: 14px 0 0;
 	}
 	.hp-commerce-content-list img {
 		max-width: 100%;

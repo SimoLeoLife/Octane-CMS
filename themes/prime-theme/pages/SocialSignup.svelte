@@ -40,6 +40,12 @@
 
 	const firstError = $derived(errors.registration ?? Object.values(errors).find(Boolean) ?? null);
 	const lookIndex = $derived(Math.max(0, (data.looks[gender] as readonly string[]).indexOf(look)));
+	/** The Prime ghost when the avatar imager cannot be reached (as the old page did without an imager). */
+	const GHOST = '/themes/prime-theme/images/dusk/ghost.png';
+	const ghost = (event: Event) => {
+		const image = event.currentTarget as HTMLImageElement;
+		if (!image.src.endsWith(GHOST)) image.src = GHOST;
+	};
 	const avatar = (figure: string) => `${data.site.avatarImager}${figure}&direction=2&head_direction=2&action=wav&size=l`;
 	const shownName = $derived(username.trim() || t('New resident'));
 </script>
@@ -143,7 +149,7 @@
 								{#each data.looks[gender] as figure, index (figure)}
 									<label class="hp-onboard-avatar-option">
 										<input type="radio" name="look" value={figure} bind:group={look} />
-										<span class="hp-onboard-avatar-option__figure"><img src={avatar(figure)} alt={t('Look')} /></span>
+										<span class="hp-onboard-avatar-option__figure"><img src={avatar(figure)} alt={t('Look')} onerror={ghost} /></span>
 										<span class="hp-onboard-avatar-option__copy"><strong>{t('Start look :number', { number: index + 1 })}</strong><small>{t(gender === 'F' ? 'Girl' : 'Boy')}</small></span>
 										<span class="hp-onboard-avatar-option__check">✓</span>
 									</label>
@@ -183,7 +189,7 @@
 						<div class="hp-onboard-preview__glow" aria-hidden="true"></div>
 						<header><span>{t('Live preview')}</span><strong>{t('Your new resident')}</strong></header>
 						<div class="hp-onboard-preview__avatar">
-							{#key look}<img src={avatar(look)} alt={t('Your chosen avatar')} />{/key}<i></i>
+							{#key look}<img src={avatar(look)} alt={t('Your chosen avatar')} onerror={ghost} />{/key}<i></i>
 						</div>
 						<div class="hp-onboard-preview__identity">
 							<strong>{shownName}</strong>

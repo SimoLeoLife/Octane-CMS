@@ -108,19 +108,19 @@
 				<input class="hp-two-factor__mode-input" type="radio" name="challenge_mode" value="code" id="hp-two-factor-mode-code" checked={mode === 'code'} onchange={() => switchMode('code')} />
 				<input class="hp-two-factor__mode-input" type="radio" name="challenge_mode" value="recovery" id="hp-two-factor-mode-recovery" checked={mode === 'recovery'} onchange={() => switchMode('recovery')} />
 
-				<div class="hp-two-factor__mode-tabs" role="tablist" aria-label={t('Confirmation method')}>
-					<label for="hp-two-factor-mode-code" role="tab" aria-selected={mode === 'code'}>
+				<div class="hp-two-factor__mode-tabs" role="group" aria-label={t('Confirmation method')}>
+					<label for="hp-two-factor-mode-code">
 						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm3 15h4v-2h-4v2Z" /></svg>
 						{t('Authenticator')}
 					</label>
-					<label for="hp-two-factor-mode-recovery" role="tab" aria-selected={mode === 'recovery'}>
+					<label for="hp-two-factor-mode-recovery">
 						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4a6 6 0 1 0 5.7 8H22v-2h-7.2A6 6 0 0 0 14 4Zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8Zm-8 9-4 4 3 3 4-4-3-3Z" /></svg>
 						{t('Recovery')}
 					</label>
 				</div>
 
 				<div class="hp-two-factor__panels">
-					<div class="hp-two-factor__panel hp-two-factor__panel--code" role="tabpanel">
+					<div class="hp-two-factor__panel hp-two-factor__panel--code">
 						<label for="code">{t('Six-digit code')}</label>
 						<div class="hp-two-factor__code-control">
 							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4V5Zm3 4v2h2V9H7Zm4 0v2h2V9h-2Zm4 0v2h2V9h-2Zm-8 4v2h2v-2H7Zm4 0v2h2v-2h-2Zm4 0v2h2v-2h-2Z" /></svg>
@@ -146,7 +146,7 @@
 						<p id="hp-two-factor-code-help">{t('The code has six digits and renews about every 30 seconds.')}</p>
 					</div>
 
-					<div class="hp-two-factor__panel hp-two-factor__panel--recovery" role="tabpanel">
+					<div class="hp-two-factor__panel hp-two-factor__panel--recovery">
 						<label for="recovery_code">{t('Recovery code')}</label>
 						<div class="hp-two-factor__recovery-control">
 							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3a6 6 0 0 0-5.7 8H2v4h3v3h3v3h4l3.3-3.3A6 6 0 1 0 15 3Zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z" /></svg>

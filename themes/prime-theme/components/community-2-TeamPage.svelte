@@ -7,7 +7,21 @@
 	 * The Prime team page (community/staff.blade.php): the hero with the numbers, a tab per group, search, grid/list
 	 * view, "online first" per group and a card per member. Staff (ranks) and Teams (website_teams) both use it.
 	 */
-	type Group = StaffData['groups'][number];
+	interface Member {
+		username: string;
+		look: string;
+		motto: string;
+		online: boolean;
+	}
+	interface Group {
+		id: number;
+		name: string;
+		badge: string | null;
+		color: string | null;
+		background: string | null;
+		description: string | null;
+		users: Member[];
+	}
 
 	let {
 		groups,
@@ -60,12 +74,12 @@
 	let onlineFirst = $state<Record<number, boolean>>({});
 
 	const search = $derived(term.trim().toLowerCase());
-	const haystack = (user: Group['users'][number], group: Group) => `${user.username} ${user.motto} ${group.name}`.toLowerCase();
+	const haystack = (user: Member, group: Group) => `${user.username} ${user.motto} ${group.name}`.toLowerCase();
 	const shown = $derived(
 		groups.map((group) => {
 			const matchesGroup = active === 'all' || active === group.id;
 			const users = (onlineFirst[group.id] ? [...group.users].sort((a, b) => Number(b.online) - Number(a.online)) : group.users).filter(
-				(user) => matchesGroup && (!search || haystack(user, group).includes(search))
+				(user: Member) => matchesGroup && (!search || haystack(user, group).includes(search))
 			);
 			const visible = group.users.length === 0 ? matchesGroup && !search : users.length > 0;
 			return { group, users, visible };

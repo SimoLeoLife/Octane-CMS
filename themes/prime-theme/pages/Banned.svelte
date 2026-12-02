@@ -79,7 +79,6 @@
 </section>
 
 <style>
-	.hp-banned__kicker :global(i),
 	.hp-banned__kicker i {
 		background: #f57880;
 		box-shadow: 0 0 14px rgba(245, 120, 128, 0.6);

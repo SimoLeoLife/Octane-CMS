@@ -125,24 +125,24 @@
 			<p class="hp-community-search__count">{t(':count results for ":search"', { count: found.users.length + found.articles.length, search: found.text })}</p>
 			<div class="hp-unity-activity__grid">
 				{#each found.users as user (user.username)}
-					<a class="hp-unity-activity__item hp-unity-activity__item--user" href={profileHref(user.username)}>
+					<article class="hp-unity-activity__item hp-unity-activity__item--user">
 						<span class="hp-unity-activity__symbol hp-community-head"><img src={head(user.look)} alt="" loading="lazy" /></span>
 						<div>
-							<strong><i class={['hp-community-dot', user.online && 'is-online']}></i>{user.username}</strong>
+							<strong><i class={['hp-community-dot', user.online && 'is-online']}></i><a class="hp-community-link" href={profileHref(user.username)}>{user.username}</a></strong>
 							<p>{user.motto}</p>
 						</div>
-					</a>
+					</article>
 				{/each}
 				{#each found.articles as article (article.slug)}
-					<a class="hp-unity-activity__item hp-unity-activity__item--news" href={articleHref(article.slug)}>
+					<article class="hp-unity-activity__item hp-unity-activity__item--news">
 						<span class="hp-unity-activity__symbol">
 							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h13a2 2 0 0 1 2 2v12h1a1 1 0 0 0 1-1V7h2v9a3 3 0 0 1-3 3H6a4 4 0 0 1-4-4V5a2 2 0 0 1 2-2Zm2 4v2h9V7H6Zm0 5v2h9v-2H6Z" /></svg>
 						</span>
 						<div>
-							<strong>{displayTitle(article.title)}</strong>
+							<strong><a class="hp-community-link" href={articleHref(article.slug)}>{displayTitle(article.title)}</a></strong>
 							<p>{limit(article.shortStory, 90)}</p>
 						</div>
-					</a>
+					</article>
 				{/each}
 				{#if !found.users.length && !found.articles.length}
 					<div class="hp-unity-panel-empty"><strong>{t('No results found.')}</strong></div>
@@ -361,7 +361,7 @@
 	.hp-community-search button {
 		border: 0;
 		cursor: pointer;
-		font: inherit;
+		font-family: inherit;
 	}
 
 	.hp-community-search__count {
@@ -371,9 +371,25 @@
 		font-weight: 800;
 	}
 
-	a.hp-unity-activity__item {
+	/* A search result is one link over the whole card (the Unity cards are articles). */
+	.hp-unity-activity__item {
+		position: relative;
+	}
+
+	.hp-community-link {
 		color: inherit;
 		text-decoration: none;
+	}
+
+	.hp-community-link::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+	}
+
+	.hp-unity-activity__item:hover {
+		border-color: rgba(var(--prime-accent-rgb), 0.28);
 	}
 
 	.hp-community-head {

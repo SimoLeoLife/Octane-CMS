@@ -277,7 +277,7 @@
 	// --- The Prime profile around the home (user/profile.blade.php) ---
 	const number = (value: number) => formatNumber(data.locale, value);
 	const ownerAvatar = $derived(`${data.site.avatarImager}${data.owner.look}&direction=2&head_direction=2&gesture=sml&action=wav&size=l`);
-	const joined = $derived(formatDate(data.locale, data.owner.memberSince, { day: '2-digit', month: 'long', year: 'numeric' }));
+	const joined = $derived(data.owner.memberSince > 0 ? formatDate(data.locale, data.owner.memberSince, { day: '2-digit', month: 'long', year: 'numeric' }) : '');
 	const showcase = $derived((data.widgets.badges?.codes ?? []).slice(0, 8));
 	const stats = $derived([
 		{ icon: 'home', value: number(data.items.length), label: t()('Home items') },

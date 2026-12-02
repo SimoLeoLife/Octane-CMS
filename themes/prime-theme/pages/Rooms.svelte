@@ -27,7 +27,7 @@
 	const hasPicture = (room: Room) => !!room.thumbnail && !broken.has(room.id);
 	const picture = (room: Room) => (hasPicture(room) ? (room.thumbnail as string) : ROOM_PLACEHOLDER);
 
-	const featured = $derived(data.page === 1 ? data.rooms.slice(0, 3).filter((room) => room.users > 0) : []);
+	const featured = $derived(data.page === 1 ? data.rooms.slice(0, 3).filter((room: Room) => room.users > 0) : []);
 	const busiest = $derived(data.page === 1 ? (data.rooms[0] ?? null) : null);
 </script>
 
@@ -77,7 +77,7 @@
 			<div class={`hp-frontier-featured hp-frontier-featured--${featured.length}`}>
 				{#each featured as room (room.id)}
 					<article class="hp-frontier-feature">
-						<a class={['hp-frontier-feature__image', !hasPicture(room) && 'is-placeholder']} href={roomHref(room.id)} data-room-id={room.id}>
+						<a class={['hp-frontier-feature__image', !hasPicture(room) && 'is-placeholder']} href={roomHref(room.id)} data-room-id={room.id} data-placeholder={t('No room photo yet')}>
 							<img src={picture(room)} alt={room.name} loading="lazy" onerror={() => broken.add(room.id)} />
 						</a>
 
@@ -122,7 +122,7 @@
 		<div class="hp-frontier-room-grid">
 			{#each data.rooms as room (room.id)}
 				<article class="hp-frontier-room-card">
-					<a class={['hp-frontier-room-card__image', !hasPicture(room) && 'is-placeholder']} href={roomHref(room.id)} data-room-id={room.id}>
+					<a class={['hp-frontier-room-card__image', !hasPicture(room) && 'is-placeholder']} href={roomHref(room.id)} data-room-id={room.id} data-placeholder={t('No room photo yet')}>
 						<img src={picture(room)} alt={room.name} loading="lazy" onerror={() => broken.add(room.id)} />
 						<b>{t(':count online', { count: number(room.users) })}</b>
 					</a>
@@ -167,3 +167,16 @@
 		{/if}
 	</section>
 </div>
+
+<style>
+	/* The stylesheet writes the placeholder label in German: the page gives it in the visitor's language. */
+	.hp-frontier-feature__image.is-placeholder::after,
+	.hp-frontier-room-card__image.is-placeholder::after {
+		content: attr(data-placeholder);
+	}
+
+	/* Prime had four figures here (two rows); the CMS has one or two, so they keep their own height. */
+	.hp-frontier-hero__stats {
+		align-content: center;
+	}
+</style>
