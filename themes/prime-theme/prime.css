@@ -180,3 +180,37 @@ body:has(.hp-body) .occ-link {
 	transform: translateY(-10px);
 	image-rendering: pixelated;
 }
+
+/* Login fields: clearer text, and no light-blue box when the browser fills in a saved username or password
+   (autofill paints its own background; an inset shadow in the field colour covers it, the text stays light). */
+.hp-body .hp-index-field__control input {
+	font-family: inherit;
+	font-size: 14px;
+	font-weight: 700;
+	letter-spacing: 0.01em;
+	color: #f5faf2;
+	caret-color: var(--prime-accent-hover, #9be15d);
+}
+.hp-body .hp-index-field__control input::placeholder {
+	color: rgba(210, 223, 207, 0.42);
+	font-weight: 600;
+}
+.hp-body .hp-index-field__control input[type='password'] {
+	letter-spacing: 0.18em;
+}
+.hp-body .hp-index-field__control input[type='password']::placeholder {
+	letter-spacing: 0.01em;
+}
+.hp-body input:-webkit-autofill,
+.hp-body input:-webkit-autofill:hover,
+.hp-body input:-webkit-autofill:focus,
+.hp-body input:-webkit-autofill:active {
+	-webkit-text-fill-color: #f5faf2 !important;
+	caret-color: #f5faf2;
+	-webkit-box-shadow: 0 0 0 1000px #050a07 inset !important;
+	box-shadow: 0 0 0 1000px #050a07 inset !important;
+	transition: background-color 9999s ease-out 0s;
+}
+.hp-body input:autofill {
+	background-color: transparent !important;
+}
