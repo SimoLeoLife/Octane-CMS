@@ -1,6 +1,7 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { translate } from '#lib/server/i18n/translate.ts';
-import { hit } from '#lib/server/ratelimit.ts';
+import { hit, ipBucket } from '#lib/server/ratelimit.ts';
+import { clientIp } from '#lib/server/auth/login.ts';
 import { addTag, maxTags, playersWithTag, popularTags, removeTag, TagError, tagFight, tagsOf } from '#lib/server/userTags.ts';
 import type { Actions, PageServerLoad, RequestEvent } from './$types';
 
@@ -42,7 +43,7 @@ export const actions: Actions = {
 		return { action: 'tags' };
 	},
 	fight: async (event) => {
-		if (!hit(`tagfight:${event.locals.user?.id ?? event.getClientAddress()}`, 30, 60_000)) return fail(429, { action: 'fight', error: t(event, 'Too many attempts. Please wait a minute and try again.') });
+		if (!hit(`tagfight:${event.locals.user?.id ?? ipBucket(clientIp(event))}`, 30, 60_000)) return fail(429, { action: 'fight', error: t(event, 'Too many attempts. Please wait a minute and try again.') });
 
 		const form = await event.request.formData();
 

@@ -4,7 +4,7 @@ import { requestPasswordReset } from '#lib/server/auth/passwordReset.ts';
 import { verifyCaptchas } from '#lib/server/captcha.ts';
 import { translate } from '#lib/server/i18n/translate.ts';
 import { mailConfigured } from '#lib/server/mail.ts';
-import { hit } from '#lib/server/ratelimit.ts';
+import { hit, ipBucket } from '#lib/server/ratelimit.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = ({ locals, url }) => {
@@ -23,7 +23,7 @@ export const actions: Actions = {
 			return fail(422, { mail, error: t('The mail field must be a valid email address.') });
 		}
 
-		if (!hit(`forgot:${clientIp(event)}`, 6, 60_000)) {
+		if (!hit(`forgot:${ipBucket(clientIp(event))}`, 6, 60_000)) {
 			return fail(429, { mail, error: t('Too many attempts. Please wait a minute and try again.') });
 		}
 
@@ -32,17 +32,14 @@ export const actions: Actions = {
 			return fail(422, { mail, error: t('The captcha was not completed. Please try again.') });
 		}
 
-		try {
-			await requestPasswordReset(mail, {
-				subject: t('Reset Password'),
-				heading: t('Reset your password'),
-				body: t('Click the link to reset your password:'),
-				button: t('Reset Password')
-			});
-		} catch (error) {
-			// The answer stays the same: a failing mail server must not tell whether the address exists.
-			console.error('Password reset mail failed', error);
-		}
+		// Not waited for: the answer comes as fast for an unknown address as for one with an account (which also
+		// writes the token and talks to the mail server), and a failing mail server does not show either.
+		void requestPasswordReset(mail, {
+			subject: t('Reset Password'),
+			heading: t('Reset your password'),
+			body: t('Click the link to reset your password:'),
+			button: t('Reset Password')
+		}).catch((error) => console.error('Password reset mail failed', error));
 
 		return { sent: true, message: t('We have e-mailed your password reset link!') };
 	}

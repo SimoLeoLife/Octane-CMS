@@ -62,7 +62,7 @@
 		<section class="hb-box">
 			<form method="POST" action="?/reply" use:enhance class="hb-box-body hb-box-flow">
 				<label for="content" class="hb-label hb-ticket-reply-label hb-condensed">{t()('Reply')}</label>
-				<textarea id="content" name="content" rows="5" minlength="10" maxlength="65000" required class="hb-input"></textarea>
+				<textarea id="content" name="content" rows="5" minlength="10" maxlength="10000" required class="hb-input"></textarea>
 				<PrimaryButton>{t()('Send reply')}</PrimaryButton>
 			</form>
 		</section>

@@ -5,7 +5,7 @@ import { reconcile, transactionPage, type PaypalStatus } from '#lib/server/paypa
 import { money } from '#lib/server/shop.ts';
 import type { Actions, PageServerLoad } from './$types';
 
-const STATUSES = ['all', 'CREATED', 'COMPLETED', 'REVIEW', 'CANCELLED', 'VOIDED'] as const;
+const STATUSES = ['all', 'CREATED', 'COMPLETED', 'REVIEW', 'CANCELLED', 'VOIDED', 'REFUNDED'] as const;
 
 export const load: PageServerLoad = async ({ url, locals }) => {
 	const requested = url.searchParams.get('status') ?? 'all';

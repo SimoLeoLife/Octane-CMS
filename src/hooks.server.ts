@@ -53,9 +53,26 @@ const tooMany = (): Response =>
 	});
 
 let proxyWarned = false;
+let loopbackWarned = false;
+
+/** The address as SvelteKit matches routes (decodeURI, %25 kept), or null for an address it cannot decode. */
+const decodedPath = (pathname: string): string | null => {
+	try {
+		return decodeURI(pathname.replace(/%25/g, '%2525'));
+	} catch {
+		return null;
+	}
+};
+
+const isHousekeepingPath = (path: string): boolean => {
+	const lower = path.toLowerCase();
+	return lower === '/housekeeping' || lower.startsWith('/housekeeping/');
+};
 
 export const handle: Handle = async ({ event, resolve }) => {
 	const { pathname } = event.url;
+	const routePath = decodedPath(pathname);
+	if (routePath === null) return new Response('Bad request', { status: 400 });
 
 	// Behind a proxy (traefik, nginx) every request seems to come from the proxy unless the site reads the visitor's
 	// address from the proxy's header: then limits would count everyone as one visitor.
@@ -64,13 +81,31 @@ export const handle: Handle = async ({ event, resolve }) => {
 		console.warn('[octane-cms] Requests come through a proxy but ADDRESS_HEADER is not set: every visitor looks like the proxy. Set ADDRESS_HEADER=X-Forwarded-For and XFF_DEPTH=1 (one proxy) in .env.');
 	}
 
-	const visitor = ipBucket(clientIp(event));
-	if (visitor) {
-		const method = event.request.method;
-		const allowed = FILE_PATH.test(pathname)
-			? hit(`file:${visitor}`, LIMITS.file, 60_000)
-			: hit(`page:${visitor}`, LIMITS.page, 60_000) && (method === 'GET' || method === 'HEAD' || hit(`post:${visitor}`, LIMITS.post, 60_000));
-		if (!allowed) return tooMany();
+	// An address that cannot be read (ADDRESS_HEADER set but the header missing: someone reaching Node directly) is
+	// counted as one shared visitor, never as "no limit".
+	const ip = clientIp(event);
+	if (!loopbackWarned && !process.env.ADDRESS_HEADER && /^(127\.|::1$|::ffff:127\.)/.test(ip)) {
+		loopbackWarned = true;
+		console.warn('[octane-cms] Requests come from this machine itself (a proxy such as nginx?) but ADDRESS_HEADER is not set: every visitor looks like one, and the limits and IP bans count the whole hotel as one visitor. Set ADDRESS_HEADER=X-Forwarded-For and XFF_DEPTH=1 in .env, with proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for; in nginx.');
+	}
+	const visitor = ipBucket(ip) || 'unknown';
+	const method = event.request.method;
+	const reading = method === 'GET' || method === 'HEAD';
+	// A file this site has no page for (the Nitro client from PUBLIC_DIR, a picture copied to static/) counts as a file.
+	const isFile = FILE_PATH.test(pathname) || (event.route.id === null && /\.[a-z0-9]{1,8}$/i.test(pathname));
+	const allowed = isFile ? hit(`file:${visitor}`, LIMITS.file, 60_000) : hit(`page:${visitor}`, LIMITS.page, 60_000) && (reading || hit(`post:${visitor}`, LIMITS.post, 60_000));
+	if (!allowed) return tooMany();
+
+	// Files without a page of their own, served before any database work (session, bans, the 404 page).
+	if (event.route.id === null && reading) {
+		if (pathname.startsWith('/themes/') || pathname.startsWith('/images/')) {
+			const file = await serveAsset(resolvePath('static'), pathname, '/');
+			if (file) return file;
+		}
+		if (env.publicDir && !pathname.startsWith('/assets/') && !pathname.startsWith('/storage/') && pathname !== '/habbo-imaging/avatarimage') {
+			const file = await serveAsset(env.publicDir, `/assets${pathname}`);
+			if (file) return file;
+		}
 	}
 
 	// Habbo's avatar image address, drawn by this site (no session or page is needed for a picture).
@@ -87,6 +122,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 	if (pathname.startsWith('/storage/') && env.storageDir) {
 		const upload = await serveAsset(env.storageDir, pathname, '/storage/');
 
+		// Uploads are pictures; any other file in that folder (an .html or .svg from another tool) runs nothing.
+		upload?.headers.set('content-security-policy', "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox");
 		return upload ?? new Response('Not found', { status: 404 });
 	}
 
@@ -135,8 +172,11 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 	// The housekeeping: housekeeping_access plus the section's own permission, checked for every page and form.
 	// Anyone else gets "not found", so the housekeeping does not even show it exists.
-	if (pathname === '/housekeeping' || pathname.startsWith('/housekeeping/')) {
-		const section = sectionOf(pathname);
+	// Checked on the route SvelteKit will run (it decodes the address: /h%6Fusekeeping is /housekeeping) and on the
+	// decoded address, so no spelling of the address gets past it; an unknown section is refused too.
+	const housekeepingRoute = event.route.id?.startsWith('/(housekeeping)') ?? false;
+	if (housekeepingRoute || isHousekeepingPath(routePath)) {
+		const section = sectionOf(housekeepingRoute ? event.route.id!.replace(/^\/\(housekeeping\)/, '') : routePath);
 
 		if (!section || !(await canUse(event.locals.user, section))) {
 			return new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });

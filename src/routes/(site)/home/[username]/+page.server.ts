@@ -31,7 +31,8 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 
 	if (!owner) error(404, 'Home not found');
 
-	await ensureDefaultHome(owner.id);
+	// Only for signed-in viewers: a crawler going through every name must not write rows (and lock players) for each.
+	if (locals.user) await ensureDefaultHome(owner.id);
 
 	const isMe = locals.user?.id === owner.id;
 	const placed = await placedItems(owner.id);

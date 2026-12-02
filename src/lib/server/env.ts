@@ -38,11 +38,16 @@ export const env = {
 	get avatarEffectMap() { return read('AVATAR_EFFECTMAP'); },
 	get avatarEffects() { return read('AVATAR_EFFECTS') || read('AVATAR_CLOTHES'); },
 	/** Memory for figure libraries the imager keeps loaded, in MB. */
+	/** Worker threads that draw avatars (0: draw on the main thread). */
+	get avatarWorkers() { return Math.min(16, Math.max(0, Math.trunc(number('AVATAR_WORKERS', 2)))); },
 	get avatarLibraryCacheMb() { return Math.max(16, number('AVATAR_LIBRARY_CACHE_MB', 256)); },
 	/** Rendered avatars kept on disk (STORAGE_DIR/avatars) before the oldest are removed. */
 	get avatarCacheFiles() { return Math.max(100, number('AVATAR_CACHE_FILES', 50000)); },
 	/** New (not yet cached) avatars one visitor may have drawn per minute. */
 	get avatarRendersPerMinute() { return Math.max(1, number('AVATAR_RENDERS_PER_MINUTE', 60)); },
+	/** New avatars drawn per minute for all visitors together, so many addresses together cannot keep the CPU busy. */
+	get avatarRendersGlobalPerMinute() { return Math.max(1, number('AVATAR_RENDERS_GLOBAL_PER_MINUTE', 900)); },
+	get avatarCacheMegabytes() { return Math.max(16, number('AVATAR_CACHE_MB', 2048)); },
 	get defaultLocale() { return read('APP_LOCALE', 'en'); },
 	get rconSecret() { return read('RCON_SECRET').trim(); },
 	get rconConnectTimeout() { return Math.max(0.1, number('RCON_CONNECT_TIMEOUT', 1)); },

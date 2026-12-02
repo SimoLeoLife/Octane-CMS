@@ -3,7 +3,7 @@ import { clientIp } from '#lib/server/auth/login.ts';
 import { passwordProblems } from '#lib/server/auth/registration.ts';
 import { resetPassword, resetTokenOwner } from '#lib/server/auth/passwordReset.ts';
 import { translate } from '#lib/server/i18n/translate.ts';
-import { hit } from '#lib/server/ratelimit.ts';
+import { hit, ipBucket } from '#lib/server/ratelimit.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, params }) => {
@@ -15,7 +15,7 @@ export const actions: Actions = {
 	default: async (event) => {
 		const t = (text: string) => translate(event.locals.locale, text);
 
-		if (!hit(`reset:${clientIp(event)}`, 6, 60_000)) {
+		if (!hit(`reset:${ipBucket(clientIp(event))}`, 6, 60_000)) {
 			return fail(429, { error: t('Too many attempts. Please wait a minute and try again.') });
 		}
 

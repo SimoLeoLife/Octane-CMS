@@ -72,6 +72,7 @@ export const ticketFor = async (viewer: Viewer, id: number) => {
 			.select(['r.id', 'r.user_id', 'r.content', 'r.created_at', 'u.username', 'u.look', 'u.rank'])
 			.where('r.ticket_id', '=', id)
 			.orderBy('r.id')
+			.limit(MAX_REPLIES)
 			.execute(),
 		hasPermission(viewer.rank, 'delete_website_tickets'),
 		hasPermission(viewer.rank, 'delete_website_ticket_replies')
@@ -101,6 +102,16 @@ export const ticketFor = async (viewer: Viewer, id: number) => {
 
 export class TicketError extends Error {}
 
+/** The most replies a ticket takes (and shows), and the most open tickets a player has at once. */
+export const MAX_REPLIES = 200;
+export const MAX_OPEN_TICKETS = 5;
+
+export const replyCount = async (ticketId: number): Promise<number> =>
+	Number((await db().selectFrom('website_help_center_ticket_replies').select((eb) => eb.fn.countAll<number>().as('count')).where('ticket_id', '=', ticketId).executeTakeFirst())?.count ?? 0);
+
+export const openTicketCount = async (userId: number): Promise<number> =>
+	Number((await db().selectFrom('website_help_center_tickets').select((eb) => eb.fn.countAll<number>().as('count')).where('user_id', '=', userId).where('open', '=', 1).executeTakeFirst())?.count ?? 0);
+
 export interface TicketInput {
 	categoryId: number;
 	title: string;
@@ -112,7 +123,7 @@ export const validateTicket = async (input: TicketInput): Promise<Record<string,
 
 	if (!(await db().selectFrom('website_help_center_categories').select('id').where('id', '=', input.categoryId).executeTakeFirst())) errors.category_id = 'Choose a category.';
 	if (input.title.length < 10 || input.title.length > 255) errors.title = 'The title must be between 10 and 255 characters.';
-	if (input.content.length < 10 || input.content.length > 65000) errors.content = 'The text must be between 10 and 65000 characters.';
+	if (input.content.length < 10 || input.content.length > 10000) errors.content = 'The text must be between 10 and 10000 characters.';
 
 	return errors;
 };

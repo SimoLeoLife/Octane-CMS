@@ -194,7 +194,8 @@ const imageData = (image: RgbaImage): Buffer => {
 		}
 	}
 
-	return deflateSync(raw, { level: 9 });
+	// Level 6: nearly as small as 9 at a fraction of the CPU (an animation is hundreds of rows per frame).
+	return deflateSync(raw, { level: 6 });
 };
 
 const imageHeader = (width: number, height: number): Buffer => {

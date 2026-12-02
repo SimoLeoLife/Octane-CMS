@@ -31,7 +31,7 @@ export const actions: Actions = {
 		const form = await event.request.formData();
 		const content = String(form.get('content') ?? '').trim();
 
-		if (content.length < 10 || content.length > 65000) return fail(422, { error: t(event, 'The text must be between 10 and 65000 characters.'), content });
+		if (content.length < 10 || content.length > 10000) return fail(422, { error: t(event, 'The text must be between 10 and 10000 characters.'), content });
 
 		await addReply(ticket.id, event.locals.user!.id, content);
 		if (form.has('close')) await setTicketOpen(ticket.id, false);

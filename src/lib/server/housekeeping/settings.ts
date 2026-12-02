@@ -40,8 +40,15 @@ export const allSettings = () => db().selectFrom('website_settings').select(['ke
 
 export const allPermissions = () => db().selectFrom('website_permissions').select(['permission', 'min_rank', 'description']).orderBy('permission').execute();
 
+/**
+ * Settings that decide who is staff, who gets in during maintenance and where RCON commands (with RCON_SECRET) go:
+ * only the hotel's owner (top rank) changes them, so a settings manager cannot make ranks for sale out of staff
+ * ranks or send the RCON secret to a server of their own.
+ */
+export const OWNER_SETTINGS = new Set(['min_staff_rank', 'min_rank_to_see_hidden_staff', 'min_maintenance_login_rank', 'force_staff_2fa', 'rcon_ip', 'rcon_port', 'nitro_path', 'avatar_imager']);
+
 /** Saves the changed values; returns what changed (old -> new) and the refused ones with their reason. */
-export const saveSettings = async (values: Map<string, string>) => {
+export const saveSettings = async (values: Map<string, string>, owner = false) => {
 	const current = new Map((await allSettings()).map((row) => [row.key, row.value ?? '']));
 	const changed: { key: string; from: string; to: string }[] = [];
 	const errors: Record<string, string> = {};
@@ -51,6 +58,11 @@ export const saveSettings = async (values: Map<string, string>) => {
 
 		const value = raw.trim();
 		if (value === current.get(key)) continue;
+
+		if (OWNER_SETTINGS.has(key) && !owner) {
+			errors[key] = 'Only the highest rank can change this setting.';
+			continue;
+		}
 
 		const problem = validateSetting(key, value);
 		if (problem) {
@@ -69,7 +81,11 @@ export const saveSettings = async (values: Map<string, string>) => {
 	return { changed: Object.keys(errors).length === 0 ? changed : [], errors };
 };
 
-export const savePermissions = async (values: Map<string, string>) => {
+/**
+ * Saves permission ranks. Staff only change permissions they hold themselves, and only to ranks up to their own:
+ * nobody gives their own rank rights they do not have, or takes rights away from the ranks above them.
+ */
+export const savePermissions = async (values: Map<string, string>, actorRank: number) => {
 	const current = new Map((await allPermissions()).map((row) => [row.permission, row.min_rank ?? '']));
 	const changed: { key: string; from: string; to: string }[] = [];
 	const errors: Record<string, string> = {};
@@ -78,6 +94,10 @@ export const savePermissions = async (values: Map<string, string>) => {
 		if (!current.has(key) || raw.trim() === current.get(key)) continue;
 		if (!/^\d{1,3}$/.test(raw.trim())) {
 			errors[key] = 'A rank number.';
+			continue;
+		}
+		if (Number(current.get(key)) > actorRank || Number(raw.trim()) > actorRank) {
+			errors[key] = 'You can only change permissions you have yourself, to a rank up to your own.';
 			continue;
 		}
 

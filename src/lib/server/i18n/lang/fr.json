@@ -1107,5 +1107,10 @@
     "Have you got a pet yet? Cuddly, loyal and almost brave enough to scare off intruders!": "Tu as déjà un animal ? Câlin, fidèle et presque assez courageux pour faire fuir les intrus !",
     "Have your say": "Donne ton avis",
     "Play games with your friends, or build your own and fill your room with players.": "Joue avec tes amis, ou crée ton propre jeu et remplis ton appart de joueurs.",
-    "The help button is :hotel's emergency service: please only use it when you really need help.": "Le bouton d'aide est le service d'urgence de :hotel : utilise-le seulement si tu as vraiment besoin d'aide."
+    "The help button is :hotel's emergency service: please only use it when you really need help.": "Le bouton d'aide est le service d'urgence de :hotel : utilise-le seulement si tu as vraiment besoin d'aide.",
+    "Refunded": "Remboursé",
+    "Leave the hotel first: payments are checked against your saved balance.": "Quitte d'abord l'hôtel : les paiements sont vérifiés avec ton solde enregistré.",
+    "This ticket has reached the maximum number of replies. Please open a new ticket.": "Ce ticket a atteint le nombre maximum de réponses. Ouvre un nouveau ticket.",
+    "You already have :count open tickets. Please wait until staff have answered them.": "Tu as déjà :count tickets ouverts. Attends que l'équipe y ait répondu.",
+    "You already have :count badges waiting for staff. Please wait until they are checked.": "Tu as déjà :count badges en attente de l'équipe. Attends qu'ils soient vérifiés."
 }

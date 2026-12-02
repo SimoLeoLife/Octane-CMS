@@ -25,7 +25,13 @@ const cachedVerdict = async (key: string, check: () => Promise<unknown>): Promis
 export const forgetBanVerdicts = (): void => verdicts.clear();
 
 export const accessFor = async (event: RequestEvent): Promise<AccessDecision> => {
-	const path = event.url.pathname;
+	// The address as the router reads it (/m%61intenance is /maintenance), so the rules see the page that will run.
+	let path: string;
+	try {
+		path = decodeURI(event.url.pathname.replace(/%25/g, '%2525'));
+	} catch {
+		return { kind: 'deny', status: 400, reason: 'Bad request' };
+	}
 
 	if (path.startsWith('/_app/') || path.startsWith('/assets/') || path.startsWith('/storage/')) {
 		return { kind: 'allow' };
