@@ -159,3 +159,9 @@ body:has(.hp-body) .occ-btn-plain {
 body:has(.hp-body) .occ-link {
 	color: var(--prime-accent-hover, #a6e65a);
 }
+
+/* Longer words in other languages ("Home pagina", "Bestenliste") stay on one line in the navigation bar. */
+.hp-navbar .hp-nav-link > span:not(.hp-nav-icon),
+.hp-navbar .hp-action {
+	white-space: nowrap;
+}
