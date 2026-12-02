@@ -1887,5 +1887,19 @@
     "The residents with the most credits in their wallet.": "Cüzdanında en çok kredi olan sakinler.",
     "The residents with the most diamonds.": "En çok elmasa sahip sakinler.",
     "The residents with the most duckets.": "En çok duckets'a sahip sakinler.",
-    "Who spent the most time in the hotel.": "Otelde en çok zaman geçirenler."
+    "Who spent the most time in the hotel.": "Otelde en çok zaman geçirenler.",
+    "Staff and beta tester login": "Personel ve beta testçi girişi",
+    "Beta code (only the first time)": "Beta kodu (sadece ilk seferde)",
+    "Got a beta code?": "Beta kodun var mı?",
+    "Your account has no access during maintenance yet. Enter your beta code to get in.": "Hesabının bakım sırasında henüz erişimi yok. Girmek için beta kodunu yaz.",
+    "Use beta code": "Beta kodunu kullan",
+    "This beta code is not valid or is already in use.": "Bu beta kodu geçersiz veya zaten kullanılıyor.",
+    "Log in first.": "Önce giriş yap.",
+    "Beta testers cannot log in during this maintenance.": "Beta testçiler bu bakım sırasında giriş yapamaz.",
+    "For team members and beta testers during the maintenance work. First time as a beta tester? Enter your beta code too.": "Bakım sırasında ekip üyeleri ve beta testçiler için. İlk kez mi beta testçisin? Beta kodunu da yaz.",
+    "Player ID": "Oyuncu kimliği",
+    "Empty: the code is free to use (at sign-up, or on the maintenance page). A player ID: that player holds the code and may log in during maintenance (setting maintenance_beta_access).": "Boş: kod kullanıma açık (kayıtta veya bakım sayfasında). Bir oyuncu kimliği: o oyuncu kodun sahibidir ve bakım sırasında giriş yapabilir (ayar maintenance_beta_access).",
+    "Generate": "Oluştur",
+    "How many?": "Kaç tane?",
+    "New codes (copy them now)": "Yeni kodlar (şimdi kopyala)"
 }

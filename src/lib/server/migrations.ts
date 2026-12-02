@@ -489,6 +489,14 @@ export const MIGRATIONS: Migration[] = [
 			const index = await sql<{ n: number }>`SELECT COUNT(*) AS n FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'website_used_shop_vouchers' AND index_name = 'website_used_shop_vouchers_address'`.execute(db);
 			if (Number(index.rows[0]?.n) === 0) await run(db, 'CREATE INDEX website_used_shop_vouchers_address ON website_used_shop_vouchers (voucher_id, ip_address)');
 		}
+	},
+	{
+		id: 27,
+		name: 'beta testers during maintenance',
+		up: async (db) => {
+			await sql`INSERT IGNORE INTO website_settings (\`key\`, \`value\`, \`comment\`)
+				VALUES ('maintenance_beta_access', '1', '1 = players holding a beta code may log in during maintenance')`.execute(db);
+		}
 	}
 ];
 

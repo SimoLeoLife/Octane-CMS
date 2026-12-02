@@ -1887,5 +1887,19 @@
     "The residents with the most credits in their wallet.": "De beboere, der har flest credits i pungen.",
     "The residents with the most diamonds.": "De beboere, der har flest diamanter.",
     "The residents with the most duckets.": "De beboere, der har flest duckets.",
-    "Who spent the most time in the hotel.": "Hvem der har brugt mest tid på hotellet."
+    "Who spent the most time in the hotel.": "Hvem der har brugt mest tid på hotellet.",
+    "Staff and beta tester login": "Login for staff og betatestere",
+    "Beta code (only the first time)": "Betakode (kun første gang)",
+    "Got a beta code?": "Har du en betakode?",
+    "Your account has no access during maintenance yet. Enter your beta code to get in.": "Din konto har endnu ikke adgang under vedligeholdelse. Indtast din betakode for at komme ind.",
+    "Use beta code": "Brug betakode",
+    "This beta code is not valid or is already in use.": "Denne betakode er ugyldig eller allerede i brug.",
+    "Log in first.": "Log ind først.",
+    "Beta testers cannot log in during this maintenance.": "Betatestere kan ikke logge ind under denne vedligeholdelse.",
+    "For team members and beta testers during the maintenance work. First time as a beta tester? Enter your beta code too.": "For teammedlemmer og betatestere under vedligeholdelsen. Første gang som betatester? Indtast også din betakode.",
+    "Player ID": "Spiller-ID",
+    "Empty: the code is free to use (at sign-up, or on the maintenance page). A player ID: that player holds the code and may log in during maintenance (setting maintenance_beta_access).": "Tom: koden er fri (ved oprettelse eller på vedligeholdelsessiden). Et spiller-ID: den spiller har koden og må logge ind under vedligeholdelse (indstillingen maintenance_beta_access).",
+    "Generate": "Generér",
+    "How many?": "Hvor mange?",
+    "New codes (copy them now)": "Nye koder (kopiér dem nu)"
 }

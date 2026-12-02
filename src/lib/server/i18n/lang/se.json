@@ -1890,5 +1890,19 @@
     "The residents with the most credits in their wallet.": "Invånarna med flest mynt i plånboken.",
     "The residents with the most diamonds.": "Invånarna med flest diamanter.",
     "The residents with the most duckets.": "Invånarna med flest pixlar.",
-    "Who spent the most time in the hotel.": "Vem som har tillbringat mest tid på hotellet."
+    "Who spent the most time in the hotel.": "Vem som har tillbringat mest tid på hotellet.",
+    "Staff and beta tester login": "Inloggning för personal och betatestare",
+    "Beta code (only the first time)": "Betakod (bara första gången)",
+    "Got a beta code?": "Har du en betakod?",
+    "Your account has no access during maintenance yet. Enter your beta code to get in.": "Ditt konto har ännu ingen åtkomst under underhållet. Ange din betakod för att komma in.",
+    "Use beta code": "Använd betakod",
+    "This beta code is not valid or is already in use.": "Den här betakoden är ogiltig eller används redan.",
+    "Log in first.": "Logga in först.",
+    "Beta testers cannot log in during this maintenance.": "Betatestare kan inte logga in under det här underhållet.",
+    "For team members and beta testers during the maintenance work. First time as a beta tester? Enter your beta code too.": "För teammedlemmar och betatestare under underhållet. Första gången som betatestare? Ange din betakod också.",
+    "Player ID": "Spelar-ID",
+    "Empty: the code is free to use (at sign-up, or on the maintenance page). A player ID: that player holds the code and may log in during maintenance (setting maintenance_beta_access).": "Tomt: koden är ledig (vid registrering eller på underhållssidan). Ett spelar-ID: den spelaren har koden och får logga in under underhåll (inställningen maintenance_beta_access).",
+    "Generate": "Generera",
+    "How many?": "Hur många?",
+    "New codes (copy them now)": "Nya koder (kopiera dem nu)"
 }

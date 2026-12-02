@@ -1887,5 +1887,19 @@
     "The residents with the most credits in their wallet.": "The residents with the most credits in their wallet.",
     "The residents with the most diamonds.": "The residents with the most diamonds.",
     "The residents with the most duckets.": "The residents with the most duckets.",
-    "Who spent the most time in the hotel.": "Who spent the most time in the hotel."
+    "Who spent the most time in the hotel.": "Who spent the most time in the hotel.",
+    "Staff and beta tester login": "Staff and beta tester login",
+    "Beta code (only the first time)": "Beta code (only the first time)",
+    "Got a beta code?": "Got a beta code?",
+    "Your account has no access during maintenance yet. Enter your beta code to get in.": "Your account has no access during maintenance yet. Enter your beta code to get in.",
+    "Use beta code": "Use beta code",
+    "This beta code is not valid or is already in use.": "This beta code is not valid or is already in use.",
+    "Log in first.": "Log in first.",
+    "Beta testers cannot log in during this maintenance.": "Beta testers cannot log in during this maintenance.",
+    "For team members and beta testers during the maintenance work. First time as a beta tester? Enter your beta code too.": "For team members and beta testers during the maintenance work. First time as a beta tester? Enter your beta code too.",
+    "Player ID": "Player ID",
+    "Empty: the code is free to use (at sign-up, or on the maintenance page). A player ID: that player holds the code and may log in during maintenance (setting maintenance_beta_access).": "Empty: the code is free to use (at sign-up, or on the maintenance page). A player ID: that player holds the code and may log in during maintenance (setting maintenance_beta_access).",
+    "Generate": "Generate",
+    "How many?": "How many?",
+    "New codes (copy them now)": "New codes (copy them now)"
 }

@@ -2078,5 +2078,19 @@
     "The residents with the most credits in their wallet.": "De bewoners met de meeste credits in hun portemonnee.",
     "The residents with the most diamonds.": "De bewoners met de meeste diamanten.",
     "The residents with the most duckets.": "De bewoners met de meeste duckets.",
-    "Who spent the most time in the hotel.": "Wie de meeste tijd in het hotel heeft doorgebracht."
+    "Who spent the most time in the hotel.": "Wie de meeste tijd in het hotel heeft doorgebracht.",
+    "Staff and beta tester login": "Inloggen voor staff en bètatesters",
+    "Beta code (only the first time)": "Bètacode (alleen de eerste keer)",
+    "Got a beta code?": "Heb je een bètacode?",
+    "Your account has no access during maintenance yet. Enter your beta code to get in.": "Je account heeft tijdens onderhoud nog geen toegang. Vul je bètacode in om erin te komen.",
+    "Use beta code": "Bètacode gebruiken",
+    "This beta code is not valid or is already in use.": "Deze bètacode is ongeldig of al in gebruik.",
+    "Log in first.": "Log eerst in.",
+    "Beta testers cannot log in during this maintenance.": "Bètatesters kunnen tijdens dit onderhoud niet inloggen.",
+    "For team members and beta testers during the maintenance work. First time as a beta tester? Enter your beta code too.": "Voor teamleden en bètatesters tijdens het onderhoud. Voor het eerst als bètatester? Vul dan ook je bètacode in.",
+    "Player ID": "Speler-ID",
+    "Empty: the code is free to use (at sign-up, or on the maintenance page). A player ID: that player holds the code and may log in during maintenance (setting maintenance_beta_access).": "Leeg: de code is vrij te gebruiken (bij registratie of op de onderhoudspagina). Een speler-ID: die speler heeft de code en mag tijdens onderhoud inloggen (instelling maintenance_beta_access).",
+    "Generate": "Genereren",
+    "How many?": "Hoeveel?",
+    "New codes (copy them now)": "Nieuwe codes (kopieer ze nu)"
 }

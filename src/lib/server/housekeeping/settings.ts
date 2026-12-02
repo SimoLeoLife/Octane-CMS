@@ -21,7 +21,7 @@ const RULES: Record<string, (value: string) => string | null> = {
 };
 
 const NUMBERS = /^(start_credits|referrals_needed|referral_reward_amount|min_staff_rank|min_rank_to_see_hidden_staff|min_maintenance_login_rank|max_accounts_per_ip|hotel_home_room|max_comment_per_article|cache_timer|rcon_port)$/;
-const FLAGS = /^(maintenance_enabled|google_recaptcha_enabled|cloudflare_turnstile_enabled|force_staff_2fa|website_wordfilter_enabled|requires_beta_code|disable_registration|enable_caching|leaderboard_show_staff)$/;
+const FLAGS = /^(maintenance_enabled|google_recaptcha_enabled|cloudflare_turnstile_enabled|force_staff_2fa|website_wordfilter_enabled|requires_beta_code|disable_registration|enable_caching|leaderboard_show_staff|maintenance_beta_access)$/;
 
 export const validateSetting = (key: string, value: string): string | null => {
 	if (value.length > 5000) return 'At most 5000 characters.';

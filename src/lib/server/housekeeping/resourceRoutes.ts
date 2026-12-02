@@ -18,11 +18,36 @@ export const listPage = (section: Resource['section']) => async (event: RequestE
 	return {
 		resource: { key: item.key, title: item.title, singular: item.singular, section },
 		columns: item.list.map((name) => fields.find((field) => field.name === name)!),
-		rows: (await listRows(item)).map(plain)
+		rows: (await listRows(item)).map(plain),
+		/** The most rows the "generate" button makes at once, or null when this list has no generator. */
+		generate: item.generator ? item.generator.max : null
 	};
 };
 
 export const listActions = (section: Resource['section']) => ({
+	/** Makes new rows with a generated, unique value (beta codes): shown afterwards so they can be copied. */
+	generate: async (event: RequestEvent) => {
+		const item = find(event, section);
+		if (!item.generator) return fail(404, { error: 'Unknown row.' });
+
+		const count = Number((await event.request.formData()).get('count'));
+		if (!Number.isInteger(count) || count < 1 || count > item.generator.max) return fail(422, { error: `Enter a number from 1 to ${item.generator.max}.` });
+
+		const made: string[] = [];
+		for (let attempt = 0; made.length < count && attempt < count * 5; attempt++) {
+			const value = item.generator.make();
+			// The column is unique: a (very rare) duplicate is simply made again.
+			try {
+				await insertRow(item, { [item.generator.field]: value });
+				made.push(value);
+			} catch {
+				continue;
+			}
+		}
+
+		await audit(event, `${item.section}.${item.key}.generate`, null, { count: made.length });
+		return { success: `${made.length} new ${item.singular}s.`, generated: made };
+	},
 	delete: async (event: RequestEvent) => {
 		const item = find(event, section);
 		const id = Number((await event.request.formData()).get('id'));

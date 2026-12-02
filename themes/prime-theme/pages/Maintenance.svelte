@@ -9,7 +9,7 @@
 	import { applyAction, enhance } from '$app/forms';
 	import Captcha from '#lib/components/Captcha.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
-	import type { MaintenanceData } from '#lib/theme.ts';
+	import type { MaintenanceData, MaintenanceForm } from '#lib/theme.ts';
 	import { accentVariables } from '../components/accent';
 	import { formatNumber } from '../components/prime';
 
@@ -21,7 +21,7 @@
 	 * The CMS loads the first five tasks with their state, player and look; the progress and counts are worked out
 	 * from those (the old page counted all tasks and showed the time of the latest update).
 	 */
-	let { data }: { data: MaintenanceData } = $props();
+	let { data, form = null }: { data: MaintenanceData; form?: MaintenanceForm } = $props();
 
 	const translate = useTranslator();
 	const t = $derived(translate());
@@ -42,6 +42,9 @@
 	let failure = $state<{ loginError?: string; username?: string } | null>(null);
 	let captcha = $state<{ reset: () => void }>();
 	const hasCaptcha = $derived(!!(data.captcha.turnstile || data.captcha.recaptcha));
+	/** A beta code that was refused (after logging in, or entered by a logged-in player). */
+	const betaError = $derived(form && 'betaError' in form ? form.betaError : null);
+	const loginTitle = $derived(data.betaAccess ? t('Staff and beta tester login') : t('Staff login'));
 </script>
 
 <svelte:head>
@@ -90,7 +93,7 @@
 			{:else}
 				<button type="button" class="hp-maintenance-button hp-maintenance-button--secondary" onclick={() => (loginOpen = true)}>
 					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a5 5 0 0 0-5 5v3H5a2 2 0 0 0-2 2v8h18v-8a2 2 0 0 0-2-2h-2V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 0 1 6 0v3H9Z" /></svg>
-					{t('Staff login')}
+					{loginTitle}
 				</button>
 			{/if}
 		</header>
@@ -108,6 +111,21 @@
 					<div class="hp-maintenance-copy">
 						<p class="hp-maintenance-message">{message || t('We are doing important work on :hotel right now. As soon as everything is reliably available again, we will open the doors again.', { hotel })}</p>
 					</div>
+
+					{#if data.user && data.betaAccess && !data.housekeeping}
+						<form method="POST" action="?/redeem" class="hp-maintenance-beta" use:enhance>
+							<strong>{t('Got a beta code?')}</strong>
+							<p>{t('Your account has no access during maintenance yet. Enter your beta code to get in.')}</p>
+							<div>
+								<span class="hp-maintenance-input">
+									<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 7a4 4 0 0 0-7.7-1.5L3 15.8V21h5.2v-2.6h2.6v-2.6h2.6l2.8-2.8A4 4 0 0 0 21 7Zm-4 1.5A1.5 1.5 0 1 1 17 5.5a1.5 1.5 0 0 1 0 3Z" /></svg>
+									<input name="beta_code" autocomplete="off" placeholder={t('Beta code')} aria-label={t('Beta code')} required />
+								</span>
+								<button type="submit" class="hp-maintenance-button hp-maintenance-button--primary">{t('Use beta code')}</button>
+							</div>
+							{#if betaError}<small class="hp-maintenance-field-error" role="alert">{betaError}</small>{/if}
+						</form>
+					{/if}
 
 					<div class="hp-maintenance-actions">
 						{#if data.site.discord}
@@ -249,19 +267,23 @@
 						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a5 5 0 0 0-5 5v3H5a2 2 0 0 0-2 2v8h18v-8a2 2 0 0 0-2-2h-2V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 0 1 6 0v3H9Z" /></svg>
 					</div>
 					<span class="hp-maintenance-modal__eyebrow">{t('Internal access')}</span>
-					<h2 id="maintenance-login-title">{t('Staff login')}</h2>
-					<p>{t('For authorised team members during the maintenance work.')}</p>
+					<h2 id="maintenance-login-title">{loginTitle}</h2>
+					<p>{data.betaAccess ? t('For team members and beta testers during the maintenance work. First time as a beta tester? Enter your beta code too.') : t('For authorised team members during the maintenance work.')}</p>
 
 					<form
-						action="/login"
+						action="?/login"
 						method="POST"
 						class="hp-maintenance-login-form"
 						use:enhance={() => {
 							busy = true;
 							failure = null;
-							return async ({ result }) => {
+							return async ({ result, update }) => {
 								busy = false;
-								if (result.type === 'failure') {
+								if (result.type === 'failure' && result.data && 'betaError' in result.data) {
+									// Logged in, but the beta code was refused: the page reloads its data and offers the code field.
+									loginOpen = false;
+									await update();
+								} else if (result.type === 'failure') {
 									failure = (result.data as typeof failure) ?? { loginError: t('These credentials do not match our records.') };
 									captcha?.reset();
 								} else if (result.type === 'redirect') {
@@ -289,6 +311,16 @@
 							{#if failure?.loginError}<small class="hp-maintenance-field-error" role="alert">{failure.loginError}</small>{/if}
 						</label>
 
+						{#if data.betaAccess}
+							<label>
+								<span>{t('Beta code (only the first time)')}</span>
+								<span class="hp-maintenance-input">
+									<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 7a4 4 0 0 0-7.7-1.5L3 15.8V21h5.2v-2.6h2.6v-2.6h2.6l2.8-2.8A4 4 0 0 0 21 7Zm-4 1.5A1.5 1.5 0 1 1 17 5.5a1.5 1.5 0 0 1 0 3Z" /></svg>
+									<input name="beta_code" autocomplete="off" />
+								</span>
+							</label>
+						{/if}
+
 						{#if hasCaptcha}<Captcha bind:this={captcha} config={data.captcha} locale={data.locale} />{/if}
 
 						<button type="submit" class="hp-maintenance-button hp-maintenance-button--primary hp-maintenance-button--wide" disabled={busy}>
@@ -304,5 +336,32 @@
 <style>
 	.hp-maintenance-message {
 		white-space: pre-line;
+	}
+
+	.hp-maintenance-beta {
+		display: grid;
+		gap: 8px;
+		max-width: 560px;
+		margin: 0 0 22px;
+		padding: 18px;
+		border-radius: 18px;
+		border: 1px solid rgba(var(--prime-accent-rgb), 0.28);
+		background: rgba(var(--prime-accent-rgb), 0.08);
+	}
+
+	.hp-maintenance-beta p {
+		margin: 0;
+		color: #c3cfc3;
+		font-size: 14px;
+	}
+
+	.hp-maintenance-beta div {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
+	}
+
+	.hp-maintenance-beta .hp-maintenance-input {
+		flex: 1 1 220px;
 	}
 </style>

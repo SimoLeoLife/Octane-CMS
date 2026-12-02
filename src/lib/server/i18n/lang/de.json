@@ -1887,5 +1887,19 @@
     "The residents with the most credits in their wallet.": "Die Bewohner mit den meisten Talern.",
     "The residents with the most diamonds.": "Die Bewohner mit den meisten Diamanten.",
     "The residents with the most duckets.": "Die Bewohner mit den meisten Duckets.",
-    "Who spent the most time in the hotel.": "Wer die meiste Zeit im Hotel verbracht hat."
+    "Who spent the most time in the hotel.": "Wer die meiste Zeit im Hotel verbracht hat.",
+    "Staff and beta tester login": "Login für Team und Beta-Tester",
+    "Beta code (only the first time)": "Beta-Code (nur beim ersten Mal)",
+    "Got a beta code?": "Hast du einen Beta-Code?",
+    "Your account has no access during maintenance yet. Enter your beta code to get in.": "Dein Konto hat während der Wartung noch keinen Zugang. Gib deinen Beta-Code ein, um hineinzukommen.",
+    "Use beta code": "Beta-Code einlösen",
+    "This beta code is not valid or is already in use.": "Dieser Beta-Code ist ungültig oder wird bereits verwendet.",
+    "Log in first.": "Melde dich zuerst an.",
+    "Beta testers cannot log in during this maintenance.": "Beta-Tester können sich während dieser Wartung nicht anmelden.",
+    "For team members and beta testers during the maintenance work. First time as a beta tester? Enter your beta code too.": "Für Teammitglieder und Beta-Tester während der Wartungsarbeiten. Zum ersten Mal als Beta-Tester hier? Gib auch deinen Beta-Code ein.",
+    "Player ID": "Spieler-ID",
+    "Empty: the code is free to use (at sign-up, or on the maintenance page). A player ID: that player holds the code and may log in during maintenance (setting maintenance_beta_access).": "Leer: Der Code ist frei (bei der Registrierung oder auf der Wartungsseite). Eine Spieler-ID: Dieser Spieler besitzt den Code und darf sich während der Wartung anmelden (Einstellung maintenance_beta_access).",
+    "Generate": "Erzeugen",
+    "How many?": "Wie viele?",
+    "New codes (copy them now)": "Neue Codes (jetzt kopieren)"
 }

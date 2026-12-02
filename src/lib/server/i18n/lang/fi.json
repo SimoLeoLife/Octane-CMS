@@ -1887,5 +1887,19 @@
     "The residents with the most credits in their wallet.": "Asukkaat, joiden lompakossa on eniten kolikoita.",
     "The residents with the most diamonds.": "Asukkaat, joilla on eniten timantteja.",
     "The residents with the most duckets.": "Asukkaat, joilla on eniten Ducketteja.",
-    "Who spent the most time in the hotel.": "Kuka on viettänyt eniten aikaa hotellissa."
+    "Who spent the most time in the hotel.": "Kuka on viettänyt eniten aikaa hotellissa.",
+    "Staff and beta tester login": "Henkilökunnan ja beetatestaajien kirjautuminen",
+    "Beta code (only the first time)": "Beetakoodi (vain ensimmäisellä kerralla)",
+    "Got a beta code?": "Onko sinulla beetakoodi?",
+    "Your account has no access during maintenance yet. Enter your beta code to get in.": "Tililläsi ei ole vielä pääsyä huollon aikana. Syötä beetakoodisi päästäksesi sisään.",
+    "Use beta code": "Käytä beetakoodia",
+    "This beta code is not valid or is already in use.": "Tämä beetakoodi ei kelpaa tai on jo käytössä.",
+    "Log in first.": "Kirjaudu ensin sisään.",
+    "Beta testers cannot log in during this maintenance.": "Beetatestaajat eivät voi kirjautua tämän huollon aikana.",
+    "For team members and beta testers during the maintenance work. First time as a beta tester? Enter your beta code too.": "Tiimin jäsenille ja beetatestaajille huoltotöiden aikana. Ensimmäistä kertaa beetatestaajana? Syötä myös beetakoodisi.",
+    "Player ID": "Pelaajan tunnus",
+    "Empty: the code is free to use (at sign-up, or on the maintenance page). A player ID: that player holds the code and may log in during maintenance (setting maintenance_beta_access).": "Tyhjä: koodi on vapaa (rekisteröityessä tai huoltosivulla). Pelaajan tunnus: pelaajalla on koodi ja hän voi kirjautua huollon aikana (asetus maintenance_beta_access).",
+    "Generate": "Luo",
+    "How many?": "Kuinka monta?",
+    "New codes (copy them now)": "Uudet koodit (kopioi ne nyt)"
 }

@@ -1887,5 +1887,19 @@
     "The residents with the most credits in their wallet.": "Les résidents avec le plus de crédits dans leur porte-monnaie.",
     "The residents with the most diamonds.": "Les résidents avec le plus de diamants.",
     "The residents with the most duckets.": "Les résidents avec le plus de duckets.",
-    "Who spent the most time in the hotel.": "Ceux qui ont passé le plus de temps dans l'hôtel."
+    "Who spent the most time in the hotel.": "Ceux qui ont passé le plus de temps dans l'hôtel.",
+    "Staff and beta tester login": "Connexion staff et bêta-testeurs",
+    "Beta code (only the first time)": "Code bêta (seulement la première fois)",
+    "Got a beta code?": "Tu as un code bêta ?",
+    "Your account has no access during maintenance yet. Enter your beta code to get in.": "Ton compte n'a pas encore accès pendant la maintenance. Saisis ton code bêta pour entrer.",
+    "Use beta code": "Utiliser le code bêta",
+    "This beta code is not valid or is already in use.": "Ce code bêta n'est pas valide ou est déjà utilisé.",
+    "Log in first.": "Connecte-toi d'abord.",
+    "Beta testers cannot log in during this maintenance.": "Les bêta-testeurs ne peuvent pas se connecter pendant cette maintenance.",
+    "For team members and beta testers during the maintenance work. First time as a beta tester? Enter your beta code too.": "Pour les membres de l'équipe et les bêta-testeurs pendant la maintenance. Première fois en tant que bêta-testeur ? Saisis aussi ton code bêta.",
+    "Player ID": "ID du joueur",
+    "Empty: the code is free to use (at sign-up, or on the maintenance page). A player ID: that player holds the code and may log in during maintenance (setting maintenance_beta_access).": "Vide : le code est libre (à l'inscription ou sur la page de maintenance). Un ID de joueur : ce joueur détient le code et peut se connecter pendant la maintenance (réglage maintenance_beta_access).",
+    "Generate": "Générer",
+    "How many?": "Combien ?",
+    "New codes (copy them now)": "Nouveaux codes (copie-les maintenant)"
 }

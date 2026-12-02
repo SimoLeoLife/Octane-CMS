@@ -16,6 +16,15 @@ describe('access rules', () => {
 		expect(decideAccess(base)).toEqual({ kind: 'allow' });
 	});
 
+	it('lets beta testers through maintenance when the hotel allows it', () => {
+		const tester = { rank: 1, twoFactorEnabled: false, betaAccess: true };
+		expect(decideAccess(facts({ maintenance: { enabled: true, minRank: 5, betaAccess: true }, user: tester }))).toEqual({ kind: 'allow' });
+		expect(decideAccess(facts({ maintenance: { enabled: true, minRank: 5, betaAccess: true }, user: tester, path: '/maintenance' }))).toEqual({ kind: 'redirect', to: '/user/me' });
+		// Turned off, or an account without a code: the maintenance page.
+		expect(decideAccess(facts({ maintenance: { enabled: true, minRank: 5, betaAccess: false }, user: tester }))).toEqual({ kind: 'redirect', to: '/maintenance' });
+		expect(decideAccess(facts({ maintenance: { enabled: true, minRank: 5, betaAccess: true } }))).toEqual({ kind: 'redirect', to: '/maintenance' });
+	});
+
 	it('sends players to the maintenance page, but not staff or the login steps', () => {
 		const maintenance = { enabled: true, minRank: 5 };
 		expect(decideAccess(facts({ maintenance }))).toEqual({ kind: 'redirect', to: '/maintenance' });

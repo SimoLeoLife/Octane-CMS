@@ -3,15 +3,21 @@
 	import '@fontsource/ubuntu/400.css';
 	import '@fontsource/ubuntu/700.css';
 	import '@fontsource/ubuntu-condensed/400.css';
+	import { enhance } from '$app/forms';
+	import Captcha from '#lib/components/Captcha.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
-	import type { MaintenanceData } from '#lib/theme.ts';
+	import type { MaintenanceData, MaintenanceForm } from '#lib/theme.ts';
 
 	/**
 	 * Full screen, without the site frame (the route sits outside the themed layout): the hotel's top bar with its
-	 * logo, the message in a hotel box with the staff login, and what the staff are working on.
+	 * logo, the message in a hotel box with the login for staff and beta testers (a beta code can be claimed on the way
+	 * in, or by a logged-in player), and what the staff are working on.
 	 */
-	let { data }: { data: MaintenanceData } = $props();
+	let { data, form = null }: { data: MaintenanceData; form?: MaintenanceForm } = $props();
 	const t = useTranslator();
+	const loginError = $derived(form && 'loginError' in form ? form.loginError : null);
+	const betaError = $derived(form && 'betaError' in form ? form.betaError : null);
+	const hasCaptcha = $derived(!!(data.captcha.turnstile || data.captcha.recaptcha));
 </script>
 
 <svelte:head><title>{data.site.hotelName} - {t()('Maintenance')}</title></svelte:head>
@@ -34,7 +40,26 @@
 				<div class="hb-maint-body">
 					<p class="hb-maint-message">{data.message}</p>
 					{#if !data.user}
-						<a href="/" class="hb-btn hb-btn-green">{t()('Staff login')}</a>
+						<form method="POST" action="?/login" use:enhance class="hb-maint-form">
+							<strong>{data.betaAccess ? t()('Staff and beta tester login') : t()('Staff login')}</strong>
+							<input class="hb-input" name="username" autocomplete="username" placeholder={t()('Username')} value={form && 'username' in form ? form.username : ''} required />
+							<input class="hb-input" name="password" type="password" autocomplete="current-password" placeholder={t()('Password')} required />
+							{#if data.betaAccess}<input class="hb-input" name="beta_code" autocomplete="off" placeholder={t()('Beta code (only the first time)')} />{/if}
+							{#if hasCaptcha}<Captcha config={data.captcha} locale={data.locale} />{/if}
+							{#if loginError}<p class="hb-maint-error" role="alert">{loginError}</p>{/if}
+							<button class="hb-btn hb-btn-green">{t()('Log in')}</button>
+						</form>
+					{:else}
+						{#if data.betaAccess}
+							<form method="POST" action="?/redeem" use:enhance class="hb-maint-form">
+								<strong>{t()('Got a beta code?')}</strong>
+								<p>{t()('Your account has no access during maintenance yet. Enter your beta code to get in.')}</p>
+								<input class="hb-input" name="beta_code" autocomplete="off" placeholder={t()('Beta code')} required />
+								{#if betaError}<p class="hb-maint-error" role="alert">{betaError}</p>{/if}
+								<button class="hb-btn hb-btn-green">{t()('Use beta code')}</button>
+							</form>
+						{/if}
+						<form method="POST" action="/logout"><button class="hb-btn">{t()('Log out')}</button></form>
 					{/if}
 				</div>
 			</section>
@@ -237,5 +262,22 @@
 		.hb-maint-art {
 			display: none;
 		}
+	}
+	.hb-maint-form {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		max-width: 360px;
+		margin-bottom: 12px;
+	}
+
+	.hb-maint-form p {
+		margin: 0;
+		font-size: 13px;
+	}
+
+	.hb-maint-error {
+		color: #c0392b;
+		font-weight: 700;
 	}
 </style>
