@@ -339,8 +339,12 @@
 		align-items: center;
 	}
 
+	/* The fight pictures have a white background: framed like a card so they sit well on the dark panel. */
 	.hp-tag-fight img {
 		height: 80px;
+		border-radius: 14px;
+		border: 2px solid rgba(var(--prime-accent-rgb), 0.35);
+		box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
 		image-rendering: pixelated;
 	}
 
