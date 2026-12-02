@@ -190,6 +190,8 @@ body:has(.hp-body) .occ-link {
 	letter-spacing: 0.01em;
 	color: #f5faf2;
 	caret-color: var(--prime-accent-hover, #9be15d);
+	/* Clear of the line between the icon and the text. */
+	padding-left: 14px !important;
 }
 .hp-body .hp-index-field__control input::placeholder {
 	color: rgba(210, 223, 207, 0.42);
