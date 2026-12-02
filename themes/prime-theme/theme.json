@@ -1,0 +1,36 @@
+{
+	"name": "prime-theme",
+	"description": "Hubbo Prime: the dark glass look with a coloured accent, floating navigation bar, community dashboard and Prime cards (ported from the AtomCMS dusk theme).",
+	"author": "Octane CMS",
+	"extends": "Atom-Theme",
+	"settings": [
+		{
+			"key": "logo",
+			"label": "Logo",
+			"type": "image",
+			"default": "",
+			"help": "The logo in the navigation bar and the footer. Empty: the cms_logo website setting."
+		},
+		{
+			"key": "accent_colour",
+			"label": "Accent colour",
+			"type": "color",
+			"default": "#8edb32",
+			"help": "The Prime colour of buttons, highlights and glows; lighter and darker shades are made from it."
+		},
+		{
+			"key": "background_image",
+			"label": "Background",
+			"type": "image",
+			"default": "/themes/prime-theme/images/dusk/background_image.png",
+			"help": "The picture behind every page (darkened and tinted with the accent colour)."
+		},
+		{
+			"key": "slogan",
+			"label": "Footer slogan",
+			"type": "text",
+			"default": "Dreaming is so easy!",
+			"help": "The line under the hotel name in the footer."
+		}
+	]
+}

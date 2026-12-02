@@ -1,0 +1,111 @@
+/* What the CMS needs on top of the Prime stylesheets. */
+
+/* The wrapper stands in for <body>: it fills the window, the real body only keeps the Prime base colour. */
+body:has(> div > .hp-body),
+body:has(.hp-body) {
+	margin: 0;
+	padding: 0;
+	background: var(--hp-global-bg-base, #010403);
+	font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.hp-body {
+	display: flow-root;
+	/* The real <body> is a flex column (app.html): the wrapper takes its whole width and height. */
+	flex: 1 0 auto;
+	width: 100%;
+}
+
+/* Pages that come from Atom-Theme (not drawn by Prime yet) sit below the floating navigation bar, on a Prime card. */
+.hp-page > .hp-fallback {
+	width: min(100% - 56px, 1320px);
+	margin: 0 auto;
+	padding: 132px 0 72px;
+}
+
+.hp-fallback__card {
+	border-radius: 24px;
+	background: linear-gradient(180deg, rgba(18, 28, 21, 0.9), rgba(8, 14, 10, 0.86));
+	border: 1px solid rgba(255, 255, 255, 0.075);
+	box-shadow: 0 28px 80px rgba(0, 0, 0, 0.33);
+	padding: 26px;
+	color: #e9f1e7;
+}
+
+@media (max-width: 640px) {
+	.hp-page > .hp-fallback {
+		width: min(100% - 24px, 1320px);
+		padding-top: 104px;
+	}
+}
+
+.hp-sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+.hp-fallback-notice {
+	width: min(100% - 56px, 1320px);
+	margin: 120px auto -96px;
+	position: relative;
+	z-index: 2;
+	padding: 14px 18px;
+	border-radius: 16px;
+	background: rgba(var(--prime-accent-rgb), 0.14);
+	border: 1px solid rgba(var(--prime-accent-rgb), 0.32);
+	color: var(--prime-accent-hover);
+	font-weight: 800;
+}
+
+.hp-footer-prime__bottom .hp-footer-prime__cookies {
+	/* A button that looks like the footer links next to it. */
+	padding: 7px 9px;
+	border: 0;
+	border-radius: 9px;
+	background: none;
+	color: #98a393;
+	font-size: 10px;
+	font-weight: 900;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	cursor: pointer;
+}
+
+.hp-footer-prime__bottom .hp-footer-prime__cookies:hover {
+	color: #fff;
+	background: rgba(255, 255, 255, 0.045);
+}
+
+.hp-footer-prime__languages {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.hp-footer-prime__languages a[aria-current] {
+	color: var(--prime-accent-hover);
+}
+
+/* Atom-Theme sets "* { font-family: poppins }". Prime is Inter: everything inherits it from .hp-body, at the lowest
+   specificity, so the Prime stylesheets' own fonts (monospace codes) still win. */
+:where(.hp-body) :where(*) {
+	font-family: inherit;
+}
+
+/* The elevated navigation (hubbo-prime-navigation-elevated.css) gives every action button the same dark fill, which
+   left Register with dark text on dark: it gets the accent fill of "Enter hotel". */
+@media (min-width: 1181px) {
+	.hp-navbar .hp-action--register {
+		color: #071005;
+		border-color: rgba(var(--prime-accent-rgb), 0.65);
+		background: linear-gradient(135deg, var(--hp-green-2), var(--hp-green));
+		box-shadow: 0 12px 24px rgba(var(--prime-accent-rgb), 0.24), inset 0 1px rgba(255, 255, 255, 0.35);
+	}
+}
