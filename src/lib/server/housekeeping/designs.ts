@@ -40,7 +40,7 @@ const scheduleOf = (value: string): DesignSchedule => (SCHEDULES as string[]).in
 
 /** The designs of one theme, the highest priority first. */
 export const listDesigns = async (theme: string, now = new Date()): Promise<DesignRow[]> =>
-	(await db().selectFrom('website_theme_designs').selectAll().where('theme', '=', theme).orderBy('priority', 'desc').orderBy('id').limit(500).execute()).map((row) => ({
+	(await db().selectFrom('octane_cms_theme_designs').selectAll().where('theme', '=', theme).orderBy('priority', 'desc').orderBy('id').limit(500).execute()).map((row) => ({
 		id: row.id,
 		name: row.name,
 		slug: row.slug,
@@ -155,18 +155,18 @@ const columns = (values: DesignInput) => ({
  * Switching it on, or changing when it applies, publishes it anew: players who said no are asked again.
  */
 export const saveDesign = async (id: number | null, values: DesignInput, theme: string): Promise<number | 'taken'> => {
-	const other = await db().selectFrom('website_theme_designs').select('id').where('slug', '=', values.slug).executeTakeFirst();
+	const other = await db().selectFrom('octane_cms_theme_designs').select('id').where('slug', '=', values.slug).executeTakeFirst();
 	if (other && other.id !== id) return 'taken';
 
 	if (id === null) {
 		const result = await db()
-			.insertInto('website_theme_designs')
+			.insertInto('octane_cms_theme_designs')
 			.values({ ...columns(values), theme, offer_key: randomUUID(), created_at: new Date() })
 			.executeTakeFirstOrThrow();
 		return Number(result.insertId);
 	}
 
-	const before = await db().selectFrom('website_theme_designs').selectAll().where('id', '=', id).executeTakeFirst();
+	const before = await db().selectFrom('octane_cms_theme_designs').selectAll().where('id', '=', id).executeTakeFirst();
 	const next = columns(values);
 	const time = (date: Date | null | undefined) => date?.getTime() ?? null;
 	const republished =
@@ -179,11 +179,11 @@ export const saveDesign = async (id: number | null, values: DesignInput, theme: 
 		time(before.ends_at) !== time(next.ends_at);
 
 	await db()
-		.updateTable('website_theme_designs')
+		.updateTable('octane_cms_theme_designs')
 		.set({ ...next, ...(republished ? { offer_key: randomUUID() } : {}) })
 		.where('id', '=', id)
 		.execute();
 	return id;
 };
 
-export const deleteDesign = (id: number) => db().deleteFrom('website_theme_designs').where('id', '=', id).execute();
+export const deleteDesign = (id: number) => db().deleteFrom('octane_cms_theme_designs').where('id', '=', id).execute();

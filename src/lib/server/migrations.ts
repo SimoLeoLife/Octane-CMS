@@ -44,6 +44,47 @@ const columnExists = async (db: Db, table: string, column: string): Promise<bool
 };
 
 /**
+ * The tables this CMS added later have octane_cms_ names: an older site (Hubbo Prime) may have tables called
+ * website_article_categories and the like with columns of its own. A table an earlier version of this CMS made under
+ * the website_ name is renamed (only when it has exactly this CMS' columns); anyone else's table is left alone.
+ */
+const adoptTable = async (db: Db, from: string, to: string, required: string[], optional: string[] = []): Promise<void> => {
+	const columns = async (table: string) =>
+		(await sql<{ name: string }>`SELECT column_name AS name FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ${table}`.execute(db)).rows.map((row) => row.name.toLowerCase());
+	if ((await columns(to)).length) return;
+	const found = await columns(from);
+	if (!found.length || !required.every((column) => found.includes(column))) return;
+	if (!found.every((column) => required.includes(column) || optional.includes(column))) return;
+	await run(db, `RENAME TABLE \`${from}\` TO \`${to}\``);
+};
+
+const DESIGN_COLUMNS = ['id', 'name', 'slug', 'accent', 'secondary', 'surface', 'surface_raised', 'surface_deep', 'background', 'logo', 'starts_on', 'ends_on', 'priority', 'enabled', 'created_at', 'updated_at'];
+const DESIGN_LATER = ['description', 'schedule', 'starts_at', 'ends_at', 'offer_title', 'offer_text', 'theme', 'offer_key'];
+
+/** The site designs table: taken over from an earlier version (website_theme_designs) or made. */
+const designsTable = async (db: Db): Promise<void> => {
+	await adoptTable(db, 'website_theme_designs', 'octane_cms_theme_designs', DESIGN_COLUMNS, DESIGN_LATER);
+	await create(db, 'octane_cms_theme_designs', `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, name VARCHAR(100) NOT NULL, slug VARCHAR(64) NOT NULL UNIQUE,
+		accent CHAR(7) NOT NULL, secondary CHAR(7) NOT NULL, surface CHAR(7) NOT NULL, surface_raised CHAR(7) NOT NULL, surface_deep CHAR(7) NOT NULL,
+		background VARCHAR(255) NULL, logo VARCHAR(255) NULL, starts_on CHAR(5) NULL, ends_on CHAR(5) NULL, priority INT NOT NULL DEFAULT 0,
+		enabled TINYINT(1) NOT NULL DEFAULT 0, ${stamps}`);
+};
+
+/** The article categories table: taken over from an earlier version (website_article_categories) or made. */
+const categoriesTable = async (db: Db): Promise<void> => {
+	await adoptTable(db, 'website_article_categories', 'octane_cms_article_categories', ['id', 'name', 'slug', 'color', 'position', 'created_at', 'updated_at'], ['description']);
+	await create(db, 'octane_cms_article_categories', `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, name VARCHAR(50) NOT NULL, slug VARCHAR(60) NOT NULL UNIQUE,
+		color CHAR(7) NOT NULL DEFAULT '#327fa8', position INT NOT NULL DEFAULT 0, ${stamps}`);
+};
+
+/** The players' design choices: taken over from an earlier version (website_user_designs) or made. */
+const userDesignsTable = async (db: Db): Promise<void> => {
+	await adoptTable(db, 'website_user_designs', 'octane_cms_user_designs', ['user_id', 'mode', 'offer_key', 'answer', 'updated_at']);
+	await create(db, 'octane_cms_user_designs', `user_id INT UNSIGNED NOT NULL PRIMARY KEY, mode VARCHAR(10) NOT NULL DEFAULT 'ask',
+		offer_key CHAR(36) NULL, answer VARCHAR(10) NULL, updated_at TIMESTAMP NULL`);
+};
+
+/**
  * website_permissions started with key / value / comment and AtomCMS renamed them to permission / min_rank /
  * description (2022_11_29). A table still on the old names (an old AtomCMS, or an early Octane CMS build) is renamed.
  */
@@ -504,10 +545,7 @@ export const MIGRATIONS: Migration[] = [
 		name: 'site designs',
 		up: async (db) => {
 			// Seasonal and custom looks a theme can wear: colours, background, logo, and when they apply.
-			await create(db, 'website_theme_designs', `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, name VARCHAR(100) NOT NULL, slug VARCHAR(64) NOT NULL UNIQUE,
-				accent CHAR(7) NOT NULL, secondary CHAR(7) NOT NULL, surface CHAR(7) NOT NULL, surface_raised CHAR(7) NOT NULL, surface_deep CHAR(7) NOT NULL,
-				background VARCHAR(255) NULL, logo VARCHAR(255) NULL, starts_on CHAR(5) NULL, ends_on CHAR(5) NULL, priority INT NOT NULL DEFAULT 0,
-				enabled TINYINT(1) NOT NULL DEFAULT 0, ${stamps}`);
+			await designsTable(db);
 			// A theme's starter designs come from its own theme.json ("designs"), seeded once for the themes that are here.
 		}
 	},
@@ -524,13 +562,12 @@ export const MIGRATIONS: Migration[] = [
 		name: 'article categories',
 		up: async (db) => {
 			// One category per article (news, updates, events...), next to the free tags.
-			await create(db, 'website_article_categories', `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, name VARCHAR(50) NOT NULL, slug VARCHAR(60) NOT NULL UNIQUE,
-				color CHAR(7) NOT NULL DEFAULT '#327fa8', position INT NOT NULL DEFAULT 0, ${stamps}`);
+			await categoriesTable(db);
 			await addColumn(db, 'website_articles', 'category_id', 'BIGINT UNSIGNED NULL');
 			const index = await sql<{ n: number }>`SELECT COUNT(*) AS n FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'website_articles' AND index_name = 'website_articles_category'`.execute(db);
 			if (Number(index.rows[0]?.n) === 0) await run(db, 'CREATE INDEX website_articles_category ON website_articles (category_id)');
 			// The Hubbo Prime newsroom's categories; the hotel renames, removes or adds its own in the housekeeping.
-			await run(db, `INSERT IGNORE INTO website_article_categories (name, slug, color, position, created_at, updated_at) VALUES
+			await run(db, `INSERT IGNORE INTO octane_cms_article_categories (name, slug, color, position, created_at, updated_at) VALUES
 				('Updates', 'updates', '#4da3ff', 1, NOW(), NOW()), ('Events', 'events', '#ff8a3d', 2, NOW(), NOW()),
 				('Community', 'community', '#8edb32', 3, NOW(), NOW()), ('Development', 'development', '#b07cff', 4, NOW(), NOW()),
 				('Hotel', 'hotel', '#1fc8c3', 5, NOW(), NOW()), ('Maintenance', 'maintenance', '#ffcb45', 6, NOW(), NOW()),
@@ -542,7 +579,8 @@ export const MIGRATIONS: Migration[] = [
 		name: 'article category descriptions',
 		up: async (db) => {
 			// A line about the category, shown on the news page when it is chosen.
-			await addColumn(db, 'website_article_categories', 'description', 'VARCHAR(255) NULL');
+			await categoriesTable(db);
+			await addColumn(db, 'octane_cms_article_categories', 'description', 'VARCHAR(255) NULL');
 		}
 	},
 	{
@@ -551,15 +589,16 @@ export const MIGRATIONS: Migration[] = [
 		up: async (db) => {
 			// How a design goes live: manual (on/off), yearly (MM-DD window) or once (a date and time window), plus a
 			// description for the housekeeping and an optional message on the dashboard while it is live.
-			await addColumn(db, 'website_theme_designs', 'description', 'VARCHAR(255) NULL');
-			await addColumn(db, 'website_theme_designs', 'schedule', "VARCHAR(10) NOT NULL DEFAULT 'yearly'");
-			await addColumn(db, 'website_theme_designs', 'starts_at', 'DATETIME NULL');
-			await addColumn(db, 'website_theme_designs', 'ends_at', 'DATETIME NULL');
-			await addColumn(db, 'website_theme_designs', 'offer_title', 'VARCHAR(100) NULL');
-			await addColumn(db, 'website_theme_designs', 'offer_text', 'VARCHAR(500) NULL');
+			await designsTable(db);
+			await addColumn(db, 'octane_cms_theme_designs', 'description', 'VARCHAR(255) NULL');
+			await addColumn(db, 'octane_cms_theme_designs', 'schedule', "VARCHAR(10) NOT NULL DEFAULT 'yearly'");
+			await addColumn(db, 'octane_cms_theme_designs', 'starts_at', 'DATETIME NULL');
+			await addColumn(db, 'octane_cms_theme_designs', 'ends_at', 'DATETIME NULL');
+			await addColumn(db, 'octane_cms_theme_designs', 'offer_title', 'VARCHAR(100) NULL');
+			await addColumn(db, 'octane_cms_theme_designs', 'offer_text', 'VARCHAR(500) NULL');
 			// The seasons without dates are events: switched on by hand.
-			await run(db, "UPDATE website_theme_designs SET schedule = 'manual' WHERE starts_on IS NULL AND ends_on IS NULL");
-			const describe = (slug: string, text: string) => sql`UPDATE website_theme_designs SET description = ${text} WHERE slug = ${slug} AND description IS NULL`.execute(db);
+			await run(db, "UPDATE octane_cms_theme_designs SET schedule = 'manual' WHERE starts_on IS NULL AND ends_on IS NULL");
+			const describe = (slug: string, text: string) => sql`UPDATE octane_cms_theme_designs SET description = ${text} WHERE slug = ${slug} AND description IS NULL`.execute(db);
 			await describe('prime_opening', 'The biggest show in the hotel: fireworks, laser light, golden rain, fountains of sparks and a glowing entrance.');
 			await describe('hubbo_festival', 'An elegant festival night with a big lotus stage, light architecture, water installations and a sparkling night sky.');
 			await describe('neon_nights', 'Midnight blue, electric cyan and violet over a glowing hotel skyline.');
@@ -580,14 +619,14 @@ export const MIGRATIONS: Migration[] = [
 		name: 'designs per theme and player choice',
 		up: async (db) => {
 			// Every design belongs to one theme; the designs made so far (the first seasons) were the Prime theme's.
-			await addColumn(db, 'website_theme_designs', 'theme', "VARCHAR(64) NOT NULL DEFAULT ''");
-			await run(db, "UPDATE website_theme_designs SET theme = 'prime-theme' WHERE theme = ''");
+			await designsTable(db);
+			await addColumn(db, 'octane_cms_theme_designs', 'theme', "VARCHAR(64) NOT NULL DEFAULT ''");
+			await run(db, "UPDATE octane_cms_theme_designs SET theme = 'prime-theme' WHERE theme = ''");
 			// Changes when a design is (re)published: players are asked again.
-			await addColumn(db, 'website_theme_designs', 'offer_key', 'CHAR(36) NULL');
-			await run(db, 'UPDATE website_theme_designs SET offer_key = UUID() WHERE offer_key IS NULL');
+			await addColumn(db, 'octane_cms_theme_designs', 'offer_key', 'CHAR(36) NULL');
+			await run(db, 'UPDATE octane_cms_theme_designs SET offer_key = UUID() WHERE offer_key IS NULL');
 			// Per player: follow the seasons always, never, or when asked (with the answer to the latest offer).
-			await create(db, 'website_user_designs', `user_id INT UNSIGNED NOT NULL PRIMARY KEY, mode VARCHAR(10) NOT NULL DEFAULT 'ask',
-				offer_key CHAR(36) NULL, answer VARCHAR(10) NULL, updated_at TIMESTAMP NULL`);
+			await userDesignsTable(db);
 		}
 	},
 	{
@@ -627,6 +666,16 @@ export const MIGRATIONS: Migration[] = [
 				await run(db, 'DROP TABLE website_changelog_entries');
 				await run(db, 'DROP TABLE website_changelog_releases');
 			}
+		}
+	},
+	{
+		id: 36,
+		name: 'own names for designs and article categories',
+		up: async (db) => {
+			// A hotel that ran 28-33 of an earlier version has these tables under website_ names: taken over here.
+			await designsTable(db);
+			await categoriesTable(db);
+			await userDesignsTable(db);
 		}
 	}
 ];
@@ -668,11 +717,11 @@ async function seedThemeDesigns(db: Db, log: (message: string) => void): Promise
 		const done = await sql<{ n: number }>`SELECT COUNT(*) AS n FROM website_settings WHERE \`key\` = ${flag}`.execute(db);
 		if (Number(done.rows[0]?.n) > 0) continue;
 
-		const existing = await sql<{ n: number }>`SELECT COUNT(*) AS n FROM website_theme_designs WHERE theme = ${theme}`.execute(db);
+		const existing = await sql<{ n: number }>`SELECT COUNT(*) AS n FROM octane_cms_theme_designs WHERE theme = ${theme}`.execute(db);
 		if (Number(existing.rows[0]?.n) === 0) {
 			for (const seed of seeds) {
 				// INSERT IGNORE: a key another theme already uses is skipped.
-				await sql`INSERT IGNORE INTO website_theme_designs (theme, name, slug, description, accent, secondary, surface, surface_raised, surface_deep, background, logo,
+				await sql`INSERT IGNORE INTO octane_cms_theme_designs (theme, name, slug, description, accent, secondary, surface, surface_raised, surface_deep, background, logo,
 						schedule, starts_on, ends_on, priority, enabled, offer_key, created_at, updated_at)
 					VALUES (${theme}, ${seed.name}, ${seed.slug}, ${seed.description || null}, ${seed.accent}, ${seed.secondary}, ${seed.surface}, ${seed.surface_raised}, ${seed.surface_deep},
 						${seed.background}, ${seed.logo}, ${seed.schedule}, ${seed.starts_on}, ${seed.ends_on}, ${seed.priority}, 0, UUID(), NOW(), NOW())`.execute(db);

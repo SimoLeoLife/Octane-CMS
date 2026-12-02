@@ -51,7 +51,7 @@ export const articlePage = async (page: number, search: string, perPage = 8, tag
 	let query = db()
 		.selectFrom('website_articles as a')
 		.leftJoin('users as u', (join) => join.on(sql`u.id`, '=', authorJoin))
-		.leftJoin('website_article_categories as cat', 'cat.id', 'a.category_id')
+		.leftJoin('octane_cms_article_categories as cat', 'cat.id', 'a.category_id')
 		.where('a.deleted_at', 'is', null);
 
 	if (tagId !== null) query = query.where('a.id', 'in', articleIdsWithTag(tagId));
@@ -148,7 +148,7 @@ export const articleBySlug = async (slug: string) => {
 		.selectFrom('website_articles as a')
 		.leftJoin('users as u', (join) => join.on(sql`u.id`, '=', authorJoin))
 		.leftJoin('permissions as p', 'p.id', 'u.rank')
-		.leftJoin('website_article_categories as cat', 'cat.id', 'a.category_id')
+		.leftJoin('octane_cms_article_categories as cat', 'cat.id', 'a.category_id')
 		.select(['a.id', 'a.slug', 'a.title', 'a.short_story', 'a.full_story', 'a.image', 'a.can_comment', 'a.created_at', 'u.username', 'u.look', 'u.motto', 'u.online', 'u.hidden_staff', 'p.rank_name', 'p.staff_background', 'cat.name as category_name', 'cat.slug as category_slug', 'cat.color as category_color'])
 		.where('a.slug', '=', slug)
 		.where('a.deleted_at', 'is', null)

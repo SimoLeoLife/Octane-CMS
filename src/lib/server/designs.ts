@@ -64,7 +64,7 @@ export const IMAGE = /^(https?:\/\/|\/)[^\s"'<>()\\]*$/;
 export const activeDesign = (now = new Date(), theme = themeName): Promise<SiteDesign | null> =>
 	memo(`site-design:${theme}:${Math.floor(now.getTime() / 60_000)}`, 60_000, async () => {
 		const rows = await db()
-			.selectFrom('website_theme_designs')
+			.selectFrom('octane_cms_theme_designs')
 			.selectAll()
 			.where('enabled', '=', 1)
 			.where('theme', '=', theme)
@@ -101,7 +101,7 @@ export interface DesignChoice {
 }
 
 export const designChoice = async (userId: number): Promise<DesignChoice> => {
-	const row = await db().selectFrom('website_user_designs').selectAll().where('user_id', '=', userId).executeTakeFirst().catch(() => undefined);
+	const row = await db().selectFrom('octane_cms_user_designs').selectAll().where('user_id', '=', userId).executeTakeFirst().catch(() => undefined);
 	return {
 		mode: (DESIGN_MODES as string[]).includes(row?.mode ?? '') ? (row!.mode as DesignMode) : 'ask',
 		offerKey: row?.offer_key ?? null,
@@ -122,7 +122,7 @@ export const designFor = (design: SiteDesign | null, choice: DesignChoice | null
 
 const saveChoice = (userId: number, values: { mode?: DesignMode; offer_key?: string; answer?: string }) =>
 	db()
-		.insertInto('website_user_designs')
+		.insertInto('octane_cms_user_designs')
 		.values({ user_id: userId, mode: values.mode ?? 'ask', offer_key: values.offer_key ?? null, answer: values.answer ?? null, updated_at: new Date() })
 		.onDuplicateKeyUpdate({ ...values, updated_at: new Date() })
 		.execute();

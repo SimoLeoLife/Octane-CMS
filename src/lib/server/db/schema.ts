@@ -699,11 +699,11 @@ export interface Database {
 	website_articles: WebsiteArticlesTable;
 	website_password_resets: WebsitePasswordResetsTable;
 	website_beta_codes: WebsiteBetaCodesTable;
-	website_theme_designs: WebsiteThemeDesignsTable;
-	website_user_designs: WebsiteUserDesignsTable;
+	octane_cms_theme_designs: WebsiteThemeDesignsTable;
+	octane_cms_user_designs: WebsiteUserDesignsTable;
 	octane_cms_changelog_releases: WebsiteChangelogReleasesTable;
 	octane_cms_changelog_entries: WebsiteChangelogEntriesTable;
-	website_article_categories: WebsiteArticleCategoriesTable;
+	octane_cms_article_categories: WebsiteArticleCategoriesTable;
 	user_referrals: UserReferralsTable;
 	referrals: ReferralsTable;
 	website_wordfilter: WebsiteWordfilterTable;
