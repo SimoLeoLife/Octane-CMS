@@ -1417,5 +1417,12 @@
     "Stable": "Stabiel",
     "Release candidate": "Release candidate",
     "Beta": "Bèta",
-    "Hotfix": "Hotfix"
+    "Hotfix": "Hotfix",
+    "Added": "Toegevoegd",
+    "Breaking change": "Brekende wijziging",
+    "Deprecated": "Verouderd",
+    "Removed": "Verwijderd",
+    "Performance": "Prestaties",
+    "Documentation": "Documentatie",
+    "Dependencies": "Afhankelijkheden"
 }

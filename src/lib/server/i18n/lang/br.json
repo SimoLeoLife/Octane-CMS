@@ -1228,5 +1228,12 @@
     "Stable": "Estável",
     "Release candidate": "Candidata",
     "Beta": "Beta",
-    "Hotfix": "Hotfix"
+    "Hotfix": "Hotfix",
+    "Added": "Adicionado",
+    "Breaking change": "Mudança incompatível",
+    "Deprecated": "Obsoleto",
+    "Removed": "Removido",
+    "Performance": "Desempenho",
+    "Documentation": "Documentação",
+    "Dependencies": "Dependências"
 }

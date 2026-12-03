@@ -1231,5 +1231,12 @@
     "Stable": "Stabile",
     "Release candidate": "Release candidate",
     "Beta": "Beta",
-    "Hotfix": "Hotfix"
+    "Hotfix": "Hotfix",
+    "Added": "Aggiunto",
+    "Breaking change": "Modifica incompatibile",
+    "Deprecated": "Deprecato",
+    "Removed": "Rimosso",
+    "Performance": "Prestazioni",
+    "Documentation": "Documentazione",
+    "Dependencies": "Dipendenze"
 }

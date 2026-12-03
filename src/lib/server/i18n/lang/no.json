@@ -1228,5 +1228,12 @@
     "Stable": "Stabil",
     "Release candidate": "Release candidate",
     "Beta": "Beta",
-    "Hotfix": "Hotfix"
+    "Hotfix": "Hotfix",
+    "Added": "Lagt til",
+    "Breaking change": "Brytende endring",
+    "Deprecated": "Utdatert",
+    "Removed": "Fjernet",
+    "Performance": "Ytelse",
+    "Documentation": "Dokumentasjon",
+    "Dependencies": "Avhengigheter"
 }

@@ -1231,5 +1231,12 @@
     "Stable": "Stabil",
     "Release candidate": "Release candidate",
     "Beta": "Beta",
-    "Hotfix": "Hotfix"
+    "Hotfix": "Hotfix",
+    "Added": "Tillagt",
+    "Breaking change": "Bakåtinkompatibel ändring",
+    "Deprecated": "Föråldrad",
+    "Removed": "Borttagen",
+    "Performance": "Prestanda",
+    "Documentation": "Dokumentation",
+    "Dependencies": "Beroenden"
 }

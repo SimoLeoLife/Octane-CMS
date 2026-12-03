@@ -5,6 +5,7 @@
 	import PageHead from '#lib/housekeeping/PageHead.svelte';
 	import Panel from '#lib/housekeeping/Panel.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
+	import { CHANGE_TYPES } from '#lib/changelog.ts';
 	import type { ActionData, PageData } from './$types';
 
 	/** One release: version, title, summary, area, status, date, published, and its changes in order. */
@@ -85,14 +86,17 @@
 	<Panel title={t()('Changes')} subtitle={t()('Every change with its type, a title and an optional description; in the order shown here.')}>
 		{#snippet actions()}<button type="button" class="hk-btn hk-btn-sm" onclick={add}>+ {t()('Add a change')}</button>{/snippet}
 		{#if errors.entries}<p class="hk-error mb-3">{errors.entries}</p>{/if}
-		<datalist id="changelog-types">{#each data.types as type (type)}<option value={type}></option>{/each}</datalist>
 		<div class="hk-changes">
 			{#each entries as entry, index (entry.key)}
 				<div class="hk-change">
 					<span class="hk-change__number">{index + 1}</span>
 					<div class="hk-change__fields">
 						<div class="hk-change__line">
-							<input name="entry_type" bind:value={entry.type} list="changelog-types" maxlength="30" class="hk-input hk-change__type" aria-label={t()('Type')} />
+							<select name="entry_type" bind:value={entry.type} class="hk-input hk-change__type" aria-label={t()('Type')}>
+								{#each data.types as type (type)}<option value={type}>{CHANGE_TYPES[type].icon} {t()(CHANGE_TYPES[type].label)}</option>{/each}
+								<!-- A type that is not offered (an imported release): kept as it is. -->
+								{#if !data.types.includes(entry.type)}<option value={entry.type}>• {entry.type}</option>{/if}
+							</select>
 							<input name="entry_title" bind:value={entry.title} maxlength="150" placeholder={t()('What changed')} class="hk-input" aria-label={t()('Title')} />
 						</div>
 						<textarea name="entry_body" bind:value={entry.body} rows="2" maxlength="2000" placeholder={t()('Description (optional)')} class="hk-input" aria-label={t()('Description')}></textarea>
@@ -107,7 +111,7 @@
 				<p class="hk-help">{t()('No changes yet.')}</p>
 			{/each}
 		</div>
-		<p class="hk-help mt-3">{t()('Types with their own icon: new, feature, improvement, fix, change, security, design, accessibility. Any other word works too.')}</p>
+		<p class="hk-help mt-3">{t()('The types are the usual release-note kinds (as on GitHub): Breaking change, Added, Feature, Improved, Changed, Performance, Fixed, Security, Deprecated, Removed, Design, Accessibility, Documentation and Dependencies.')}</p>
 		{#snippet footer()}
 			<a href="/housekeeping/community/changelog" class="hk-btn">{t()('Cancel')}</a>
 			<button class="hk-btn hk-btn-primary">{t()('Save release')}</button>

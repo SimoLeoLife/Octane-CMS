@@ -1228,5 +1228,12 @@
     "Stable": "Kararlı",
     "Release candidate": "Sürüm adayı",
     "Beta": "Beta",
-    "Hotfix": "Acil düzeltme"
+    "Hotfix": "Acil düzeltme",
+    "Added": "Eklendi",
+    "Breaking change": "Uyumsuz değişiklik",
+    "Deprecated": "Kullanımdan kalktı",
+    "Removed": "Kaldırıldı",
+    "Performance": "Performans",
+    "Documentation": "Belgeler",
+    "Dependencies": "Bağımlılıklar"
 }

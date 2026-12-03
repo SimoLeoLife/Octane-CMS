@@ -1228,5 +1228,12 @@
     "Stable": "Stable",
     "Release candidate": "Release candidate",
     "Beta": "Beta",
-    "Hotfix": "Hotfix"
+    "Hotfix": "Hotfix",
+    "Added": "Added",
+    "Breaking change": "Breaking change",
+    "Deprecated": "Deprecated",
+    "Removed": "Removed",
+    "Performance": "Performance",
+    "Documentation": "Documentation",
+    "Dependencies": "Dependencies"
 }

@@ -1228,5 +1228,12 @@
     "Stable": "Vakaa",
     "Release candidate": "Julkaisuehdokas",
     "Beta": "Beta",
-    "Hotfix": "Pikakorjaus"
+    "Hotfix": "Pikakorjaus",
+    "Added": "Lisätty",
+    "Breaking change": "Rikkova muutos",
+    "Deprecated": "Vanhentunut",
+    "Removed": "Poistettu",
+    "Performance": "Suorituskyky",
+    "Documentation": "Dokumentaatio",
+    "Dependencies": "Riippuvuudet"
 }
