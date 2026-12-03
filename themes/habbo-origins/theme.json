@@ -143,6 +143,13 @@
 			"type": "toggle",
 			"default": "0",
 			"help": "The /changelog page with the releases kept in the housekeeping (Community → Changelog). Off: the page is not there and its menu link is hidden."
+		},
+		{
+			"key": "events",
+			"label": "Event calendar",
+			"type": "toggle",
+			"default": "0",
+			"help": "The /community/events page: the hotel's events (housekeeping: Community → Events) and the campaign calendar running in the game. Off: the page is not there and its menu link is hidden."
 		}
 	]
 }

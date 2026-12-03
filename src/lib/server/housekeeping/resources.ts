@@ -1,4 +1,5 @@
 import { CATEGORY_SLUG } from '../articleCategories';
+import { EVENT_CATEGORIES } from '#lib/events.ts';
 import { randomBytes } from 'node:crypto';
 import { sql } from 'kysely';
 import { db } from '../database';
@@ -44,6 +45,8 @@ export interface Resource {
 	/** Columns shown in the list (field names). */
 	list: string[];
 	orderBy: string;
+	/** Lists the highest orderBy first (the latest events on top). */
+	orderDesc?: boolean;
 	timestamps: boolean;
 	/** Checks that need several fields together. */
 	check?: (values: Values) => Record<string, string>;
@@ -187,6 +190,28 @@ export const RESOURCES: Resource[] = [
 			{ name: 'button_color', label: 'Button colour', type: 'color', required: true },
 			{ name: 'button_border_color', label: 'Button border colour', type: 'color', required: true },
 			{ name: 'small_box', label: 'Small box (right column)', type: 'checkbox' }
+		]
+	},
+	{
+		key: 'events',
+		section: 'community',
+		table: 'octane_cms_events',
+		title: 'Events',
+		singular: 'event',
+		orderBy: 'starts_at',
+		orderDesc: true,
+		timestamps: true,
+		list: ['title', 'starts_at', 'category', 'room_id', 'published'],
+		fields: [
+			{ name: 'title', label: 'Title', type: 'text', required: true, max: 120 },
+			{ name: 'starts_at', label: 'Starts', type: 'datetime', required: true },
+			{ name: 'ends_at', label: 'Ends', type: 'datetime', help: 'Empty: no set end.' },
+			{ name: 'category', label: 'Kind of event', type: 'select', required: true, options: async () => Object.entries(EVENT_CATEGORIES).map(([value, category]) => ({ value, label: category.label })) },
+			{ name: 'room_id', label: 'Room id', type: 'number', min: 1, max: 2_000_000_000, help: 'The room it takes place in: the site shows an "Enter room" button that opens the client there.' },
+			{ name: 'host', label: 'Host', type: 'text', max: 50, help: 'Who hosts it (a username).' },
+			{ name: 'image', label: 'Picture', type: 'text', max: 255, ...PATH_OR_URL },
+			{ name: 'description', label: 'Description', type: 'textarea', max: 2000 },
+			{ name: 'published', label: 'Published', type: 'checkbox', help: 'Only published events are on the website (/community/events).' }
 		]
 	},
 	{
@@ -477,7 +502,7 @@ export const readForm = async (item: Resource, form: FormData): Promise<{ values
 const table = (item: Resource) => sql.table(item.table);
 
 export const listRows = async (item: Resource): Promise<Values[]> =>
-	(await sql<Values>`SELECT * FROM ${table(item)} ORDER BY ${sql.ref(item.orderBy)}, id LIMIT 2000`.execute(db())).rows;
+	(await sql<Values>`SELECT * FROM ${table(item)} ORDER BY ${sql.ref(item.orderBy)} ${sql.raw(item.orderDesc ? 'DESC' : 'ASC')}, id LIMIT 2000`.execute(db())).rows;
 
 export const getRow = async (item: Resource, id: number): Promise<Values | null> =>
 	(await sql<Values>`SELECT * FROM ${table(item)} WHERE id = ${id}`.execute(db())).rows[0] ?? null;

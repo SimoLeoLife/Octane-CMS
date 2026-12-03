@@ -6,7 +6,7 @@
 	import { page } from '$app/state';
 	import Captcha from '#lib/components/Captcha.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
-	import { changelogOn, type LayoutData } from '#lib/theme.ts';
+	import { changelogOn, eventsOn, type LayoutData } from '#lib/theme.ts';
 	import type { Snippet } from 'svelte';
 
 	/**
@@ -28,6 +28,7 @@
 		{ href: '/community', label: 'Community', match: '/community' },
 		{ href: '/community/articles', label: 'News', match: '/community/article' },
 		// Only while the changelog is switched on (housekeeping: Theme settings).
+		...(eventsOn(data.themeSettings) ? [{ href: '/community/events', label: 'Events', match: '/community/events' }] : []),
 		...(changelogOn(data.themeSettings) ? [{ href: '/changelog', label: 'Changelog', match: '/changelog' }] : []),
 		{ href: '/shop', label: 'Shop', match: '/shop' },
 		{ href: '/leaderboard', label: 'Leaderboards', match: '/leaderboard' },

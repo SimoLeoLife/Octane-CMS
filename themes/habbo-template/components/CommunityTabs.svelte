@@ -3,7 +3,7 @@
 	import { useTranslator } from '#lib/i18n.ts';
 
 	/** The tabs of the Community section, drawn by the layout above each of its pages. */
-	let { changelog = false }: { changelog?: boolean } = $props();
+	let { changelog = false, events = false }: { changelog?: boolean; events?: boolean } = $props();
 
 	const COMMUNITY_TABS = [
 		{ href: '/community', label: 'Community' },
@@ -13,7 +13,11 @@
 		{ href: '/community/articles', label: 'News' }
 	] as const;
 	/** The changelog tab only while it is switched on (housekeeping: Theme settings). */
-	const tabs = $derived([...COMMUNITY_TABS, ...(changelog ? [{ href: '/changelog', label: 'Changelog' } as const] : [])]);
+	const tabs = $derived([
+		...COMMUNITY_TABS,
+		...(events ? [{ href: '/community/events', label: 'Events' } as const] : []),
+		...(changelog ? [{ href: '/changelog', label: 'Changelog' } as const] : [])
+	]);
 
 	const t = useTranslator();
 </script>

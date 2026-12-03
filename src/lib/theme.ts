@@ -28,6 +28,9 @@ export const themeName: string = typeof __OCTANE_CMS_THEME__ === 'string' ? __OC
 /** Whether the theme in use has the changelog switched on (housekeeping: Theme settings → Changelog). */
 export const changelogOn = (themeSettings: Record<string, Record<string, string>> | undefined): boolean => themeSettings?.[themeName]?.changelog === '1';
 
+/** Whether the theme in use has the event calendar switched on (housekeeping: Theme settings → Event calendar). */
+export const eventsOn = (themeSettings: Record<string, Record<string, string>> | undefined): boolean => themeSettings?.[themeName]?.events === '1';
+
 import type { actions as forgotActions, load as forgotLoad } from '../routes/(site)/forgot-password/+page.server';
 import type { actions as resetActions } from '../routes/(site)/reset-password/[token]/+page.server';
 import type { load as bannedLoad } from '../routes/(site)/banned/+page.server';
@@ -156,6 +159,10 @@ export type TagsData = LayoutData & Loaded<typeof tagsLoad>;
 import type { load as changelogLoad } from '../routes/(site)/changelog/+page.server';
 
 export type ChangelogData = LayoutData & Loaded<typeof changelogLoad>;
+
+import type { load as eventsLoad } from '../routes/(site)/community/events/+page.server';
+
+export type EventsData = LayoutData & Loaded<typeof eventsLoad>;
 export type TagsForm = ActionResult<typeof tagsActions.add> | ActionResult<typeof tagsActions.remove> | ActionResult<typeof tagsActions.fight> | null;
 export type VacanciesData = LayoutData & Loaded<typeof vacanciesLoad>;
 

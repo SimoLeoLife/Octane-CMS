@@ -1235,5 +1235,22 @@
     "Removed": "Fjernet",
     "Performance": "Ytelse",
     "Documentation": "Dokumentasjon",
-    "Dependencies": "Avhengigheter"
+    "Dependencies": "Avhengigheter",
+    "Event calendar": "Arrangementskalender",
+    "Previous month": "Forrige måned",
+    "Next month": "Neste måned",
+    "Hosted by :name": "Arrangert av :name",
+    "No events planned this month": "Ingen arrangementer planlagt denne måneden",
+    "Coming up": "Snart",
+    "No events planned yet.": "Ingen arrangementer planlagt ennå.",
+    "Calendar in the hotel": "Kalender på hotellet",
+    "Open a door every day in the hotel for a gift. Day :day of :days.": "Åpne en luke hver dag på hotellet for en gave. Dag :day av :days.",
+    "Enter room": "Gå inn i rommet",
+    "Event": "Arrangement",
+    "Party": "Fest",
+    "Competition": "Konkurranse",
+    "Quiz": "Quiz",
+    "Building": "Bygging",
+    "Games": "Spill",
+    "Official": "Offisiell"
 }

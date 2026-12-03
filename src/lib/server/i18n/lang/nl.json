@@ -1424,5 +1424,22 @@
     "Removed": "Verwijderd",
     "Performance": "Prestaties",
     "Documentation": "Documentatie",
-    "Dependencies": "Afhankelijkheden"
+    "Dependencies": "Afhankelijkheden",
+    "Event calendar": "Evenementenkalender",
+    "Previous month": "Vorige maand",
+    "Next month": "Volgende maand",
+    "Hosted by :name": "Georganiseerd door :name",
+    "No events planned this month": "Deze maand zijn er geen evenementen gepland",
+    "Coming up": "Binnenkort",
+    "No events planned yet.": "Nog geen evenementen gepland.",
+    "Calendar in the hotel": "Kalender in het hotel",
+    "Open a door every day in the hotel for a gift. Day :day of :days.": "Open elke dag in het hotel een deurtje voor een cadeau. Dag :day van :days.",
+    "Enter room": "Kamer betreden",
+    "Event": "Evenement",
+    "Party": "Feest",
+    "Competition": "Wedstrijd",
+    "Quiz": "Quiz",
+    "Building": "Bouwen",
+    "Games": "Spellen",
+    "Official": "Officieel"
 }

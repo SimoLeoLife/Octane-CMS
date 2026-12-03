@@ -29,6 +29,7 @@
 			<a href="?tab=settings" class="hk-tab" aria-current={data.tab === 'settings' ? 'page' : undefined}>{t()('Settings')}</a>
 			<a href="?tab=texts" class="hk-tab" aria-current={data.tab === 'texts' ? 'page' : undefined}>{t()('Texts')}</a>
 		</nav>
+		<a href="/housekeeping/emulator/calendar" class="hk-btn">{t()('Campaign calendar')}</a>
 	{/snippet}
 </PageHead>
 <Flash success={form && 'success' in form ? form.success : null} />

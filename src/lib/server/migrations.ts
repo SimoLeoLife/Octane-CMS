@@ -677,6 +677,17 @@ export const MIGRATIONS: Migration[] = [
 			await categoriesTable(db);
 			await userDesignsTable(db);
 		}
+	},
+	{
+		id: 37,
+		name: 'event calendar',
+		up: async (db) => {
+			// The hotel's events (housekeeping: Community → Events), shown on /community/events.
+			await create(db, 'octane_cms_events', `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, title VARCHAR(120) NOT NULL, description VARCHAR(2000) NULL,
+				category VARCHAR(40) NOT NULL DEFAULT 'event', image VARCHAR(255) NULL, room_id INT UNSIGNED NULL, host VARCHAR(50) NULL,
+				starts_at DATETIME NOT NULL, ends_at DATETIME NULL, published TINYINT(1) NOT NULL DEFAULT 0, ${stamps},
+				INDEX octane_cms_events_list (published, starts_at)`);
+		}
 	}
 ];
 

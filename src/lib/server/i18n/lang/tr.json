@@ -1235,5 +1235,22 @@
     "Removed": "Kaldırıldı",
     "Performance": "Performans",
     "Documentation": "Belgeler",
-    "Dependencies": "Bağımlılıklar"
+    "Dependencies": "Bağımlılıklar",
+    "Event calendar": "Etkinlik takvimi",
+    "Previous month": "Önceki ay",
+    "Next month": "Sonraki ay",
+    "Hosted by :name": "Düzenleyen: :name",
+    "No events planned this month": "Bu ay planlanmış etkinlik yok",
+    "Coming up": "Yakında",
+    "No events planned yet.": "Henüz planlanmış etkinlik yok.",
+    "Calendar in the hotel": "Oteldeki takvim",
+    "Open a door every day in the hotel for a gift. Day :day of :days.": "Hediye için otelde her gün bir kapı aç. Gün :day / :days.",
+    "Enter room": "Odaya gir",
+    "Event": "Etkinlik",
+    "Party": "Parti",
+    "Competition": "Yarışma",
+    "Quiz": "Bilgi yarışması",
+    "Building": "İnşa",
+    "Games": "Oyunlar",
+    "Official": "Resmi"
 }

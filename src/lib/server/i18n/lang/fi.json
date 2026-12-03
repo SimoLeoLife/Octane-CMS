@@ -1235,5 +1235,22 @@
     "Removed": "Poistettu",
     "Performance": "Suorituskyky",
     "Documentation": "Dokumentaatio",
-    "Dependencies": "Riippuvuudet"
+    "Dependencies": "Riippuvuudet",
+    "Event calendar": "Tapahtumakalenteri",
+    "Previous month": "Edellinen kuukausi",
+    "Next month": "Seuraava kuukausi",
+    "Hosted by :name": "Järjestäjä :name",
+    "No events planned this month": "Tälle kuukaudelle ei ole suunniteltu tapahtumia",
+    "Coming up": "Tulossa",
+    "No events planned yet.": "Tapahtumia ei ole vielä suunniteltu.",
+    "Calendar in the hotel": "Kalenteri hotellissa",
+    "Open a door every day in the hotel for a gift. Day :day of :days.": "Avaa luukku joka päivä hotellissa ja saat lahjan. Päivä :day / :days.",
+    "Enter room": "Mene huoneeseen",
+    "Event": "Tapahtuma",
+    "Party": "Juhlat",
+    "Competition": "Kilpailu",
+    "Quiz": "Visa",
+    "Building": "Rakentaminen",
+    "Games": "Pelit",
+    "Official": "Virallinen"
 }

@@ -1235,5 +1235,22 @@
     "Removed": "Removido",
     "Performance": "Desempenho",
     "Documentation": "Documentação",
-    "Dependencies": "Dependências"
+    "Dependencies": "Dependências",
+    "Event calendar": "Calendário de eventos",
+    "Previous month": "Mês anterior",
+    "Next month": "Próximo mês",
+    "Hosted by :name": "Organizado por :name",
+    "No events planned this month": "Nenhum evento planejado neste mês",
+    "Coming up": "Em breve",
+    "No events planned yet.": "Ainda não há eventos planejados.",
+    "Calendar in the hotel": "Calendário no hotel",
+    "Open a door every day in the hotel for a gift. Day :day of :days.": "Abra uma porta por dia no hotel para ganhar um presente. Dia :day de :days.",
+    "Enter room": "Entrar no quarto",
+    "Event": "Evento",
+    "Party": "Festa",
+    "Competition": "Competição",
+    "Quiz": "Quiz",
+    "Building": "Construção",
+    "Games": "Jogos",
+    "Official": "Oficial"
 }

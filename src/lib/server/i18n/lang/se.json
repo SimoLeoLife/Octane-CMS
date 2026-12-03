@@ -1238,5 +1238,22 @@
     "Removed": "Borttagen",
     "Performance": "Prestanda",
     "Documentation": "Dokumentation",
-    "Dependencies": "Beroenden"
+    "Dependencies": "Beroenden",
+    "Event calendar": "Evenemangskalender",
+    "Previous month": "Föregående månad",
+    "Next month": "Nästa månad",
+    "Hosted by :name": "Arrangeras av :name",
+    "No events planned this month": "Inga evenemang planerade den här månaden",
+    "Coming up": "Snart",
+    "No events planned yet.": "Inga evenemang planerade ännu.",
+    "Calendar in the hotel": "Kalender på hotellet",
+    "Open a door every day in the hotel for a gift. Day :day of :days.": "Öppna en lucka varje dag på hotellet för en gåva. Dag :day av :days.",
+    "Enter room": "Gå in i rummet",
+    "Event": "Evenemang",
+    "Party": "Fest",
+    "Competition": "Tävling",
+    "Quiz": "Quiz",
+    "Building": "Bygge",
+    "Games": "Spel",
+    "Official": "Officiellt"
 }

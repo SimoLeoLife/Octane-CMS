@@ -159,6 +159,24 @@ export interface WebsiteThemeDesignsTable {
 	updated_at: Date | null;
 }
 
+export interface OctaneCmsEventsTable {
+	id: Generated<number>;
+	title: string;
+	description: string | null;
+	/** event, party, competition, quiz, building, games, official */
+	category: string;
+	image: string | null;
+	/** The room it takes place in (the site's "Enter room" button opens the client there). */
+	room_id: number | null;
+	/** Who hosts it (a username). */
+	host: string | null;
+	starts_at: Date;
+	ends_at: Date | null;
+	published: number;
+	created_at: Date | null;
+	updated_at: Date | null;
+}
+
 export interface WebsiteChangelogReleasesTable {
 	id: Generated<number>;
 	version: string;
@@ -701,6 +719,7 @@ export interface Database {
 	website_beta_codes: WebsiteBetaCodesTable;
 	octane_cms_theme_designs: WebsiteThemeDesignsTable;
 	octane_cms_user_designs: WebsiteUserDesignsTable;
+	octane_cms_events: OctaneCmsEventsTable;
 	octane_cms_changelog_releases: WebsiteChangelogReleasesTable;
 	octane_cms_changelog_entries: WebsiteChangelogEntriesTable;
 	octane_cms_article_categories: WebsiteArticleCategoriesTable;

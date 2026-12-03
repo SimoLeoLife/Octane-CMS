@@ -9,7 +9,7 @@ import { rconReachable, sendCommand } from '../rcon';
  */
 export type ReloadResult = 'reloaded' | 'offline' | 'refused';
 
-export const reloadEmulator = async (target: 'config' | 'texts' | 'permissions' | 'achievements' | 'wordfilter'): Promise<ReloadResult> => {
+export const reloadEmulator = async (target: 'config' | 'texts' | 'permissions' | 'achievements' | 'wordfilter' | 'calendar'): Promise<ReloadResult> => {
 	if (!(await rconReachable())) return 'offline';
 
 	try {

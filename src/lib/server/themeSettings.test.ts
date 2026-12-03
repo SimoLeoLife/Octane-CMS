@@ -4,7 +4,7 @@ import { themeManifests, validThemeValue } from './themeSettings';
 describe('theme settings', () => {
 	it('reads every theme and its settings from theme.json', () => {
 		const themes = Object.fromEntries(themeManifests().map((theme) => [theme.name, theme.settings.map((setting) => setting.key)]));
-		expect(themes['simple-theme']).toEqual(['background', 'drape', 'left', 'right', 'background_colour', 'changelog']);
+		expect(themes['simple-theme']).toEqual(['background', 'drape', 'left', 'right', 'background_colour', 'changelog', 'events']);
 		expect(themes['habbo-template']).toContain('hero_image');
 		expect(themes['Atom-Theme']).toContain('background_light');
 	});
