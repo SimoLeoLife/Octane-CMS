@@ -617,6 +617,20 @@
 	background: linear-gradient(180deg, var(--hb-page-from), var(--hb-page-to) 900px);
 }
 
+/* A site design's picture behind the page (housekeeping: Themes → Designs), darkened towards the bottom so the
+   boxes stay readable. */
+.hb-has-design-bg .hb-main {
+	background:
+		linear-gradient(180deg, color-mix(in srgb, var(--hb-page-to) 35%, transparent), color-mix(in srgb, var(--hb-page-to) 80%, transparent) 420px, var(--hb-page-to) 900px),
+		var(--hb-design-bg) center top / cover no-repeat,
+		var(--hb-page-to);
+}
+
+/* The design's accent marks the active menu item. */
+.hb-has-design .hb-nav a[aria-current='page'] {
+	border-bottom-color: var(--hb-design-accent);
+}
+
 .hb-content {
 	display: grid;
 	grid-template-columns: repeat(12, minmax(0, 1fr));

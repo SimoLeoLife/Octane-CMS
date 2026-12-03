@@ -50,7 +50,10 @@
 	const events = $derived(eventsOn(data.themeSettings));
 	const battlePass = $derived(battlePassOn(data.themeSettings));
 	const achievements = $derived(achievementsOn(data.themeSettings));
-	const header = $derived(look.header_image || data.site.header);
+	/** Today's site design for this visitor (housekeeping: Themes → Designs): its picture is the header, its logo the logo. */
+	const design = $derived(data.design);
+	const header = $derived(design?.background || look.header_image || data.site.header);
+	const logo = $derived(design?.logo || data.site.logo);
 
 	const languageHref = (code: string) => {
 		const url = new URL(page.url.href);
@@ -87,14 +90,14 @@
 		</div>
 	{/if}
 
-	<div class="header-bg relative flex h-52 w-full items-center justify-center" style:background={header ? `url(${JSON.stringify(header)})` : undefined}>
+	<div class="header-bg relative flex h-52 w-full items-center justify-center" style:background={design?.background ? `url(${JSON.stringify(design.background)}) center / cover no-repeat` : header ? `url(${JSON.stringify(header)})` : undefined}>
 		<div class="absolute h-full w-full bg-black/50"></div>
 
 		{#if data.user}
 			<div class="relative flex h-full w-full max-w-7xl items-center justify-center pr-10 md:justify-between">
 				<div class="flex items-center gap-x-4">
 					<a href="/user/me" class="ml-7">
-						{#if data.site.logo}<img class="drop-shadow transition duration-300 ease-in-out hover:scale-105" src={data.site.logo} alt={t('Hotel logo')} />{/if}
+						{#if logo}<img class="drop-shadow transition duration-300 ease-in-out hover:scale-105" src={logo} alt={t('Hotel logo')} />{/if}
 					</a>
 					<div class="relative hidden h-[50px] items-center rounded-md bg-white px-4 md:flex dark:bg-gray-900 dark:text-white">
 						<div class="absolute -left-1 h-6 w-6 rotate-45 bg-white dark:bg-gray-900"></div>

@@ -28,6 +28,9 @@
 	const changelog = $derived(changelogOn(data.themeSettings));
 	const events = $derived(eventsOn(data.themeSettings));
 	const achievements = $derived(achievementsOn(data.themeSettings));
+	/** Today's site design for this visitor (housekeeping: Themes → Designs), or null. */
+	const design = $derived(data.design);
+	const logo = $derived(design?.logo || data.site.logo);
 	const communityTabs = $derived(['/community', '/community/photos', '/community/rooms', '/community/fansites', '/community/articles', ...(events ? ['/community/events'] : []), ...(achievements ? ['/community/achievements'] : []), ...(changelog ? ['/changelog'] : [])].includes(path));
 	let navOpen = $state(false);
 	/** This theme's settings (housekeeping: Theme settings). */
@@ -79,11 +82,25 @@
 </svelte:head>
 
 <!-- Colours from the housekeeping's Theme settings (each falls back to theme.css when not set). -->
-<div class="hb" style:--hb-top={look.top_bar} style:--hb-hero-from={look.hero_from} style:--hb-hero-to={look.hero_to}>
+<!-- A live site design (housekeeping: Themes → Designs) wins: its colours, page picture and logo. -->
+<div
+	class={['hb', design && 'hb-has-design', design?.background && 'hb-has-design-bg']}
+	style:--hb-top={design?.surfaceDeep ?? look.top_bar}
+	style:--hb-hero-from={design?.secondary ?? look.hero_from}
+	style:--hb-hero-to={design?.surfaceDeep ?? look.hero_to}
+	style:--hb-page-from={design?.surface}
+	style:--hb-page-to={design?.surfaceDeep}
+	style:--hb-box={design?.surfaceRaised}
+	style:--hb-box-head={design?.surface}
+	style:--hb-link={design?.accent}
+	style:--hb-design-accent={design?.accent}
+	style:--hb-design-bg={design?.background ? `url(${JSON.stringify(design.background)})` : undefined}
+	data-design={design?.slug}
+>
 	<header class={['hb-top', front && 'hb-over']}>
 		<div class="hb-wrap hb-top-inner">
 			<a href={data.user ? '/user/me' : '/'} class="hb-logo" aria-label={data.site.hotelName}>
-				{#if data.site.logo}<img src={data.site.logo} alt={t('Hotel logo')} />{:else}<span class="hb-logo-text hb-condensed">{data.site.hotelName}</span>{/if}
+				{#if logo}<img src={logo} alt={t('Hotel logo')} />{:else}<span class="hb-logo-text hb-condensed">{data.site.hotelName}</span>{/if}
 			</a>
 
 			<p class={['hb-tagline hb-condensed', data.user && 'hb-tagline-online']}>
