@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatDateTime } from '#lib/datetime.ts';
 	import { enhance } from '$app/forms';
 	import Flash from '#lib/housekeeping/Flash.svelte';
 	import Icon from '#lib/housekeeping/Icon.svelte';
@@ -10,7 +11,7 @@
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 	const t = useTranslator();
 	const player = $derived(data.player);
-	const when = (seconds: number) => (seconds > 0 ? new Date(seconds * 1000).toLocaleString(data.locale) : '–');
+	const when = (seconds: number) => (seconds > 0 ? formatDateTime(new Date(seconds * 1000), data.locale) : '–');
 	const keep = () => async ({ update }: { update: (options?: { reset?: boolean }) => Promise<void> }) => update({ reset: false });
 </script>
 

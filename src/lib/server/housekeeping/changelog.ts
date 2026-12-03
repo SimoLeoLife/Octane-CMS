@@ -2,7 +2,9 @@ import { sql } from 'kysely';
 import { db } from '../database';
 
 /** The changelog as the housekeeping keeps it: Community → Changelog. */
-export const ENTRY_TYPES = ['new', 'feature', 'improvement', 'fix', 'change', 'security', 'design', 'accessibility', 'performance', 'polish'] as const;
+import { OFFERED_TYPES } from '#lib/changelog.ts';
+
+export const ENTRY_TYPES = OFFERED_TYPES;
 export const STATUSES = ['stable', 'rc', 'beta', 'hotfix', 'development'] as const;
 
 export interface EntryInput {

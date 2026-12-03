@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatDate } from '#lib/datetime.ts';
 	import { enhance } from '$app/forms';
 	import LoginModal from '#theme/components/LoginModal.svelte';
 	import Pager from '#theme/components/Pager.svelte';
@@ -11,7 +12,7 @@
 	const hotel = $derived(data.site.hotelName);
 	let login = $state(false);
 	let busy = $state<number | null>(null);
-	const day = (seconds: number) => new Date(seconds * 1000).toLocaleDateString(data.locale, { year: '2-digit', month: 'numeric', day: 'numeric' });
+	const day = (seconds: number) => formatDate(new Date(seconds * 1000), data.locale, { year: '2-digit', month: 'numeric', day: 'numeric' });
 	const head = (look: string) => `${data.site.avatarImager}${look}&headonly=1&size=l&direction=2&head_direction=2&gesture=sml`;
 	type Photo = { id: number; url: string; takenAt: number; author: { username: string; look: string } | null; likes: number; liked: boolean; likers: string[] };
 	const photos = $derived(data.photos as Photo[]);

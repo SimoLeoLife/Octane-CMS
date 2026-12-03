@@ -1,5 +1,6 @@
 import { imagerConfigured } from './imager/imager';
 import { settings } from './settings';
+import { type DateFormat, isDateFormat, isTimeFormat, type TimeFormat } from '#lib/datetime.ts';
 
 const HABBO_IMAGER = 'https://www.habbo.com/habbo-imaging/avatarimage?figure=';
 /** This site's own imager (AVATAR_* in .env); used instead of Habbo's while the setting still holds Habbo's address. */
@@ -16,6 +17,9 @@ export interface Site {
 	badgesPath: string;
 	/** Where the reception (login screen) images are (website setting reception_images_path), ending in a slash. */
 	receptionPath: string;
+	/** How dates and times look (website settings date_format and time_format). */
+	dateFormat: DateFormat;
+	timeFormat: TimeFormat;
 }
 
 const avatarImager = (setting: string | undefined): string => {
@@ -33,6 +37,8 @@ export const site = async (): Promise<Site> => {
 		discord: values.get('discord_invitation_link') ?? '',
 		avatarImager: avatarImager(values.get('avatar_imager')),
 		badgesPath: (values.get('badges_path') ?? '/c_images/album1584/').replace(/\/?$/, '/'),
-		receptionPath: (values.get('reception_images_path') ?? '/c_images/reception/').replace(/\/?$/, '/')
+		receptionPath: (values.get('reception_images_path') ?? '/c_images/reception/').replace(/\/?$/, '/'),
+		dateFormat: ((value) => (isDateFormat(value) ? value : 'locale'))(values.get('date_format') ?? ''),
+		timeFormat: ((value) => (isTimeFormat(value) ? value : '24'))(values.get('time_format') ?? '')
 	};
 };

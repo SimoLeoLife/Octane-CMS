@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatDay } from '#lib/datetime.ts';
 	import ContentCard from '#theme/components/ContentCard.svelte';
 	import Pagination from '#theme/components/Pagination.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
@@ -22,7 +23,7 @@
 					<figcaption class="flex items-center gap-2 p-2 text-sm dark:text-gray-300">
 						<img src={`${data.site.avatarImager}${photo.author?.look ?? ''}&headonly=1&size=s`} alt="" class="h-8 w-8" />
 						<a href={`/home/${encodeURIComponent(photo.author?.username ?? '')}`} class="font-semibold hover:underline">{photo.author?.username ?? '?'}</a>
-						<span class="ml-auto text-gray-500">{new Date(photo.takenAt * 1000).toLocaleDateString(data.locale)}</span>
+						<span class="ml-auto text-gray-500">{formatDay(new Date(photo.takenAt * 1000), data.locale)}</span>
 					</figcaption>
 				</figure>
 			{:else}

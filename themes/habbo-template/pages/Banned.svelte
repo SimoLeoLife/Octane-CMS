@@ -1,11 +1,12 @@
 <script lang="ts">
+	import { formatDay } from '#lib/datetime.ts';
 	import { useTranslator } from '#lib/i18n.ts';
 	import type { BannedData } from '#lib/theme.ts';
 
 	/** The ban: why and until when, and where to ask about it (Discord, help center). */
 	let { data }: { data: BannedData } = $props();
 	const t = useTranslator();
-	const expires = $derived(data.ban ? new Date(data.ban.expires * 1000).toLocaleDateString(data.locale) : '');
+	const expires = $derived(data.ban ? formatDay(new Date(data.ban.expires * 1000), data.locale) : '');
 </script>
 
 <svelte:head><title>{t()('Banned')} - {data.site.hotelName}</title></svelte:head>

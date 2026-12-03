@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatDay } from '#lib/datetime.ts';
 	import { useTranslator } from '#lib/i18n.ts';
 	import type { TicketsData } from '#lib/theme.ts';
 
@@ -29,7 +30,7 @@
 							</td>
 							<td data-label={t()('Player')}>{ticket.username ?? '?'}</td>
 							<td data-label={t()('Category')}>{ticket.category ?? ''}</td>
-							<td data-label={t()('Date')}>{ticket.createdAt ? new Date(ticket.createdAt).toLocaleDateString(data.locale) : ''}</td>
+							<td data-label={t()('Date')}>{ticket.createdAt ? formatDay(new Date(ticket.createdAt), data.locale) : ''}</td>
 						</tr>
 					{:else}
 						<tr><td colspan="4" class="hb-tickets-none">{t()('There are no tickets.')}</td></tr>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatDateTime } from '#lib/datetime.ts';
 	import { enhance } from '$app/forms';
 	import Empty from '#lib/housekeeping/Empty.svelte';
 	import Flash from '#lib/housekeeping/Flash.svelte';
@@ -11,7 +12,7 @@
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 	const t = useTranslator();
-	const when = (seconds: number) => new Date(seconds * 1000).toLocaleString(data.locale);
+	const when = (seconds: number) => formatDateTime(new Date(seconds * 1000), data.locale);
 </script>
 
 <PageHead title={t()('Bans')} subtitle={t()('Every ban, newest first. Ban a player from their player page.')}>

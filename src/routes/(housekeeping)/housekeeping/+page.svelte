@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatDay } from '#lib/datetime.ts';
 	import Empty from '#lib/housekeeping/Empty.svelte';
 	import Icon, { type IconName } from '#lib/housekeeping/Icon.svelte';
 	import PageHead from '#lib/housekeeping/PageHead.svelte';
@@ -20,7 +21,7 @@
 		if (minutes < 1) return t()('just now');
 		if (minutes < 60) return t()(':n min ago', { n: minutes });
 		if (minutes < 60 * 24) return t()(':n h ago', { n: Math.round(minutes / 60) });
-		return new Date(iso).toLocaleDateString(data.locale);
+		return formatDay(new Date(iso), data.locale);
 	};
 	const quick: [section: string, label: string, href: string, icon: IconName][] = [
 		['articles', 'Write an article', '/housekeeping/articles/new', 'articles'],

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatDay } from '#lib/datetime.ts';
 	import ContentCard from '#theme/components/ContentCard.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
 	import type { VacanciesData } from '#lib/theme.ts';
@@ -38,7 +39,7 @@
 						{#if position.badge}<img src={`${data.site.badgesPath}${position.badge}.gif`} alt="" />{/if}
 						<div class="min-w-0">
 							<h2 class="font-semibold">{position.name}</h2>
-							<p class="text-xs text-white/80">{position.kind === 'team' ? t()('Team') : t()('Staff')}{#if position.applyTo} · {t()('Until :date', { date: new Date(position.applyTo).toLocaleDateString(data.locale) })}{/if}</p>
+							<p class="text-xs text-white/80">{position.kind === 'team' ? t()('Team') : t()('Staff')}{#if position.applyTo} · {t()('Until :date', { date: formatDay(new Date(position.applyTo), data.locale) })}{/if}</p>
 						</div>
 					</div>
 					<p class="text-sm whitespace-pre-line">{position.description}</p>

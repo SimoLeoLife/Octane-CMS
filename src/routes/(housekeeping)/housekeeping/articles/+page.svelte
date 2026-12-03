@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatDay } from '#lib/datetime.ts';
 	import { enhance } from '$app/forms';
 	import Empty from '#lib/housekeeping/Empty.svelte';
 	import Icon from '#lib/housekeeping/Icon.svelte';
@@ -27,7 +28,7 @@
 						<tr class={article.deleted ? 'hk-dim' : ''}>
 							<td><a href={`/housekeeping/articles/${article.id}`} class="hk-row-link">{article.title}</a></td>
 							<td>{article.author ?? '–'}</td>
-							<td class="whitespace-nowrap">{article.createdAt ? new Date(article.createdAt).toLocaleDateString(data.locale) : ''}</td>
+							<td class="whitespace-nowrap">{article.createdAt ? formatDay(new Date(article.createdAt), data.locale) : ''}</td>
 							<td><span class={['hk-badge', article.deleted ? '' : 'hk-badge-green']}>{article.deleted ? t()('Hidden') : t()('Live')}</span></td>
 							<td class="hk-actions">
 								<a href={`/housekeeping/articles/${article.id}`} class="hk-btn hk-btn-ghost hk-btn-sm">{t()('Edit')}</a>

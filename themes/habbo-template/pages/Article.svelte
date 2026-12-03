@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatDate, formatDateTime } from '#lib/datetime.ts';
 	import { enhance } from '$app/forms';
 	import { useTranslator } from '#lib/i18n.ts';
 	import type { ArticleData, ArticleForm } from '#lib/theme.ts';
@@ -9,8 +10,8 @@
 	const article = $derived(data.article);
 	let picker = $state(false);
 	const shown = $derived((Object.entries(data.reactions) as [string, { count: number; users: string[]; mine: boolean }][]).filter(([, reaction]) => reaction.count > 0));
-	const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(data.locale, { year: 'numeric', month: 'short', day: 'numeric' }) : '');
-	const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString(data.locale) : '');
+	const day = (iso: string | null) => (iso ? formatDate(new Date(iso), data.locale, { year: 'numeric', month: 'short', day: 'numeric' }) : '');
+	const when = (iso: string | null) => (iso ? formatDateTime(new Date(iso), data.locale) : '');
 	const href = (slug: string) => `/community/article/${encodeURIComponent(slug)}`;
 	const keep = () => async ({ update }: { update: (options?: { reset?: boolean }) => Promise<void> }) => update({ reset: false });
 </script>

@@ -677,6 +677,135 @@ export const MIGRATIONS: Migration[] = [
 			await categoriesTable(db);
 			await userDesignsTable(db);
 		}
+	},
+	{
+		id: 37,
+		name: 'event calendar',
+		up: async (db) => {
+			// The hotel's events (housekeeping: Community → Events), shown on /community/events.
+			await create(db, 'octane_cms_events', `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, title VARCHAR(120) NOT NULL, description VARCHAR(2000) NULL,
+				category VARCHAR(40) NOT NULL DEFAULT 'event', image VARCHAR(255) NULL, room_id INT UNSIGNED NULL, host VARCHAR(50) NULL,
+				starts_at DATETIME NOT NULL, ends_at DATETIME NULL, published TINYINT(1) NOT NULL DEFAULT 0, ${stamps},
+				INDEX octane_cms_events_list (published, starts_at)`);
+		}
+	},
+	{
+		id: 38,
+		name: 'date and time format',
+		up: async (db) => {
+			await sql`INSERT IGNORE INTO website_settings (\`key\`, \`value\`, \`comment\`) VALUES
+				('date_format', 'locale', 'How dates look: locale (the visitor''s language), DD-MM-YYYY, DD/MM/YYYY, DD.MM.YYYY, MM/DD/YYYY or YYYY-MM-DD'),
+				('time_format', '24', 'How times look: 24 (21:30) or 12 (9:30 PM)')`.execute(db);
+		}
+	},
+	{
+		id: 39,
+		name: 'date formats with month names',
+		up: async (db) => {
+			await sql`UPDATE website_settings SET \`comment\` = 'How dates look: locale (the visitor''s language) or a pattern like DD-MM-YYYY, MM/DD/YYYY, YYYY-MM-DD, DD MONTH YYYY, MON DD, YYYY (MONTH and MON: the month''s name)' WHERE \`key\` = 'date_format'`.execute(db);
+		}
+	},
+	{
+		id: 40,
+		name: 'event calendar on for every theme',
+		up: async (db) => {
+			// The event calendar is now on by default in every theme. Saving Theme settings stored the switch as off
+			// even when nobody touched it (it was off by default then): those stored values go, so the default applies.
+			await run(db, "DELETE FROM website_settings WHERE `key` LIKE 'theme:%:events' AND `value` = '0'");
+		}
+	},
+	{
+		id: 41,
+		name: 'event reminders',
+		up: async (db) => {
+			// A player's "Remind me" on an event: an alert in the game when it starts (sent_at once it went out).
+			await create(db, 'octane_cms_event_reminders', `event_id BIGINT UNSIGNED NOT NULL, user_id INT UNSIGNED NOT NULL, locale VARCHAR(10) NOT NULL DEFAULT 'en',
+				sent_at DATETIME NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (event_id, user_id), INDEX octane_cms_event_reminders_user (user_id),
+				INDEX octane_cms_event_reminders_due (sent_at, event_id)`);
+		}
+	},
+	{
+		id: 42,
+		name: 'event announcements on discord',
+		up: async (db) => {
+			// When an event was posted to Discord: as new (once published) and as starting (at its start).
+			await addColumn(db, 'octane_cms_events', 'discord_announced_at', 'DATETIME NULL');
+			await addColumn(db, 'octane_cms_events', 'discord_started_at', 'DATETIME NULL');
+			// Events planned before this have no announcement: only those still to come get one.
+			await run(db, 'UPDATE octane_cms_events SET discord_announced_at = NOW(), discord_started_at = NOW() WHERE starts_at <= NOW()');
+			await sql`INSERT IGNORE INTO website_settings (\`key\`, \`value\`, \`comment\`) VALUES
+				('discord_events_webhook', '', 'Discord webhook (https://discord.com/api/webhooks/...) where events are announced; empty = off'),
+				('discord_events_on_publish', '1', '1 = post an event to Discord when it is published'),
+				('discord_events_on_start', '1', '1 = post an event to Discord when it starts'),
+				('discord_events_mention', '', 'Put before every announcement, e.g. @everyone, @here or <@&role id>; empty = no mention')`.execute(db);
+		}
+	},
+	{
+		id: 43,
+		name: 'battle pass',
+		up: async (db) => {
+			const stamps = 'created_at TIMESTAMP NULL DEFAULT NULL, updated_at TIMESTAMP NULL DEFAULT NULL';
+			// A season: its tiers (XP curve), the Gold pass price and its look.
+			await create(db, 'octane_cms_bp_seasons', `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, name VARCHAR(80) NOT NULL, description VARCHAR(500) NULL,
+				starts_at DATETIME NOT NULL, ends_at DATETIME NOT NULL, tier_xp INT UNSIGNED NOT NULL DEFAULT 100, tier_growth INT UNSIGNED NOT NULL DEFAULT 10,
+				max_tier INT UNSIGNED NOT NULL DEFAULT 30, gold_price INT UNSIGNED NOT NULL DEFAULT 250, gold_currency VARCHAR(20) NOT NULL DEFAULT 'diamonds',
+				banner VARCHAR(255) NULL, accent VARCHAR(7) NOT NULL DEFAULT '#f5b800', published TINYINT(1) NOT NULL DEFAULT 0, ${stamps},
+				INDEX octane_cms_bp_seasons_time (published, starts_at, ends_at)`);
+			// What a tier gives, on the free or the Gold track.
+			await create(db, 'octane_cms_bp_rewards', `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, season_id INT UNSIGNED NOT NULL, tier INT UNSIGNED NOT NULL,
+				track VARCHAR(10) NOT NULL DEFAULT 'free', type VARCHAR(20) NOT NULL, value VARCHAR(100) NULL, amount INT UNSIGNED NOT NULL DEFAULT 1,
+				label VARCHAR(80) NULL, image VARCHAR(255) NULL, featured TINYINT(1) NOT NULL DEFAULT 0, ${stamps},
+				INDEX octane_cms_bp_rewards_season (season_id, tier)`);
+			// Missions: what to do (a metric and a target) for how much XP, per day, week or season.
+			await create(db, 'octane_cms_bp_missions', `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, season_id INT UNSIGNED NULL, title VARCHAR(80) NOT NULL,
+				description VARCHAR(255) NULL, period VARCHAR(10) NOT NULL DEFAULT 'daily', metric VARCHAR(30) NOT NULL, target INT UNSIGNED NOT NULL DEFAULT 1,
+				xp INT UNSIGNED NOT NULL DEFAULT 50, gold_only TINYINT(1) NOT NULL DEFAULT 0, enabled TINYINT(1) NOT NULL DEFAULT 1, position INT NOT NULL DEFAULT 0, ${stamps}`);
+			// A player in a season: XP and whether they have the Gold pass.
+			await create(db, 'octane_cms_bp_players', `season_id INT UNSIGNED NOT NULL, user_id INT UNSIGNED NOT NULL, xp INT UNSIGNED NOT NULL DEFAULT 0,
+				gold TINYINT(1) NOT NULL DEFAULT 0, gold_at DATETIME NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+				PRIMARY KEY (season_id, user_id), INDEX octane_cms_bp_players_xp (season_id, xp)`);
+			// A mission in one period for one player: the counter when it started, and when its XP was claimed.
+			await create(db, 'octane_cms_bp_mission_runs', `mission_id INT UNSIGNED NOT NULL, user_id INT UNSIGNED NOT NULL, period_key VARCHAR(12) NOT NULL,
+				baseline BIGINT NOT NULL DEFAULT 0, claimed_at DATETIME NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+				PRIMARY KEY (mission_id, user_id, period_key), INDEX octane_cms_bp_runs_user (user_id, period_key)`);
+			// Rewards a player claimed (once each).
+			await create(db, 'octane_cms_bp_claims', `reward_id INT UNSIGNED NOT NULL, user_id INT UNSIGNED NOT NULL, season_id INT UNSIGNED NOT NULL,
+				status VARCHAR(12) NOT NULL DEFAULT 'delivering', claimed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+				PRIMARY KEY (reward_id, user_id), INDEX octane_cms_bp_claims_user (season_id, user_id)`);
+			// Where XP came from (missions, staff), for the housekeeping.
+			await create(db, 'octane_cms_bp_xp_log', `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, season_id INT UNSIGNED NOT NULL, user_id INT UNSIGNED NOT NULL,
+				xp INT NOT NULL, source VARCHAR(120) NOT NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX octane_cms_bp_xp_user (season_id, user_id)`);
+			await sql`INSERT IGNORE INTO website_permissions (permission, min_rank, description, created_at, updated_at)
+				VALUES ('housekeeping_battlepass', '6', 'Lowest rank that manages the battle pass (seasons, rewards, missions, players)', NOW(), NOW())`.execute(db);
+		}
+	},
+	{
+		id: 44,
+		name: 'battle pass top player prizes',
+		up: async (db) => {
+			const stamps = 'created_at TIMESTAMP NULL DEFAULT NULL, updated_at TIMESTAMP NULL DEFAULT NULL';
+			// Prizes for the best players of a season (rank 1, ranks 2-3, ...), sent when the season ends.
+			await create(db, 'octane_cms_bp_prizes', `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, season_id INT UNSIGNED NOT NULL, rank_from INT UNSIGNED NOT NULL DEFAULT 1,
+				rank_to INT UNSIGNED NOT NULL DEFAULT 1, type VARCHAR(20) NOT NULL, value VARCHAR(100) NULL, amount INT UNSIGNED NOT NULL DEFAULT 1, label VARCHAR(80) NULL,
+				image VARCHAR(255) NULL, ${stamps}, INDEX octane_cms_bp_prizes_season (season_id, rank_from)`);
+			// Who won what: noted when the season ends, then delivered (and tried again while the hotel is unreachable).
+			await create(db, 'octane_cms_bp_prize_awards', `prize_id INT UNSIGNED NOT NULL, user_id INT UNSIGNED NOT NULL, season_id INT UNSIGNED NOT NULL,
+				\`rank\` INT UNSIGNED NOT NULL, status VARCHAR(12) NOT NULL DEFAULT 'pending', attempts INT UNSIGNED NOT NULL DEFAULT 0, delivered_at DATETIME NULL,
+				created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (prize_id, user_id), INDEX octane_cms_bp_awards_status (status, season_id), INDEX octane_cms_bp_awards_user (user_id, season_id)`);
+			await addColumn(db, 'octane_cms_bp_seasons', 'prizes_awarded_at', 'DATETIME NULL');
+		}
+	},
+	{
+		id: 45,
+		name: 'battle pass alerts',
+		up: async (db) => {
+			// When a season's start was posted to Discord; seasons that already started get none.
+			await addColumn(db, 'octane_cms_bp_seasons', 'discord_announced_at', 'DATETIME NULL');
+			await run(db, 'UPDATE octane_cms_bp_seasons SET discord_announced_at = NOW() WHERE starts_at <= NOW()');
+			await sql`INSERT IGNORE INTO website_settings (\`key\`, \`value\`, \`comment\`) VALUES
+				('discord_battlepass_on_start', '1', '1 = post a new battle pass season to Discord when it starts (the events webhook)'),
+				('battlepass_tier_alerts', '1', '1 = alert a player in the hotel when they reach a new battle pass tier')`.execute(db);
+		}
 	}
 ];
 

@@ -2,12 +2,12 @@ import { fail, redirect } from '@sveltejs/kit';
 import { audit } from '#lib/server/housekeeping/audit.ts';
 import { deleteDesign, listDesigns, readDesign, saveDesign } from '#lib/server/housekeeping/designs.ts';
 import { translate } from '#lib/server/i18n/translate.ts';
-import { themeManifests } from '#lib/server/themeSettings.ts';
+import { themeDesignEffects, themeManifests } from '#lib/server/themeSettings.ts';
 import { storeImage, UploadError } from '#lib/server/uploads.ts';
 import { themeName } from '#lib/theme.ts';
 import type { Actions, PageServerLoad } from './$types';
 
-/** A new design starts in the Prime green with no pictures. */
+/** A new design starts in green with no pictures. */
 const BLANK = {
 	id: null,
 	name: '',
@@ -44,7 +44,7 @@ export const load: PageServerLoad = async ({ url }) => {
 	const chosen = Number(url.searchParams.get('design'));
 	const selected = url.searchParams.has('new') ? BLANK : (designs.find((design) => design.id === chosen) ?? null);
 
-	return { themes: themeManifests().map((each) => each.name), active: themeName, theme, designs, selected, saved: url.searchParams.has('saved') };
+	return { themes: themeManifests().map((each) => each.name), active: themeName, theme, effects: themeDesignEffects()[theme] ?? [], designs, selected, saved: url.searchParams.has('saved') };
 };
 
 /** An uploaded picture (stored under /storage/themes), or undefined when none was chosen. */

@@ -7,12 +7,17 @@
 	import { page } from '$app/state';
 	import ClientPreload from '#lib/components/ClientPreload.svelte';
 	import CookieConsent from '#lib/components/CookieConsent.svelte';
+	import { setDateStyle } from '#lib/datetime.ts';
 	import { provideTranslator, translator } from '#lib/i18n.ts';
 	import type { Snippet } from 'svelte';
 	import type { LayoutData } from './$types';
 
 	let { data, children }: { data: LayoutData; children: Snippet } = $props();
 
+	// How dates and times look (website settings date_format, time_format): set before any page formats one.
+	const applyDateStyle = () => setDateStyle(data.site);
+	applyDateStyle();
+	$effect.pre(applyDateStyle);
 	const t = $derived(translator(data.messages));
 	provideTranslator(() => t);
 	/** The game and the housekeeping have no cookie banner (the game is full screen, the housekeeping is staff only). */

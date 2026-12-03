@@ -13,6 +13,7 @@ import { clientIp } from '#lib/server/auth/login.ts';
 import { hit, ipBucket } from '#lib/server/ratelimit.ts';
 import { avatarImageResponse } from '#lib/server/imager/response.ts';
 import { isPrivateHost } from '#lib/privateHost.ts';
+import { startReminderTimer } from '#lib/server/eventReminders.ts';
 
 
 /** Says at startup when an image folder is wrong, instead of every image quietly 404ing. */
@@ -29,6 +30,9 @@ export const init: ServerInit = async () => {
 
 	// Set up or update the database; when it cannot be reached yet, the first request tries again.
 	await ensureSchema().catch((error) => console.error('[octane-cms] database setup failed:', (error as Error).message));
+
+	// "Remind me" on the event calendar: an alert in the game when the event starts.
+	startReminderTimer();
 };
 
 const securityHeaders: Record<string, string> = {

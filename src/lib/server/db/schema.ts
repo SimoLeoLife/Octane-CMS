@@ -159,6 +159,154 @@ export interface WebsiteThemeDesignsTable {
 	updated_at: Date | null;
 }
 
+export interface OctaneCmsEventsTable {
+	id: Generated<number>;
+	title: string;
+	description: string | null;
+	/** event, party, competition, quiz, building, games, official */
+	category: string;
+	image: string | null;
+	/** The room it takes place in (the site's "Enter room" button opens the client there). */
+	room_id: number | null;
+	/** Who hosts it (a username). */
+	host: string | null;
+	starts_at: Date;
+	ends_at: Date | null;
+	published: number;
+	/** When it was posted to Discord as new / as starting (Website settings → discord_events_*). */
+	discord_announced_at: Date | null;
+	discord_started_at: Date | null;
+	created_at: Date | null;
+	updated_at: Date | null;
+}
+
+export interface OctaneCmsBpSeasonsTable {
+	id: Generated<number>;
+	name: string;
+	description: string | null;
+	starts_at: Date;
+	ends_at: Date;
+	tier_xp: number;
+	tier_growth: number;
+	max_tier: number;
+	gold_price: number;
+	/** diamonds, credits, duckets or points */
+	gold_currency: string;
+	banner: string | null;
+	accent: string;
+	published: number;
+	/** When the top player prizes were handed out (once, after the season ended). */
+	prizes_awarded_at: Date | null;
+	discord_announced_at: Date | null;
+	created_at: Date | null;
+	updated_at: Date | null;
+}
+
+export interface OctaneCmsBpPrizesTable {
+	id: Generated<number>;
+	season_id: number;
+	rank_from: number;
+	rank_to: number;
+	type: string;
+	value: string | null;
+	amount: number;
+	label: string | null;
+	image: string | null;
+	created_at: Date | null;
+	updated_at: Date | null;
+}
+
+export interface OctaneCmsBpPrizeAwardsTable {
+	prize_id: number;
+	user_id: number;
+	season_id: number;
+	rank: number;
+	/** pending, delivered or failed (gave up) */
+	status: Generated<string>;
+	attempts: Generated<number>;
+	delivered_at: Date | null;
+	created_at: Generated<Date>;
+}
+
+export interface OctaneCmsBpRewardsTable {
+	id: Generated<number>;
+	season_id: number;
+	tier: number;
+	/** free or gold */
+	track: string;
+	/** credits, duckets, diamonds, points, badge, furni, clothing, hc_days */
+	type: string;
+	value: string | null;
+	amount: number;
+	label: string | null;
+	image: string | null;
+	featured: number;
+	created_at: Date | null;
+	updated_at: Date | null;
+}
+
+export interface OctaneCmsBpMissionsTable {
+	id: Generated<number>;
+	season_id: number | null;
+	title: string;
+	description: string | null;
+	/** daily, weekly or season */
+	period: string;
+	metric: string;
+	target: number;
+	xp: number;
+	gold_only: number;
+	enabled: number;
+	position: number;
+	created_at: Date | null;
+	updated_at: Date | null;
+}
+
+export interface OctaneCmsBpPlayersTable {
+	season_id: number;
+	user_id: number;
+	xp: Generated<number>;
+	gold: Generated<number>;
+	gold_at: Date | null;
+	created_at: Generated<Date>;
+}
+
+export interface OctaneCmsBpMissionRunsTable {
+	mission_id: number;
+	user_id: number;
+	period_key: string;
+	baseline: number;
+	claimed_at: Date | null;
+	created_at: Generated<Date>;
+}
+
+export interface OctaneCmsBpClaimsTable {
+	reward_id: number;
+	user_id: number;
+	season_id: number;
+	/** delivering, then delivered */
+	status: Generated<string>;
+	claimed_at: Generated<Date>;
+}
+
+export interface OctaneCmsBpXpLogTable {
+	id: Generated<number>;
+	season_id: number;
+	user_id: number;
+	xp: number;
+	source: string;
+	created_at: Generated<Date>;
+}
+
+export interface OctaneCmsEventRemindersTable {
+	event_id: number;
+	user_id: number;
+	/** The player's language when they asked (the alert is written in it). */
+	locale: Generated<string>;
+	sent_at: Date | null;
+	created_at: Generated<Date>;
+}
+
 export interface WebsiteChangelogReleasesTable {
 	id: Generated<number>;
 	version: string;
@@ -680,6 +828,13 @@ export interface AchievementsTable {
 	progress_needed: number;
 }
 
+/** The emulator's achievement progress per player (one row per achievement; the level follows from the progress). */
+export interface UsersAchievementsTable {
+	user_id: number;
+	achievement_name: string;
+	progress: number;
+}
+
 export interface WordfilterTable {
 	key: string;
 	replacement: string;
@@ -701,6 +856,17 @@ export interface Database {
 	website_beta_codes: WebsiteBetaCodesTable;
 	octane_cms_theme_designs: WebsiteThemeDesignsTable;
 	octane_cms_user_designs: WebsiteUserDesignsTable;
+	octane_cms_events: OctaneCmsEventsTable;
+	octane_cms_event_reminders: OctaneCmsEventRemindersTable;
+	octane_cms_bp_seasons: OctaneCmsBpSeasonsTable;
+	octane_cms_bp_rewards: OctaneCmsBpRewardsTable;
+	octane_cms_bp_missions: OctaneCmsBpMissionsTable;
+	octane_cms_bp_players: OctaneCmsBpPlayersTable;
+	octane_cms_bp_mission_runs: OctaneCmsBpMissionRunsTable;
+	octane_cms_bp_claims: OctaneCmsBpClaimsTable;
+	octane_cms_bp_xp_log: OctaneCmsBpXpLogTable;
+	octane_cms_bp_prizes: OctaneCmsBpPrizesTable;
+	octane_cms_bp_prize_awards: OctaneCmsBpPrizeAwardsTable;
 	octane_cms_changelog_releases: WebsiteChangelogReleasesTable;
 	octane_cms_changelog_entries: WebsiteChangelogEntriesTable;
 	octane_cms_article_categories: WebsiteArticleCategoriesTable;
@@ -754,5 +920,6 @@ export interface Database {
 	emulator_settings: EmulatorSettingsTable;
 	emulator_texts: EmulatorTextsTable;
 	achievements: AchievementsTable;
+	users_achievements: UsersAchievementsTable;
 	wordfilter: WordfilterTable;
 }

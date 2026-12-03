@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatDateTime } from '#lib/datetime.ts';
 	import { enhance } from '$app/forms';
 	import Empty from './Empty.svelte';
 	import Flash from './Flash.svelte';
@@ -16,6 +17,7 @@
 			rows: Record<string, Cell>[];
 			locale: string;
 			generate?: number | null;
+			duplicate?: boolean;
 		};
 		form: { success?: string; error?: string; generated?: string[] } | null;
 	}
@@ -28,7 +30,7 @@
 		if (value === null || value === undefined || value === '') return '-';
 		if (column.type === 'checkbox') return value === 1 || value === true ? '✔' : '–';
 		if (column.options) return column.options.find((option) => option.value === String(value))?.label ?? String(value);
-		if (column.type === 'datetime') return new Date(String(value)).toLocaleString(data.locale);
+		if (column.type === 'datetime') return formatDateTime(new Date(String(value)), data.locale);
 		return String(value).length > 80 ? `${String(value).slice(0, 80)}...` : String(value);
 	};
 </script>
@@ -76,6 +78,12 @@
 							{/each}
 							<td class="hk-actions">
 								<a href={`${base}/${row.id}`} class="hk-btn hk-btn-ghost hk-btn-sm">{t()('Edit')}</a>
+								{#if data.duplicate}
+									<form method="POST" action="?/duplicate" class="inline" use:enhance>
+										<input type="hidden" name="id" value={row.id} />
+										<button class="hk-btn hk-btn-ghost hk-btn-sm" title={t()('Make a copy and edit it')}>{t()('Duplicate')}</button>
+									</form>
+								{/if}
 								<form method="POST" action="?/delete" class="inline" use:enhance={({ cancel }) => { if (!confirm(t()('Remove this?'))) cancel(); }}>
 									<input type="hidden" name="id" value={row.id} />
 									<button class="hk-btn hk-btn-ghost hk-btn-sm hk-danger-text">{t()('Remove')}</button>

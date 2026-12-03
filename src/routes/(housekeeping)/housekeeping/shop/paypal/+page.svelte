@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatDateTime } from '#lib/datetime.ts';
 	import { enhance } from '$app/forms';
 	import Empty from '#lib/housekeeping/Empty.svelte';
 	import Flash from '#lib/housekeeping/Flash.svelte';
@@ -40,8 +41,8 @@
 							<td class="hk-top hk-num whitespace-nowrap">{row.money}</td>
 							<td class="hk-top"><span class={['hk-badge', tone[row.status ?? ''] ?? '']}>{row.status ?? '?'}</span>{#if row.description}<p class="hk-help mt-1">{row.description}</p>{/if}</td>
 							<td class="hk-top hk-mono text-xs break-all">{row.transaction_id}{#if row.capture_id}<br /><span class="hk-muted">{row.capture_id}</span>{/if}</td>
-							<td class="hk-top text-xs whitespace-nowrap">{row.created_at ? new Date(row.created_at).toLocaleString(data.locale) : ''}</td>
-							<td class="hk-top text-xs whitespace-nowrap">{row.credited_at ? new Date(row.credited_at).toLocaleString(data.locale) : '–'}</td>
+							<td class="hk-top text-xs whitespace-nowrap">{row.created_at ? formatDateTime(new Date(row.created_at), data.locale) : ''}</td>
+							<td class="hk-top text-xs whitespace-nowrap">{row.credited_at ? formatDateTime(new Date(row.credited_at), data.locale) : '–'}</td>
 							<td class="hk-top hk-actions">
 								{#if !row.credited_at}
 									<form method="POST" action="?/reconcile" use:enhance><input type="hidden" name="order" value={row.transaction_id} /><button class="hk-btn hk-btn-sm">{t()('Check at PayPal')}</button></form>

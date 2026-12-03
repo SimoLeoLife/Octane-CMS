@@ -41,6 +41,15 @@
             }
         });
 
+        // A tap in the game (an iframe: the page never sees its clicks) folds the buttons away too.
+        window.addEventListener("blur", () => {
+            setTimeout(() => {
+                if (bar.hasAttribute("data-open") && document.activeElement?.id === "nitro") {
+                    show(false);
+                }
+            }, 0);
+        });
+
         document.addEventListener("keydown", (event) => {
             if (event.key === "Escape" && bar.hasAttribute("data-open") && !document.querySelector(".atom-client-overlay__toggle[aria-expanded='true']")) {
                 show(false);
