@@ -7,7 +7,7 @@ import { themeValues } from '#lib/server/themeSettings.ts';
 import { themeName } from '#lib/theme.ts';
 import type { PageServerLoad } from './$types';
 
-/** Plain HTML: the overlay's own scripts (/assets/js/client-*.js) run on it, and every visit issues a new ticket. */
+/** Plain HTML: the overlay's own scripts (/octane/client-*.js) run on it, and every visit issues a new ticket. */
 export const csr = false;
 
 export const load: PageServerLoad = async (event) => {
