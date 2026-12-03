@@ -1,4 +1,4 @@
-/* The battle pass window over the game client (Game.svelte, client-battlepass.js). */
+/* The battle pass window over the game client (Game.svelte, client-battlepass.js). Under /octane/, not /assets/: a hotel may serve /assets from AtomCMS' own folder, which does not have these files. */
 .atom-client-bp__toggle {
     position: relative;
 }

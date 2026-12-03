@@ -21,8 +21,8 @@
 	{#if data.payments}<link rel="stylesheet" href="/assets/css/client-pay.css" />{/if}
 	<script src="/assets/js/client-overlay.js" defer></script>
 	{#if data.payments}<script src="/assets/js/client-pay.js" defer></script>{/if}
-	{#if data.battlePass}<link rel="stylesheet" href="/assets/css/client-battlepass.css" />{/if}
-	{#if data.battlePass}<script src="/assets/js/client-battlepass.js" defer></script>{/if}
+	{#if data.battlePass}<link rel="stylesheet" href="/octane/client-battlepass.css" />{/if}
+	{#if data.battlePass}<script src="/octane/client-battlepass.js" defer></script>{/if}
 	<script src="/octane/game.js" defer></script>
 	<script src="/assets/js/atom.js" defer></script>
 </svelte:head>
