@@ -10,7 +10,7 @@
 	const t = useTranslator();
 	const home = (username: string) => `/home/${encodeURIComponent(username)}`;
 	const head = (look: string) => `${data.site.avatarImager}${look}&headonly=1&direction=2&head_direction=2`;
-	const medal = ['bg-[#eeb425]', 'bg-gray-400', 'bg-amber-700', 'bg-gray-300', 'bg-gray-300'];
+	const medal = ['bg-[var(--atom-accent,#eeb425)]', 'bg-gray-400', 'bg-amber-700', 'bg-gray-300', 'bg-gray-300'];
 </script>
 
 <svelte:head><title>{t()('Community')} - {data.site.hotelName}</title></svelte:head>
@@ -19,7 +19,7 @@
 	<ContentCard icon="duo-chat-icon" title={t()('Community')} subtitle={t()('Find new friends')}>
 		<form method="GET" class="flex gap-2" role="search">
 			<input name="q" value={data.query} minlength="2" maxlength="50" placeholder={t()('Search')} aria-label={t()('Search')} class="w-full rounded border-4 border-gray-200 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200" />
-			<button class="rounded bg-[#eeb425] px-4 font-semibold text-white">{t()('Search')}</button>
+			<button class="rounded bg-[var(--atom-accent,#eeb425)] px-4 font-semibold text-white">{t()('Search')}</button>
 			{#if data.search}<a href="/community" class="self-center text-sm text-gray-500 hover:underline">{t()('Clear')}</a>{/if}
 		</form>
 
@@ -72,7 +72,7 @@
 				<p class="dark:text-gray-400">{t()('There is currently no articles')}</p>
 			{/each}
 		</div>
-		<a href="/community/articles" class="self-end text-sm font-semibold text-[#d49f1c] hover:underline">{t()('More news')} &rarr;</a>
+		<a href="/community/articles" class="self-end text-sm font-semibold text-[var(--atom-accent-dark,#d49f1c)] hover:underline">{t()('More news')} &rarr;</a>
 	</ContentCard>
 
 	<ContentCard icon="hotel-icon" title={t()('Rooms')} subtitle={t()('Go to this room')}>
@@ -84,7 +84,7 @@
 						<span class="block truncate font-semibold dark:text-gray-200">{room.name}</span>
 						<span class="block truncate text-xs text-gray-500">{room.description || room.owner}</span>
 					</span>
-					{#if data.user}<a href={`/game/nitro?room=${room.id}`} class="shrink-0 rounded bg-[#eeb425] px-3 py-1 text-sm font-semibold text-white hover:bg-[#d49f1c]">{t()('Go to this room')}</a>{/if}
+					{#if data.user}<a href={`/game/nitro?room=${room.id}`} class="shrink-0 rounded bg-[var(--atom-accent,#eeb425)] px-3 py-1 text-sm font-semibold text-white hover:bg-[var(--atom-accent-dark,#d49f1c)]">{t()('Go to this room')}</a>{/if}
 				</li>
 			{:else}
 				<li class="py-2 text-sm text-gray-500">{t()('There are no rooms with visitors right now.')}</li>
@@ -101,7 +101,7 @@
 				{#each data.events as event (event.id)}
 					<li>
 						<a href={`/community/events?month=${event.startsAt.slice(0, 7)}#event-${event.id}`} class="flex items-center gap-3 dark:text-gray-200">
-							<span class="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded bg-[#eeb425] leading-none text-gray-900"><b>{formatDate(event.startsAt, data.locale, { day: 'numeric' })}</b><small class="text-[10px] uppercase">{formatDate(event.startsAt, data.locale, { month: 'short' })}</small></span>
+							<span class="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded bg-[var(--atom-accent,#eeb425)] leading-none text-gray-900"><b>{formatDate(event.startsAt, data.locale, { day: 'numeric' })}</b><small class="text-[10px] uppercase">{formatDate(event.startsAt, data.locale, { month: 'short' })}</small></span>
 							<span class="min-w-0"><strong class="block truncate">{event.title}</strong><small class="text-gray-500">{formatClock(event.startsAt, data.locale)}{#if event.host}{' · '}{event.host}{/if}</small></span>
 						</a>
 					</li>
@@ -109,7 +109,7 @@
 					<li class="text-sm text-gray-500">{t()('No events planned yet.')}</li>
 				{/each}
 			</ul>
-			<a href="/community/events" class="self-end text-sm font-semibold text-[#d49f1c] hover:underline">{t()('Event calendar')} &rarr;</a>
+			<a href="/community/events" class="self-end text-sm font-semibold text-[var(--atom-accent-dark,#d49f1c)] hover:underline">{t()('Event calendar')} &rarr;</a>
 		</ContentCard>
 	{/if}
 
@@ -139,18 +139,18 @@
 				</li>
 			{/each}
 		</ol>
-		<a href="/leaderboard" class="self-end text-sm font-semibold text-[#d49f1c] hover:underline">{t()('Leaderboards')} &rarr;</a>
+		<a href="/leaderboard" class="self-end text-sm font-semibold text-[var(--atom-accent-dark,#d49f1c)] hover:underline">{t()('Leaderboards')} &rarr;</a>
 	</ContentCard>
 
 	<ContentCard icon="chat-icon" title={t()('Popular tags')} subtitle={t()('Search for a tag to find users with the same interests.')}>
 		<div class="flex flex-wrap gap-2">
 			{#each data.tags as tag (tag.tag)}
-				<a href={`/community/tags?tag=${encodeURIComponent(tag.tag)}`} class="rounded-full bg-gray-100 px-3 py-1 text-sm hover:bg-[#eeb425] hover:text-white dark:bg-gray-700 dark:text-gray-200">{tag.tag} <span class="text-xs opacity-60">{tag.count}</span></a>
+				<a href={`/community/tags?tag=${encodeURIComponent(tag.tag)}`} class="rounded-full bg-gray-100 px-3 py-1 text-sm hover:bg-[var(--atom-accent,#eeb425)] hover:text-white dark:bg-gray-700 dark:text-gray-200">{tag.tag} <span class="text-xs opacity-60">{tag.count}</span></a>
 			{:else}
 				<p class="text-sm text-gray-500">{t()('Nobody has added a tag yet.')}</p>
 			{/each}
 		</div>
-		<a href="/community/tags" class="self-end text-sm font-semibold text-[#d49f1c] hover:underline">{t()('View more tags')} &rarr;</a>
+		<a href="/community/tags" class="self-end text-sm font-semibold text-[var(--atom-accent-dark,#d49f1c)] hover:underline">{t()('View more tags')} &rarr;</a>
 	</ContentCard>
 
 	{#if data.user}

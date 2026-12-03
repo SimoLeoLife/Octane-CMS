@@ -30,13 +30,13 @@
 	{/each}
 
 	<ContentCard icon="rules-icon" title={t()('Rules')} subtitle={t()('Please follow these rules, so everyone can have a good time.')}>
-		<a href="/help-center/rules" class="font-semibold text-[#d49f1c] hover:underline">{t()('Read the rules')} &raquo;</a>
+		<a href="/help-center/rules" class="font-semibold text-[var(--atom-accent-dark,#d49f1c)] hover:underline">{t()('Read the rules')} &raquo;</a>
 	</ContentCard>
 </div>
 
 <div class="col-span-12 space-y-4 md:col-span-4">
 	<ContentCard icon="chat-icon" title={t()('My tickets')} subtitle={t()('Ask the staff for help')}>
-		<a href="/help-center/tickets/create" class="block rounded bg-[#eeb425] px-4 py-2 text-center font-semibold text-white hover:bg-[#d49f1c]">{t()('Create a ticket')}</a>
+		<a href="/help-center/tickets/create" class="block rounded bg-[var(--atom-accent,#eeb425)] px-4 py-2 text-center font-semibold text-white hover:bg-[var(--atom-accent-dark,#d49f1c)]">{t()('Create a ticket')}</a>
 		<ul class="flex flex-col gap-2">
 			{#each data.mine as ticket (ticket.id)}
 				<li><a href={`/help-center/tickets/${ticket.id}`} class="flex items-center gap-2 rounded bg-gray-50 p-2 hover:bg-gray-100 dark:bg-gray-900 dark:text-gray-200">

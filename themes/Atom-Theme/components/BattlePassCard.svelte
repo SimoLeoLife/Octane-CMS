@@ -69,7 +69,8 @@
 		font-weight: 900;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
-		color: var(--bpc-accent) !important;
+		/* Gold whatever the season's accent: a dark accent would vanish on the blue. */
+		color: #ffd84d !important;
 	}
 	.bpc-dot {
 		display: grid;

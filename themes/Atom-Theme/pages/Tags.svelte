@@ -24,7 +24,7 @@
 	<ContentCard icon="chat-icon" title={t()('Search tags')} subtitle={t()('Search for a tag to find users with the same interests.')}>
 		<form method="GET" class="flex gap-2" role="search">
 			<input name="tag" value={data.searched} maxlength="25" placeholder={t()('Tag')} aria-label={t()('Tag')} class="w-full rounded border-4 border-gray-200 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200" />
-			<button class="rounded bg-[#eeb425] px-4 font-semibold text-white">{t()('Search')}</button>
+			<button class="rounded bg-[var(--atom-accent,#eeb425)] px-4 font-semibold text-white">{t()('Search')}</button>
 		</form>
 
 		{#if data.found}
@@ -32,7 +32,7 @@
 				<p class="text-sm text-gray-500">{t()(':count results for ":search"', { count: data.found.total, search: data.found.tag })}</p>
 				<div class="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3">
 					{#each data.found.users as user (user.username)}
-						<a href={home(user.username)} class="flex items-center gap-2 rounded border border-gray-200 p-2 hover:border-[#eeb425] dark:border-gray-700">
+						<a href={home(user.username)} class="flex items-center gap-2 rounded border border-gray-200 p-2 hover:border-[var(--atom-accent,#eeb425)] dark:border-gray-700">
 							<img src={`${data.site.avatarImager}${user.look}&headonly=1&direction=2&head_direction=2`} alt="" class="h-10 w-10 object-none" loading="lazy" />
 							<span class="min-w-0">
 								<span class="flex items-center gap-1 font-semibold dark:text-gray-200"><span class={['h-2 w-2 rounded-full', user.online ? 'bg-green-500' : 'bg-gray-400']}></span>{user.username}</span>
@@ -86,7 +86,7 @@
 		<ContentCard icon="friends-icon" title={t()('My tags')} subtitle={t()('You can have a maximum of :max tags.', { max: data.max })}>
 			<div class="flex flex-wrap gap-2">
 				{#each data.mine as tag (tag)}
-					<form method="POST" action="?/remove" use:enhance class="flex items-center gap-1 rounded-full bg-[#eeb425] py-1 pr-1 pl-3 text-sm text-white">
+					<form method="POST" action="?/remove" use:enhance class="flex items-center gap-1 rounded-full bg-[var(--atom-accent,#eeb425)] py-1 pr-1 pl-3 text-sm text-white">
 						<a href={`/community/tags?tag=${encodeURIComponent(tag)}`} class="hover:underline">{tag}</a>
 						<input type="hidden" name="tag" value={tag} />
 						<button class="flex h-5 w-5 items-center justify-center rounded-full bg-white/30 leading-none hover:bg-white/50" aria-label={`${t()('Remove')} ${tag}`}>&times;</button>
@@ -108,7 +108,7 @@
 	<ContentCard icon="chat-icon" title={t()('Popular tags')} subtitle={t()('Find new friends')}>
 		<div class="flex flex-wrap gap-2">
 			{#each data.popular as tag (tag.tag)}
-				<a href={`/community/tags?tag=${encodeURIComponent(tag.tag)}`} class={['rounded-full px-3 py-1 text-sm hover:bg-[#eeb425] hover:text-white', data.found?.tag === tag.tag ? 'bg-[#eeb425] text-white' : 'bg-gray-100 dark:bg-gray-700 dark:text-gray-200']}>{tag.tag} <span class="text-xs opacity-60">{tag.count}</span></a>
+				<a href={`/community/tags?tag=${encodeURIComponent(tag.tag)}`} class={['rounded-full px-3 py-1 text-sm hover:bg-[var(--atom-accent,#eeb425)] hover:text-white', data.found?.tag === tag.tag ? 'bg-[var(--atom-accent,#eeb425)] text-white' : 'bg-gray-100 dark:bg-gray-700 dark:text-gray-200']}>{tag.tag} <span class="text-xs opacity-60">{tag.count}</span></a>
 			{:else}
 				<p class="text-sm text-gray-500">{t()('Nobody has added a tag yet.')}</p>
 			{/each}

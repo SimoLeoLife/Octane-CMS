@@ -50,7 +50,10 @@
 	const events = $derived(eventsOn(data.themeSettings));
 	const battlePass = $derived(battlePassOn(data.themeSettings));
 	const achievements = $derived(achievementsOn(data.themeSettings));
-	const header = $derived(look.header_image || data.site.header);
+	/** Today's site design for this visitor (housekeeping: Themes → Designs): its picture is the header, its logo the logo. */
+	const design = $derived(data.design);
+	const header = $derived(design?.background || look.header_image || data.site.header);
+	const logo = $derived(design?.logo || data.site.logo);
 
 	const languageHref = (code: string) => {
 		const url = new URL(page.url.href);
@@ -63,7 +66,14 @@
 	<title>{data.site.hotelName}</title>
 </svelte:head>
 
-<div id="app" class="bg-gray-100 dark:bg-gray-900">
+<div
+	id="app"
+	class={['bg-gray-100 dark:bg-gray-900', design && 'atom-design', design?.background && 'atom-design-bg']}
+	style:--atom-accent={design?.accent}
+	style:--atom-accent-dark={design ? `color-mix(in srgb, ${design.accent} 82%, black)` : undefined}
+	style:--atom-design-bg={design?.background ? `url(${JSON.stringify(design.background)})` : undefined}
+	data-design={design?.slug}
+>
 	{#if data.user && data.wallet}
 		<div class="min-h-[60px] max-w-7xl px-4 md:mx-auto md:flex md:items-center md:justify-between">
 			<div class="flex gap-x-6">
@@ -87,14 +97,14 @@
 		</div>
 	{/if}
 
-	<div class="header-bg relative flex h-52 w-full items-center justify-center" style:background={header ? `url(${JSON.stringify(header)})` : undefined}>
+	<div class="header-bg relative flex h-52 w-full items-center justify-center" style:background={design?.background ? `url(${JSON.stringify(design.background)}) center / cover no-repeat` : header ? `url(${JSON.stringify(header)})` : undefined}>
 		<div class="absolute h-full w-full bg-black/50"></div>
 
 		{#if data.user}
 			<div class="relative flex h-full w-full max-w-7xl items-center justify-center pr-10 md:justify-between">
 				<div class="flex items-center gap-x-4">
 					<a href="/user/me" class="ml-7">
-						{#if data.site.logo}<img class="drop-shadow transition duration-300 ease-in-out hover:scale-105" src={data.site.logo} alt={t('Hotel logo')} />{/if}
+						{#if logo}<img class="drop-shadow transition duration-300 ease-in-out hover:scale-105" src={logo} alt={t('Hotel logo')} />{/if}
 					</a>
 					<div class="relative hidden h-[50px] items-center rounded-md bg-white px-4 md:flex dark:bg-gray-900 dark:text-white">
 						<div class="absolute -left-1 h-6 w-6 rotate-45 bg-white dark:bg-gray-900"></div>
@@ -146,7 +156,7 @@
 						{#if data.logoGenerator}<NavLink href="/housekeeping/logo">{t('Logo generator')}</NavLink>{/if}
 					</Dropdown>
 				{:else}
-					<a href="/" class={['nav-item dark:text-gray-200', path === '/' && 'md:border-b-4! md:border-b-[#eeb425]!']}>
+					<a href="/" class={['nav-item dark:text-gray-200', path === '/' && 'md:border-b-4! md:border-b-[var(--atom-accent,#eeb425)]!']}>
 						<i class="navigation-icon home mr-1 hidden lg:inline-flex"></i>{t('Home')}
 					</a>
 				{/if}
@@ -168,17 +178,17 @@
 						{#if changelog}<NavLink href="/changelog">{t('Changelog')}</NavLink>{/if}
 					</Dropdown>
 					{#if battlePass}
-						<a href="/battle-pass" class={['nav-item dark:text-gray-200', path.startsWith('/battle-pass') && 'md:border-b-4! md:border-b-[#eeb425]!']}>
+						<a href="/battle-pass" class={['nav-item dark:text-gray-200', path.startsWith('/battle-pass') && 'md:border-b-4! md:border-b-[var(--atom-accent,#eeb425)]!']}>
 							<span class="mr-1 hidden lg:inline-flex" aria-hidden="true">🎟️</span>{t('Battle pass')}
 						</a>
 					{/if}
-					<a href="/leaderboard" class={['nav-item dark:text-gray-200', path.startsWith('/leaderboard') && 'md:border-b-4! md:border-b-[#eeb425]!']}>
+					<a href="/leaderboard" class={['nav-item dark:text-gray-200', path.startsWith('/leaderboard') && 'md:border-b-4! md:border-b-[var(--atom-accent,#eeb425)]!']}>
 						<i class="navigation-icon leaderboards mr-1 hidden lg:inline-flex"></i>{t('Leaderboards')}
 					</a>
-					<a href="/values" class={['nav-item dark:text-gray-200', path.startsWith('/values') && 'md:border-b-4! md:border-b-[#eeb425]!']}>
+					<a href="/values" class={['nav-item dark:text-gray-200', path.startsWith('/values') && 'md:border-b-4! md:border-b-[var(--atom-accent,#eeb425)]!']}>
 						<i class="navigation-icon leaderboards mr-1 hidden lg:inline-flex"></i>{t('Rare values')}
 					</a>
-					<a href="/shop" class={['nav-item dark:text-gray-200', path.startsWith('/shop') && 'md:border-b-4! md:border-b-[#eeb425]!']}>
+					<a href="/shop" class={['nav-item dark:text-gray-200', path.startsWith('/shop') && 'md:border-b-4! md:border-b-[var(--atom-accent,#eeb425)]!']}>
 						<i class="navigation-icon shop mr-1 hidden lg:inline-flex"></i>{t('Shop')}
 					</a>
 				{/if}

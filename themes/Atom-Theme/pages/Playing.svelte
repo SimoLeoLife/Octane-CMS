@@ -29,7 +29,7 @@
 		{:else if 'ol' in block}
 			<ol class="list-decimal pl-6">{#each block.ol as line (line)}<li><InlineText text={tr(line)} /></li>{/each}</ol>
 		{:else if 'quote' in block}
-			<div class="my-3 border-l-4 border-[#eeb425] pl-3">{@render blocks(block.quote)}</div>
+			<div class="my-3 border-l-4 border-[var(--atom-accent,#eeb425)] pl-3">{@render blocks(block.quote)}</div>
 		{/if}
 	{/each}
 {/snippet}

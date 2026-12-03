@@ -1,6 +1,6 @@
 import { themeName } from '#lib/theme.ts';
 import { db } from './database';
-import { memo } from './memo';
+import { forget, memo } from './memo';
 
 /** A site design (housekeeping: Themes → Designs) as a theme gets it. */
 export interface SiteDesign {
@@ -54,6 +54,12 @@ export const isLive = (
 	return inWindow(today, design.starts_on, design.ends_on);
 };
 
+/** The theme value of a design every theme wears (housekeeping: Themes → Designs → All themes). */
+export const ALL_THEMES = '*';
+
+/** After a design is saved or removed: the site shows the change at once instead of within a minute. */
+export const forgetActiveDesign = (): void => forget('site-design:');
+
 export const COLOR = /^#[0-9a-fA-F]{6}$/;
 export const IMAGE = /^(https?:\/\/|\/)[^\s"'<>()\\]*$/;
 
@@ -67,11 +73,13 @@ export const activeDesign = (now = new Date(), theme = themeName): Promise<SiteD
 			.selectFrom('octane_cms_theme_designs')
 			.selectAll()
 			.where('enabled', '=', 1)
-			.where('theme', '=', theme)
+			// The theme's own designs and those for every theme (ALL_THEMES); on equal priority the theme's own wins.
+			.where('theme', 'in', [theme, ALL_THEMES])
 			.orderBy('priority', 'desc')
 			.orderBy('id', 'desc')
 			.execute()
 			.catch(() => []);
+		rows.sort((a, b) => b.priority - a.priority || Number(a.theme === ALL_THEMES) - Number(b.theme === ALL_THEMES) || b.id - a.id);
 		const row = rows.find((design) => isLive(design, now) && [design.accent, design.secondary, design.surface, design.surface_raised, design.surface_deep].every((colour) => COLOR.test(colour)));
 		if (!row) return null;
 		return {

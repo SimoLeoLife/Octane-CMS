@@ -151,7 +151,7 @@ const columns = (values: DesignInput) => ({
 });
 
 /**
- * Saves a design of `theme` (new when id is null) and returns its id; a key another design has fails with 'taken'.
+ * Saves a design for `theme` (* = every theme; moved there when it was another), new when id is null, and returns its id; a key another design has fails with 'taken'.
  * Switching it on, or changing when it applies, publishes it anew: players who said no are asked again.
  */
 export const saveDesign = async (id: number | null, values: DesignInput, theme: string): Promise<number | 'taken'> => {
@@ -180,7 +180,7 @@ export const saveDesign = async (id: number | null, values: DesignInput, theme: 
 
 	await db()
 		.updateTable('octane_cms_theme_designs')
-		.set({ ...next, ...(republished ? { offer_key: randomUUID() } : {}) })
+		.set({ ...next, theme, ...(republished ? { offer_key: randomUUID() } : {}) })
 		.where('id', '=', id)
 		.execute();
 	return id;
