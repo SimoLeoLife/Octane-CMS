@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { dirname, posix, resolve } from 'node:path';
 import { loadEnv, type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
-import { activeTheme, themeResolver } from './tools/theme.ts';
+import { activeTheme, themeResolver, themeStatic } from './tools/theme.ts';
 
 /**
  * The avatar imager's worker thread as a file of its own in the server build (server/imager-worker.js), and its
@@ -46,7 +46,7 @@ export default defineConfig(({ mode }) => {
 	const theme = activeTheme(root, process.env.THEME ?? loadEnv(mode, root, '').THEME);
 
 	return {
-		plugins: [imagerWorker(root), themeResolver(root, theme), tailwindcss(), sveltekit({ adapter: adapter({ out: 'build' }), csrf: { trustedOrigins: ['https://appleid.apple.com'] } })],
+		plugins: [imagerWorker(root), themeStatic(root), themeResolver(root, theme), tailwindcss(), sveltekit({ adapter: adapter({ out: 'build' }), csrf: { trustedOrigins: ['https://appleid.apple.com'] } })],
 		define: { __OCTANE_CMS_THEME__: JSON.stringify(theme) },
 		test: {
 			include: ['src/**/*.test.ts', 'tools/**/*.test.ts'],

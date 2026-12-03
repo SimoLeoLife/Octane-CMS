@@ -5,7 +5,7 @@
 	import Modal from '#theme/components/Modal.svelte';
 	import NavLink from '#theme/components/NavLink.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
-	import type { LayoutData } from '#lib/theme.ts';
+	import { changelogOn, type LayoutData } from '#lib/theme.ts';
 	import type { Snippet } from 'svelte';
 
 	/** The frame around every page: top bar, header, navigation, footer. */
@@ -45,6 +45,8 @@
 
 	/** This theme's settings (housekeeping: Theme settings); the header image falls back to the cms_header setting. */
 	const look = $derived(data.themeSettings['Atom-Theme'] ?? {});
+	/** The theme in use (simple-theme draws this menu too) has the changelog on. */
+	const changelog = $derived(changelogOn(data.themeSettings));
 	const header = $derived(look.header_image || data.site.header);
 
 	const languageHref = (code: string) => {
@@ -158,6 +160,7 @@
 						<NavLink href="/community/team-applications">{t('Team applications')}</NavLink>
 						<NavLink href="/community/staff-applications">{t('Staff applications')}</NavLink>
 						<NavLink href="/community/photos">{t('Photos')}</NavLink>
+						{#if changelog}<NavLink href="/changelog">{t('Changelog')}</NavLink>{/if}
 					</Dropdown>
 					<a href="/leaderboard" class={['nav-item dark:text-gray-200', path.startsWith('/leaderboard') && 'md:border-b-4! md:border-b-[#eeb425]!']}>
 						<i class="navigation-icon leaderboards mr-1 hidden lg:inline-flex"></i>{t('Leaderboards')}

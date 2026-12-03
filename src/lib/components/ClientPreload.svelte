@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { isPrivateHost } from '#lib/privateHost.ts';
 
 	/**
 	 * Fetches the game client's code and gamedata in the background while a player is on the website, so entering the
@@ -10,6 +11,15 @@
 	let { preload }: { preload: { version: string; origins: string[]; files: string[]; data: string[] } | null } = $props();
 
 	const STORAGE_KEY = 'octane-client-prefetch';
+
+	/** Whether an address may be fetched from this page: always on a private site itself, else only public hosts. */
+	const allowed = (href: string): boolean => {
+		try {
+			return isPrivateHost(location.hostname) || !isPrivateHost(new URL(href, location.href).hostname);
+		} catch {
+			return false;
+		}
+	};
 	const DAY_MS = 24 * 60 * 60 * 1000;
 
 	const slowOrSaving = (): boolean => {
@@ -35,6 +45,7 @@
 	};
 
 	const add = (rel: string, href: string, as?: 'script' | 'fetch') => {
+		if (!allowed(href)) return;
 		if (document.head.querySelector(`link[rel="${rel}"][href="${CSS.escape(href)}"]`)) return;
 		const link = document.createElement('link');
 		link.rel = rel;

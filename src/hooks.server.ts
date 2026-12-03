@@ -12,6 +12,7 @@ import { env } from '#lib/server/env.ts';
 import { clientIp } from '#lib/server/auth/login.ts';
 import { hit, ipBucket } from '#lib/server/ratelimit.ts';
 import { avatarImageResponse } from '#lib/server/imager/response.ts';
+import { isPrivateHost } from '#lib/privateHost.ts';
 
 
 /** Says at startup when an image folder is wrong, instead of every image quietly 404ing. */
@@ -62,6 +63,7 @@ const publicFile = (file: Response): Response => {
 };
 
 let proxyWarned = false;
+let originWarned = false;
 let loopbackWarned = false;
 
 /** The address as SvelteKit matches routes (decodeURI, %25 kept), or null for an address it cannot decode. */
@@ -88,6 +90,13 @@ export const handle: Handle = async ({ event, resolve }) => {
 	if (!proxyWarned && !process.env.ADDRESS_HEADER && event.request.headers.has('x-forwarded-for')) {
 		proxyWarned = true;
 		console.warn('[octane-cms] Requests come through a proxy but ADDRESS_HEADER is not set: every visitor looks like the proxy. Set ADDRESS_HEADER=X-Forwarded-For and XFF_DEPTH=1 (one proxy) in .env.');
+	}
+
+	// ORIGIN (the site's own address, used for links, the client preload and e-mails) still on a local address while
+	// visitors reach the site on a public one: their browsers would be sent to this computer or the local network.
+	if (!originWarned && isPrivateHost(new URL(env.origin).hostname) && !isPrivateHost(event.url.hostname)) {
+		originWarned = true;
+		console.warn(`[octane-cms] ORIGIN is ${env.origin}, but visitors reach the site as ${event.url.origin}. Set ORIGIN=${event.url.protocol === 'http:' ? 'https:' : event.url.protocol}//${event.url.host} in .env (the address players type), then restart.`);
 	}
 
 	// An address that cannot be read (ADDRESS_HEADER set but the header missing: someone reaching Node directly) is
