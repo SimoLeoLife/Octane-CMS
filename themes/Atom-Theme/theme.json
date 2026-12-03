@@ -36,7 +36,7 @@
 			"key": "events",
 			"label": "Event calendar",
 			"type": "toggle",
-			"default": "0",
+			"default": "1",
 			"help": "The /community/events page: the hotel's events (housekeeping: Community → Events) and the campaign calendar running in the game. Off: the page is not there and its menu link is hidden."
 		}
 	]

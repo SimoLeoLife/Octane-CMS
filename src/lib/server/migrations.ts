@@ -704,6 +704,15 @@ export const MIGRATIONS: Migration[] = [
 		up: async (db) => {
 			await sql`UPDATE website_settings SET \`comment\` = 'How dates look: locale (the visitor''s language) or a pattern like DD-MM-YYYY, MM/DD/YYYY, YYYY-MM-DD, DD MONTH YYYY, MON DD, YYYY (MONTH and MON: the month''s name)' WHERE \`key\` = 'date_format'`.execute(db);
 		}
+	},
+	{
+		id: 40,
+		name: 'event calendar on for every theme',
+		up: async (db) => {
+			// The event calendar is now on by default in every theme. Saving Theme settings stored the switch as off
+			// even when nobody touched it (it was off by default then): those stored values go, so the default applies.
+			await run(db, "DELETE FROM website_settings WHERE `key` LIKE 'theme:%:events' AND `value` = '0'");
+		}
 	}
 ];
 
