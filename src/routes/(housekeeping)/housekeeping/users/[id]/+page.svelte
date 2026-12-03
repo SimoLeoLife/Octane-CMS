@@ -10,7 +10,7 @@
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 	const t = useTranslator();
 	const player = $derived(data.player);
-	const when = (seconds: number) => (seconds > 0 ? new Date(seconds * 1000).toLocaleString(data.locale) : '–');
+	const when = (seconds: number) => (seconds > 0 ? new Date(seconds * 1000).toLocaleString(data.locale, { hourCycle: 'h23' }) : '–');
 	const keep = () => async ({ update }: { update: (options?: { reset?: boolean }) => Promise<void> }) => update({ reset: false });
 </script>
 

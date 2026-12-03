@@ -15,7 +15,8 @@ export const formatNumber = (locale: string, value: number): string => new Intl.
 export const formatDate = (locale: string, value: string | number | Date | null | undefined, options: Intl.DateTimeFormatOptions = { day: '2-digit', month: '2-digit', year: 'numeric' }): string => {
 	if (value === null || value === undefined || value === '') return '';
 	const date = value instanceof Date ? value : new Date(typeof value === 'number' && value < 1e11 ? value * 1000 : value);
-	return Number.isNaN(date.getTime()) ? '' : new Intl.DateTimeFormat(locale, options).format(date);
+	// Times always on the 24-hour clock.
+	return Number.isNaN(date.getTime()) ? '' : new Intl.DateTimeFormat(locale, { hourCycle: 'h23', ...options }).format(date);
 };
 
 /** "3 minutes ago", "yesterday", ... in the visitor's language. Seconds or milliseconds or a date string. */

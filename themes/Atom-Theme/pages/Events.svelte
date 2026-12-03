@@ -12,7 +12,7 @@
 	const translate = useTranslator();
 	const t = $derived(translate());
 
-	const date = (iso: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(data.locale, options).format(new Date(iso));
+	const date = (iso: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(data.locale, { hourCycle: 'h23', ...options }).format(new Date(iso));
 	const time = (iso: string) => date(iso, { hour: '2-digit', minute: '2-digit' });
 	const monthTitle = $derived(new Intl.DateTimeFormat(data.locale, { month: 'long', year: 'numeric' }).format(new Date(data.month.year, data.month.month - 1, 1)));
 </script>

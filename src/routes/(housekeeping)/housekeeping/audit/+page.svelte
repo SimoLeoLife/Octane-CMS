@@ -21,7 +21,7 @@
 				<tbody>
 					{#each data.entries as entry (entry.id)}
 						<tr>
-							<td class="hk-top whitespace-nowrap">{new Date(entry.created_at).toLocaleString(data.locale)}</td>
+							<td class="hk-top whitespace-nowrap">{new Date(entry.created_at).toLocaleString(data.locale, { hourCycle: 'h23' })}</td>
 							<td class="hk-top font-semibold">{entry.username}</td>
 							<td class="hk-top"><span class="hk-badge hk-badge-blue hk-mono">{entry.action}</span></td>
 							<td class="hk-top">{entry.target ?? ''}</td>

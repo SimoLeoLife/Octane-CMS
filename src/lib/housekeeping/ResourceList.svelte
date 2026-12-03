@@ -28,7 +28,7 @@
 		if (value === null || value === undefined || value === '') return '-';
 		if (column.type === 'checkbox') return value === 1 || value === true ? '✔' : '–';
 		if (column.options) return column.options.find((option) => option.value === String(value))?.label ?? String(value);
-		if (column.type === 'datetime') return new Date(String(value)).toLocaleString(data.locale);
+		if (column.type === 'datetime') return new Date(String(value)).toLocaleString(data.locale, { hourCycle: 'h23' });
 		return String(value).length > 80 ? `${String(value).slice(0, 80)}...` : String(value);
 	};
 </script>

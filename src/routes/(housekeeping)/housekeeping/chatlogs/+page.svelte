@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import DateTime24 from '#lib/housekeeping/DateTime24.svelte';
 	import Empty from '#lib/housekeeping/Empty.svelte';
 	import Flash from '#lib/housekeeping/Flash.svelte';
 	import Icon from '#lib/housekeeping/Icon.svelte';
@@ -12,7 +13,7 @@
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 	const t = useTranslator();
 	let tab = $state<'room' | 'private'>('room');
-	const when = (seconds: number) => new Date(seconds * 1000).toLocaleString(data.locale);
+	const when = (seconds: number) => new Date(seconds * 1000).toLocaleString(data.locale, { hourCycle: 'h23' });
 	const privateResult = $derived(form && 'private' in form ? form.private : null);
 	$effect(() => {
 		if (form && ('private' in form || 'error' in form)) tab = 'private';
@@ -38,8 +39,8 @@
 				<label class="hk-search"><Icon name="search" /><input name="player" value={data.filter.player} placeholder={t()('Player name')} aria-label={t()('Player name')} class="hk-input" /></label>
 				<input name="room" value={data.filter.room ?? ''} inputmode="numeric" placeholder={t()('Room id')} aria-label={t()('Room id')} class="hk-input max-w-28" />
 				<input name="text" value={data.filter.text} placeholder={t()('Text')} aria-label={t()('Text')} class="hk-input max-w-40" />
-				<input type="datetime-local" name="from" value={data.filter.from} aria-label={t()('From')} class="hk-input w-auto" />
-				<input type="datetime-local" name="to" value={data.filter.to} aria-label={t()('Until')} class="hk-input w-auto" />
+				<span class="w-80"><DateTime24 name="from" value={data.filter.from} /></span>
+				<span class="w-80"><DateTime24 name="to" value={data.filter.to} /></span>
 				<button class="hk-btn hk-btn-primary">{t()('Filter')}</button>
 			</form>
 		{/snippet}

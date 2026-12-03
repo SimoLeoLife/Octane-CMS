@@ -30,7 +30,7 @@
 {#each data.rows as badge (badge.id)}
 	<form method="POST" action="?/update" use:enhance>
 		<input type="hidden" name="id" value={badge.id} />
-		<Panel title={badge.username ?? `#${badge.user_id}`} subtitle={`${badge.code} · ${badge.created_at ? new Date(badge.created_at).toLocaleString(data.locale) : ''}`}>
+		<Panel title={badge.username ?? `#${badge.user_id}`} subtitle={`${badge.code} · ${badge.created_at ? new Date(badge.created_at).toLocaleString(data.locale, { hourCycle: 'h23' }) : ''}`}>
 			{#snippet actions()}<span class={['hk-badge', badge.published ? 'hk-badge-green' : 'hk-badge-amber']}>{badge.published ? t()('Published') : t()('Waiting for staff')}</span>{/snippet}
 			<div class="flex flex-col gap-5 sm:flex-row">
 				<img src={badge.badge_url} alt="" class="badge-checkerboard h-24 w-24 shrink-0 rounded-lg [image-rendering:pixelated]" />

@@ -7,7 +7,7 @@
 
 	let { data, form }: { data: SettingsSessionLogsData; form: SettingsSessionLogsForm } = $props();
 	const t = useTranslator();
-	const when = (seconds: number) => new Date(seconds * 1000).toLocaleString(data.locale);
+	const when = (seconds: number) => new Date(seconds * 1000).toLocaleString(data.locale, { hourCycle: 'h23' });
 </script>
 
 <svelte:head><title>{t()('Session logs')} - {data.site.hotelName}</title></svelte:head>

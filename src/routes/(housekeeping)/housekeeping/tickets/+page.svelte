@@ -47,7 +47,7 @@
 								{:else if ticket.waiting}<span class="hk-badge hk-badge-amber">{t()('Waiting for staff')}</span>
 								{:else}<span class="hk-badge hk-badge-blue">{t()('Answered')}</span>{/if}
 							</td>
-							<td class="text-xs whitespace-nowrap">{ticket.createdAt ? new Date(ticket.createdAt).toLocaleString(data.locale) : ''}</td>
+							<td class="text-xs whitespace-nowrap">{ticket.createdAt ? new Date(ticket.createdAt).toLocaleString(data.locale, { hourCycle: 'h23' }) : ''}</td>
 						</tr>
 					{/each}
 				</tbody>

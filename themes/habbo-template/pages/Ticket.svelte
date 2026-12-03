@@ -9,7 +9,7 @@
 	let { data, form }: { data: TicketData; form: TicketForm } = $props();
 	const t = useTranslator();
 	const ticket = $derived(data.ticket);
-	const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString(data.locale) : '');
+	const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString(data.locale, { hourCycle: 'h23' }) : '');
 </script>
 
 <svelte:head><title>{ticket.title} - {data.site.hotelName}</title></svelte:head>

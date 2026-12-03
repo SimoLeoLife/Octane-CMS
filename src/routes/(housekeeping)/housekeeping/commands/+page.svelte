@@ -30,7 +30,7 @@
 				<tbody>
 					{#each data.rows as row (row.id)}
 						<tr>
-							<td class="whitespace-nowrap">{new Date(row.timestamp * 1000).toLocaleString(data.locale)}</td>
+							<td class="whitespace-nowrap">{new Date(row.timestamp * 1000).toLocaleString(data.locale, { hourCycle: 'h23' })}</td>
 							<td class="font-semibold">{row.username ?? '?'}</td>
 							<td><span class="hk-badge hk-badge-blue hk-mono">{row.command}</span></td>
 							<td class="hk-mono hk-muted max-w-md text-xs break-all">{row.params}</td>

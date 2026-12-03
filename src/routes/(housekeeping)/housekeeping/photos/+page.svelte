@@ -44,7 +44,7 @@
 							<strong class="truncate">{photo.username ?? '?'}</strong>
 							<span class={['hk-badge', photo.visible ? 'hk-badge-green' : '']}>{photo.visible ? t()('visible') : t()('hidden')}</span>
 						</div>
-						<p class="hk-help">{new Date(photo.timestamp * 1000).toLocaleString(data.locale)} · {t()('Room')} #{photo.room_id}</p>
+						<p class="hk-help">{new Date(photo.timestamp * 1000).toLocaleString(data.locale, { hourCycle: 'h23' })} · {t()('Room')} #{photo.room_id}</p>
 						<div class="mt-2 flex gap-2">
 							<form method="POST" action={photo.visible ? '?/hide' : '?/show'} use:enhance class="flex-1">
 								<input type="hidden" name="id" value={photo.id} />

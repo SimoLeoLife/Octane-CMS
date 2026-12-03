@@ -10,7 +10,7 @@
 	const article = $derived(data.article);
 	let picker = $state(false);
 	const shown = $derived((Object.entries(data.reactions) as [string, { count: number; users: string[]; mine: boolean }][]).filter(([, reaction]) => reaction.count > 0));
-	const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString(data.locale) : '');
+	const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString(data.locale, { hourCycle: 'h23' }) : '');
 </script>
 
 <svelte:head>

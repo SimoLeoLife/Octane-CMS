@@ -11,7 +11,7 @@
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 	const t = useTranslator();
-	const when = (seconds: number) => new Date(seconds * 1000).toLocaleString(data.locale);
+	const when = (seconds: number) => new Date(seconds * 1000).toLocaleString(data.locale, { hourCycle: 'h23' });
 </script>
 
 <PageHead title={t()('Bans')} subtitle={t()('Every ban, newest first. Ban a player from their player page.')}>

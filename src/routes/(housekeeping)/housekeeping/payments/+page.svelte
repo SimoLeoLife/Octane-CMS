@@ -36,7 +36,7 @@
 				<tbody>
 					{#each data.payments as payment (payment.id)}
 						<tr>
-							<td class="hk-top whitespace-nowrap">{new Date(payment.created_at).toLocaleString(data.locale)}</td>
+							<td class="hk-top whitespace-nowrap">{new Date(payment.created_at).toLocaleString(data.locale, { hourCycle: 'h23' })}</td>
 							<td class="hk-top font-semibold">{payment.sender_username}</td>
 							<td class="hk-top font-semibold">{payment.recipient_username}</td>
 							<td class="hk-top hk-num whitespace-nowrap">{payment.amount.toLocaleString(data.locale)} <span class="hk-muted">{payment.currency}</span></td>

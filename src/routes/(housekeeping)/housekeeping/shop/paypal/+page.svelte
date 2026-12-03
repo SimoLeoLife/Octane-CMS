@@ -40,8 +40,8 @@
 							<td class="hk-top hk-num whitespace-nowrap">{row.money}</td>
 							<td class="hk-top"><span class={['hk-badge', tone[row.status ?? ''] ?? '']}>{row.status ?? '?'}</span>{#if row.description}<p class="hk-help mt-1">{row.description}</p>{/if}</td>
 							<td class="hk-top hk-mono text-xs break-all">{row.transaction_id}{#if row.capture_id}<br /><span class="hk-muted">{row.capture_id}</span>{/if}</td>
-							<td class="hk-top text-xs whitespace-nowrap">{row.created_at ? new Date(row.created_at).toLocaleString(data.locale) : ''}</td>
-							<td class="hk-top text-xs whitespace-nowrap">{row.credited_at ? new Date(row.credited_at).toLocaleString(data.locale) : '–'}</td>
+							<td class="hk-top text-xs whitespace-nowrap">{row.created_at ? new Date(row.created_at).toLocaleString(data.locale, { hourCycle: 'h23' }) : ''}</td>
+							<td class="hk-top text-xs whitespace-nowrap">{row.credited_at ? new Date(row.credited_at).toLocaleString(data.locale, { hourCycle: 'h23' }) : '–'}</td>
 							<td class="hk-top hk-actions">
 								{#if !row.credited_at}
 									<form method="POST" action="?/reconcile" use:enhance><input type="hidden" name="order" value={row.transaction_id} /><button class="hk-btn hk-btn-sm">{t()('Check at PayPal')}</button></form>

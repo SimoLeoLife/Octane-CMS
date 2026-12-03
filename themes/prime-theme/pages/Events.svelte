@@ -15,7 +15,7 @@
 	const t = $derived(translate());
 	const hotel = $derived(data.site.hotelName);
 
-	const date = (iso: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(data.locale, options).format(new Date(iso));
+	const date = (iso: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(data.locale, { hourCycle: 'h23', ...options }).format(new Date(iso));
 	const time = (iso: string) => date(iso, { hour: '2-digit', minute: '2-digit' });
 	const dayKey = (value: Date) => `${value.getFullYear()}-${value.getMonth()}-${value.getDate()}`;
 	const monthTitle = $derived(new Intl.DateTimeFormat(data.locale, { month: 'long', year: 'numeric' }).format(new Date(data.month.year, data.month.month - 1, 1)));

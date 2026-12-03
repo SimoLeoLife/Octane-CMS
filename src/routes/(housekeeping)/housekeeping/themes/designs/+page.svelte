@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import DateTime24 from '#lib/housekeeping/DateTime24.svelte';
 	import Flash from '#lib/housekeeping/Flash.svelte';
 	import Icon from '#lib/housekeeping/Icon.svelte';
 	import PageHead from '#lib/housekeeping/PageHead.svelte';
@@ -198,12 +199,12 @@
 				<div class="hk-form-grid hk-publish__dates">
 					<label class="hk-field">
 						<span class="hk-label">{t()('Starts')}</span>
-						<input type="datetime-local" name="starts_at" bind:value={draft.starts_at} class="hk-input" />
+						<DateTime24 name="starts_at" value={draft.starts_at} invalid={!!errors.starts_at} />
 						{#if errors.starts_at}<span class="hk-error">{errors.starts_at}</span>{/if}
 					</label>
 					<label class="hk-field">
 						<span class="hk-label">{t()('Ends')}</span>
-						<input type="datetime-local" name="ends_at" bind:value={draft.ends_at} class="hk-input" />
+						<DateTime24 name="ends_at" value={draft.ends_at} invalid={!!errors.ends_at} />
 						<span class="hk-help">{t()('In the server time. Empty: it keeps running.')}</span>
 						{#if errors.ends_at}<span class="hk-error">{errors.ends_at}</span>{/if}
 					</label>

@@ -31,7 +31,7 @@
 					</div>
 				</div>
 				<p class="whitespace-pre-line text-sm">{position.description}</p>
-				{#if position.applyTo}<p class="text-xs text-gray-500">{t()('Apply before')} {new Date(position.applyTo).toLocaleString(data.locale)}</p>{/if}
+				{#if position.applyTo}<p class="text-xs text-gray-500">{t()('Apply before')} {new Date(position.applyTo).toLocaleString(data.locale, { hourCycle: 'h23' })}</p>{/if}
 				{#if position.status}
 					<p class="rounded bg-gray-100 p-2 text-center text-sm font-semibold dark:bg-gray-900">{t()('You have applied')} ({t()(position.status)})</p>
 				{:else}

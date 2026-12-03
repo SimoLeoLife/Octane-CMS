@@ -10,7 +10,7 @@
 	let picker = $state(false);
 	const shown = $derived((Object.entries(data.reactions) as [string, { count: number; users: string[]; mine: boolean }][]).filter(([, reaction]) => reaction.count > 0));
 	const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(data.locale, { year: 'numeric', month: 'short', day: 'numeric' }) : '');
-	const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString(data.locale) : '');
+	const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString(data.locale, { hourCycle: 'h23' }) : '');
 	const href = (slug: string) => `/community/article/${encodeURIComponent(slug)}`;
 	const keep = () => async ({ update }: { update: (options?: { reset?: boolean }) => Promise<void> }) => update({ reset: false });
 </script>

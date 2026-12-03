@@ -17,7 +17,8 @@ export const betaCode = (): string => `HABBO-BETA-${randomCode(4)}-${randomCode(
  * The housekeeping's simple tables, described once: one editor (list, add, edit, remove) serves them all. Each
  * field says how it is shown and checked; values are written as checked here, never as sent.
  */
-export type FieldType = 'text' | 'textarea' | 'number' | 'checkbox' | 'select' | 'color' | 'datetime';
+/** image: an address or path, or a picture uploaded with the form (stored under /storage/<resource>/). */
+export type FieldType = 'text' | 'textarea' | 'number' | 'checkbox' | 'select' | 'color' | 'datetime' | 'image';
 
 export interface Field {
 	name: string;
@@ -209,7 +210,7 @@ export const RESOURCES: Resource[] = [
 			{ name: 'category', label: 'Kind of event', type: 'select', required: true, options: async () => Object.entries(EVENT_CATEGORIES).map(([value, category]) => ({ value, label: category.label })) },
 			{ name: 'room_id', label: 'Room id', type: 'number', min: 1, max: 2_000_000_000, help: 'The room it takes place in: the site shows an "Enter room" button that opens the client there.' },
 			{ name: 'host', label: 'Host', type: 'text', max: 50, help: 'Who hosts it (a username).' },
-			{ name: 'image', label: 'Picture', type: 'text', max: 255, ...PATH_OR_URL },
+			{ name: 'image', label: 'Picture', type: 'image', max: 255, ...PATH_OR_URL },
 			{ name: 'description', label: 'Description', type: 'textarea', max: 2000 },
 			{ name: 'published', label: 'Published', type: 'checkbox', help: 'Only published events are on the website (/community/events).' }
 		]

@@ -3,6 +3,7 @@
 	import Flash from './Flash.svelte';
 	import Icon from './Icon.svelte';
 	import PageHead from './PageHead.svelte';
+	import DateTime24 from './DateTime24.svelte';
 	import Panel from './Panel.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
 
@@ -45,7 +46,7 @@
 </PageHead>
 <Flash success={data.saved && !form ? t()('Saved.') : null} error={errors.form ?? null} />
 
-<form method="POST" use:enhance={() => async ({ update }) => update({ reset: false })}>
+<form method="POST" enctype="multipart/form-data" use:enhance={() => async ({ update }) => update({ reset: false })}>
 	<Panel title={t()(data.resource.singular).replace(/^./, (c) => c.toUpperCase())}>
 		<div class="hk-form-grid hk-two max-w-4xl">
 			{#each data.fields as f (f.name)}
@@ -65,7 +66,13 @@
 								{#each f.options ?? [] as option (option.value)}<option value={option.value} selected={String(value(f.name)) === option.value}>{option.label}</option>{/each}
 							</select>
 						{:else if f.type === 'datetime'}
-							<input type="datetime-local" name={f.name} value={local(value(f.name))} class="hk-input" />
+							<DateTime24 name={f.name} value={local(value(f.name))} required={f.required} invalid={!!errors[f.name]} />
+						{:else if f.type === 'image'}
+							{@const current = String(value(f.name) ?? '')}
+							{#if current}<img src={current} alt="" class="h-24 w-fit max-w-full rounded object-cover" />{/if}
+							<input type="text" name={f.name} value={current} maxlength={f.max} placeholder="/storage/... {t()('or')} https://..." class="hk-input hk-mono" aria-invalid={errors[f.name] ? 'true' : undefined} />
+							<input type="file" name={`${f.name}__upload`} accept="image/png,image/jpeg,image/gif,image/webp" class="hk-input" aria-label={t()('Upload a picture')} />
+							<span class="hk-help">{t()('PNG, JPEG, GIF or WebP, at most 5 MB. An upload replaces the address.')}</span>
 						{:else if f.type === 'color'}
 							<input type="color" name={f.name} value={String(value(f.name) ?? '#327fa8')} class="hk-input" />
 						{:else}

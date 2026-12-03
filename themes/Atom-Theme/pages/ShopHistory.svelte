@@ -16,7 +16,7 @@
 		<ul class="divide-y divide-gray-200 dark:divide-gray-700 dark:text-gray-300">
 			{#each data.history as entry, index (index)}
 				<li class="flex flex-wrap gap-x-4 py-2">
-					<span class="text-gray-500">{entry.at ? new Date(entry.at).toLocaleString(data.locale) : ''}</span>
+					<span class="text-gray-500">{entry.at ? new Date(entry.at).toLocaleString(data.locale, { hourCycle: 'h23' }) : ''}</span>
 					<span class="flex-1">{historyLabel(t(), entry)}</span>
 					{#if entry.price}<span class="font-semibold">{entry.price}</span>{/if}
 				</li>

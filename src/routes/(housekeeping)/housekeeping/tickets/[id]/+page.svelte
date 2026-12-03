@@ -10,7 +10,7 @@
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 	const t = useTranslator();
 	const ticket = $derived(data.ticket);
-	const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString(data.locale) : '');
+	const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString(data.locale, { hourCycle: 'h23' }) : '');
 	const head = (look: string | null) => `${data.site.avatarImager}${look ?? ''}&headonly=1&direction=2&head_direction=2`;
 </script>
 

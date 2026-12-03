@@ -146,7 +146,7 @@
 						{/if}
 					</div>
 					<p class="mt-1 max-h-[100px] overflow-y-auto text-xs break-words whitespace-pre-line text-gray-700 dark:text-gray-300">{message.content}</p>
-					{#if message.createdAt}<span class="mt-1 text-[10px] text-gray-400">{new Date(message.createdAt).toLocaleString(data.locale)}</span>{/if}
+					{#if message.createdAt}<span class="mt-1 text-[10px] text-gray-400">{new Date(message.createdAt).toLocaleString(data.locale, { hourCycle: 'h23' })}</span>{/if}
 				</div>
 			</div>
 		{:else}

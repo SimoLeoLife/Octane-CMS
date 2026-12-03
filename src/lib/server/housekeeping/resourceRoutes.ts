@@ -1,5 +1,6 @@
 import { error, fail, redirect, type RequestEvent } from '@sveltejs/kit';
 import { audit } from './audit';
+import { storeImage, UploadError } from '../uploads';
 import { deleteRow, formFields, getRow, insertRow, listRows, readForm, resource, RESOURCES, updateRow, type Resource, type Values } from './resources';
 
 /** The page and form handlers behind /housekeeping/<section>/<resource>[/new|/<id>], shared by every resource. */
@@ -84,6 +85,18 @@ export const formActions = (section: Resource['section']) => ({
 	default: async (event: RequestEvent) => {
 		const item = find(event, section);
 		const form = await event.request.formData();
+		// A picture uploaded for an image field takes the place of its address.
+		for (const field of item.fields.filter((each) => each.type === 'image')) {
+			const file = form.get(`${field.name}__upload`);
+			if (!(file instanceof File) || file.size === 0) continue;
+			try {
+				form.set(field.name, `/storage/${await storeImage(file, item.key)}`);
+			} catch (problem) {
+				if (!(problem instanceof UploadError)) throw problem;
+				const submitted = Object.fromEntries(item.fields.map((each) => [each.name, each.type === 'checkbox' ? form.has(each.name) : String(form.get(each.name) ?? '')]));
+				return fail(422, { errors: { [field.name]: problem.message }, submitted });
+			}
+		}
 		const result = await readForm(item, form);
 		const submitted = Object.fromEntries(item.fields.map((field) => [field.name, field.type === 'checkbox' ? form.has(field.name) : String(form.get(field.name) ?? '')]));
 
