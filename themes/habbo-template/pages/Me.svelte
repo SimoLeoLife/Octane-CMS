@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatDate } from '#lib/datetime.ts';
 	import { enhance } from '$app/forms';
 	import PlayingBox from '#theme/components/PlayingBox.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
@@ -20,7 +21,7 @@
 
 	const href = (slug: string) => `/community/article/${encodeURIComponent(slug)}`;
 	const image = (file: string) => (file ? `url(${JSON.stringify(`/storage/${file}`)})` : undefined);
-	const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(data.locale, { year: 'numeric', month: 'short', day: 'numeric' }) : '');
+	const day = (iso: string | null) => (iso ? formatDate(new Date(iso), data.locale, { year: 'numeric', month: 'short', day: 'numeric' }) : '');
 	const head = (look: string) => `${data.site.avatarImager}${look}&headonly=1&direction=2&head_direction=2&gesture=sml`;
 	const copy = async () => {
 		try {

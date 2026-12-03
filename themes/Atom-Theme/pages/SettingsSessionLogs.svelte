@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatDateTime } from '#lib/datetime.ts';
 	import { enhance } from '$app/forms';
 	import Notice from '#theme/components/Notice.svelte';
 	import SettingsMenu from '#theme/components/SettingsMenu.svelte';
@@ -7,7 +8,7 @@
 
 	let { data, form }: { data: SettingsSessionLogsData; form: SettingsSessionLogsForm } = $props();
 	const t = useTranslator();
-	const when = (seconds: number) => new Date(seconds * 1000).toLocaleString(data.locale, { hourCycle: 'h23' });
+	const when = (seconds: number) => formatDateTime(new Date(seconds * 1000), data.locale);
 </script>
 
 <svelte:head><title>{t()('Session logs')} - {data.site.hotelName}</title></svelte:head>

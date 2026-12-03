@@ -2,6 +2,7 @@ import { clientPathAllowed } from '../client';
 import { db } from '../database';
 import { forgetSettings } from '../settings';
 import { phpRegex } from '../auth/registration';
+import { DATE_FORMATS, TIME_FORMATS } from '#lib/datetime.ts';
 
 /**
  * Checks for the settings whose value decides where tickets, RCON commands or images go: a wrong value there could
@@ -23,7 +24,16 @@ const RULES: Record<string, (value: string) => string | null> = {
 const NUMBERS = /^(start_credits|referrals_needed|referral_reward_amount|min_staff_rank|min_rank_to_see_hidden_staff|min_maintenance_login_rank|max_accounts_per_ip|hotel_home_room|max_comment_per_article|cache_timer|rcon_port)$/;
 const FLAGS = /^(maintenance_enabled|google_recaptcha_enabled|cloudflare_turnstile_enabled|force_staff_2fa|website_wordfilter_enabled|requires_beta_code|disable_registration|enable_caching|leaderboard_show_staff|maintenance_beta_access)$/;
 
+/** Settings with a fixed set of values (shown as a list to pick from): value → label. */
+const CHOICES: Record<string, Record<string, string>> = {
+	date_format: DATE_FORMATS,
+	time_format: TIME_FORMATS
+};
+
+export const choicesOf = (key: string): { value: string; label: string }[] | null => (CHOICES[key] ? Object.entries(CHOICES[key]).map(([value, label]) => ({ value, label })) : null);
+
 export const validateSetting = (key: string, value: string): string | null => {
+	if (CHOICES[key] && !(value in CHOICES[key])) return 'Choose one of the options.';
 	if (value.length > 5000) return 'At most 5000 characters.';
 	if (FLAGS.test(key) && !['0', '1'].includes(value)) return '0 (off) or 1 (on).';
 	if (NUMBERS.test(key) && !/^\d+$/.test(value)) return 'A whole number.';

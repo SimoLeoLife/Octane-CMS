@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatDateTime } from '#lib/datetime.ts';
 	import { enhance } from '$app/forms';
 	import DateTime24 from '#lib/housekeeping/DateTime24.svelte';
 	import Empty from '#lib/housekeeping/Empty.svelte';
@@ -13,7 +14,7 @@
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 	const t = useTranslator();
 	let tab = $state<'room' | 'private'>('room');
-	const when = (seconds: number) => new Date(seconds * 1000).toLocaleString(data.locale, { hourCycle: 'h23' });
+	const when = (seconds: number) => formatDateTime(new Date(seconds * 1000), data.locale);
 	const privateResult = $derived(form && 'private' in form ? form.private : null);
 	$effect(() => {
 		if (form && ('private' in form || 'error' in form)) tab = 'private';

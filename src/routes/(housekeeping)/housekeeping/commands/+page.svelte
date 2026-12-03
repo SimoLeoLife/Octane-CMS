@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatDateTime } from '#lib/datetime.ts';
 	import Empty from '#lib/housekeeping/Empty.svelte';
 	import Icon from '#lib/housekeeping/Icon.svelte';
 	import PageHead from '#lib/housekeeping/PageHead.svelte';
@@ -30,7 +31,7 @@
 				<tbody>
 					{#each data.rows as row (row.id)}
 						<tr>
-							<td class="whitespace-nowrap">{new Date(row.timestamp * 1000).toLocaleString(data.locale, { hourCycle: 'h23' })}</td>
+							<td class="whitespace-nowrap">{formatDateTime(new Date(row.timestamp * 1000), data.locale)}</td>
 							<td class="font-semibold">{row.username ?? '?'}</td>
 							<td><span class="hk-badge hk-badge-blue hk-mono">{row.command}</span></td>
 							<td class="hk-mono hk-muted max-w-md text-xs break-all">{row.params}</td>

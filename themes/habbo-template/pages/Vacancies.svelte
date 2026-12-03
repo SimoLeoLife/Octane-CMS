@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatDay } from '#lib/datetime.ts';
 	import CommunityTabs from '#theme/components/CommunityTabs.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
 	import type { VacanciesData } from '#lib/theme.ts';
@@ -44,7 +45,7 @@
 					{#if position.badge}<img src={`${data.site.badgesPath}${position.badge}.gif`} alt="" class="flex-none" />{/if}
 					<div class="min-w-0">
 						<h3 class="hb-condensed">{position.name}</h3>
-						<p>{position.kind === 'team' ? t()('Team') : t()('Staff')}{#if position.applyTo} · {t()('Until :date', { date: new Date(position.applyTo).toLocaleDateString(data.locale) })}{/if}</p>
+						<p>{position.kind === 'team' ? t()('Team') : t()('Staff')}{#if position.applyTo} · {t()('Until :date', { date: formatDay(new Date(position.applyTo), data.locale) })}{/if}</p>
 					</div>
 				</header>
 				<div class="hb-box-body hb-box-flow">

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatDateTime } from '#lib/datetime.ts';
 	import { enhance } from '$app/forms';
 	import Empty from '#lib/housekeeping/Empty.svelte';
 	import Flash from '#lib/housekeeping/Flash.svelte';
@@ -24,7 +25,7 @@
 <Flash success={form && 'success' in form ? form.success : null} error={form && 'error' in form ? form.error : null} />
 
 {#each data.applications as application (application.id)}
-	<Panel title={application.username ?? '?'} subtitle={`${application.kind === 'team' ? t()('team') : t()('rank')}: ${application.target ?? '?'} · ${application.createdAt ? new Date(application.createdAt).toLocaleString(data.locale, { hourCycle: 'h23' }) : ''}`}>
+	<Panel title={application.username ?? '?'} subtitle={`${application.kind === 'team' ? t()('team') : t()('rank')}: ${application.target ?? '?'} · ${application.createdAt ? formatDateTime(new Date(application.createdAt), data.locale) : ''}`}>
 		{#snippet actions()}<span class={['hk-badge', tone[application.status]]}>{t()(application.status)}</span>{/snippet}
 		<p class="whitespace-pre-line">{application.content}</p>
 		{#snippet footer()}

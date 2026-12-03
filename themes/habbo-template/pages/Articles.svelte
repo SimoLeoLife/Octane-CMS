@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatDate } from '#lib/datetime.ts';
 	import Pager from '#theme/components/Pager.svelte';
 	import PlayingBox from '#theme/components/PlayingBox.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
@@ -10,7 +11,7 @@
 	const hotel = $derived(data.site.hotelName);
 	const href = (slug: string) => `/community/article/${encodeURIComponent(slug)}`;
 	const image = (file: string) => (file ? `url(${JSON.stringify(`/storage/${file}`)})` : undefined);
-	const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(data.locale, { year: 'numeric', month: 'short', day: 'numeric' }) : '');
+	const day = (iso: string | null) => (iso ? formatDate(new Date(iso), data.locale, { year: 'numeric', month: 'short', day: 'numeric' }) : '');
 </script>
 
 <svelte:head><title>{data.tag ? data.tag.name : t()('News')} - {hotel}</title></svelte:head>

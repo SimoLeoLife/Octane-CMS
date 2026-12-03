@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatClock, intlOptions } from '#lib/datetime.ts';
 	import { useTranslator } from '#lib/i18n.ts';
 	import { eventCategory } from '#lib/events.ts';
 	import type { EventsData } from '#lib/theme.ts';
@@ -15,8 +16,9 @@
 	const t = $derived(translate());
 	const hotel = $derived(data.site.hotelName);
 
-	const date = (iso: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(data.locale, { hourCycle: 'h23', ...options }).format(new Date(iso));
-	const time = (iso: string) => date(iso, { hour: '2-digit', minute: '2-digit' });
+	// Written-out dates in the visitor's language; times in the hotel's time format (Website settings).
+	const date = (iso: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(data.locale, intlOptions(options)).format(new Date(iso));
+	const time = (iso: string) => formatClock(iso, data.locale);
 	const dayKey = (value: Date) => `${value.getFullYear()}-${value.getMonth()}-${value.getDate()}`;
 	const monthTitle = $derived(new Intl.DateTimeFormat(data.locale, { month: 'long', year: 'numeric' }).format(new Date(data.month.year, data.month.month - 1, 1)));
 
@@ -107,7 +109,7 @@
 							</div>
 							<h3>{event.title}</h3>
 							<p class="hp-events__when">
-								{date(event.startsAt, { weekday: 'long', day: 'numeric', month: 'long' })} · {time(event.startsAt)}{#if event.endsAt} – {time(event.endsAt)}{/if}
+								{date(event.startsAt, { weekday: 'long', day: 'numeric', month: 'long' })} · {time(event.startsAt)}{#if event.endsAt}{' – '}{time(event.endsAt)}{/if}
 								{#if event.host} · {t('Hosted by :name', { name: event.host })}{/if}
 							</p>
 							{#if event.description}<p>{event.description}</p>{/if}

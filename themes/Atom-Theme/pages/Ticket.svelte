@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatDateTime } from '#lib/datetime.ts';
 	import { enhance } from '$app/forms';
 	import PrimaryButton from '#theme/components/form/PrimaryButton.svelte';
 	import Notice from '#theme/components/Notice.svelte';
@@ -8,7 +9,7 @@
 	let { data, form }: { data: TicketData; form: TicketForm } = $props();
 	const t = useTranslator();
 	const ticket = $derived(data.ticket);
-	const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString(data.locale, { hourCycle: 'h23' }) : '');
+	const when = (iso: string | null) => (iso ? formatDateTime(new Date(iso), data.locale) : '');
 </script>
 
 <svelte:head><title>{ticket.title} - {data.site.hotelName}</title></svelte:head>

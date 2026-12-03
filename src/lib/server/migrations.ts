@@ -688,6 +688,15 @@ export const MIGRATIONS: Migration[] = [
 				starts_at DATETIME NOT NULL, ends_at DATETIME NULL, published TINYINT(1) NOT NULL DEFAULT 0, ${stamps},
 				INDEX octane_cms_events_list (published, starts_at)`);
 		}
+	},
+	{
+		id: 38,
+		name: 'date and time format',
+		up: async (db) => {
+			await sql`INSERT IGNORE INTO website_settings (\`key\`, \`value\`, \`comment\`) VALUES
+				('date_format', 'locale', 'How dates look: locale (the visitor''s language), DD-MM-YYYY, DD/MM/YYYY, DD.MM.YYYY, MM/DD/YYYY or YYYY-MM-DD'),
+				('time_format', '24', 'How times look: 24 (21:30) or 12 (9:30 PM)')`.execute(db);
+		}
 	}
 ];
 

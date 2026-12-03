@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatDateTime } from '#lib/datetime.ts';
 	import { enhance } from '$app/forms';
 	import Notice from '#theme/components/Notice.svelte';
 	import SettingsBox from '#theme/components/SettingsBox.svelte';
@@ -10,7 +11,7 @@
 	/** Where the account is signed in, and a button to sign out everywhere else. On phones each session is a card. */
 	let { data, form }: { data: SettingsSessionLogsData; form: SettingsSessionLogsForm } = $props();
 	const t = useTranslator();
-	const when = (seconds: number) => new Date(seconds * 1000).toLocaleString(data.locale, { hourCycle: 'h23' });
+	const when = (seconds: number) => formatDateTime(new Date(seconds * 1000), data.locale);
 </script>
 
 <svelte:head><title>{t()('Session logs')} - {data.site.hotelName}</title></svelte:head>

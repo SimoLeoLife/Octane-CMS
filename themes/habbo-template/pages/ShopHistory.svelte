@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatDate } from '#lib/datetime.ts';
 	import ShopTabs from '#theme/components/ShopTabs.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
 	import { historyLabel } from '#lib/shopHistory.ts';
@@ -10,7 +11,7 @@
 	const hotel = $derived(data.site.hotelName);
 	/** Money that reached the balance: a voucher, or a PayPal top-up that went through (not one that is unfinished, cancelled or in review). */
 	const credited = (entry: { kind: string; status: string | null }) => entry.kind === 'voucher' || (entry.kind === 'topup' && entry.status?.toUpperCase() === 'COMPLETED');
-	const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString(data.locale, { hourCycle: 'h23', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '');
+	const when = (iso: string | null) => (iso ? formatDate(new Date(iso), data.locale, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '');
 </script>
 
 <svelte:head><title>{t()('My history')} - {hotel}</title></svelte:head>

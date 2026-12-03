@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatDateTime } from '#lib/datetime.ts';
 	import { page } from '$app/state';
 	import CommunityTabs from '#theme/components/CommunityTabs.svelte';
 	import Notice from '#theme/components/Notice.svelte';
@@ -39,7 +40,7 @@
 				</header>
 				<div class="hb-box-body hb-box-flow">
 					<p class="whitespace-pre-line">{position.description}</p>
-					{#if position.applyTo}<p class="hb-app-until">{t()('Apply before')} {new Date(position.applyTo).toLocaleString(data.locale, { hourCycle: 'h23' })}</p>{/if}
+					{#if position.applyTo}<p class="hb-app-until">{t()('Apply before')} {formatDateTime(new Date(position.applyTo), data.locale)}</p>{/if}
 					{#if position.status}
 						<p class="hb-app-done">{t()('You have applied')} ({t()(position.status)})</p>
 					{:else}

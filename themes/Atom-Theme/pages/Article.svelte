@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatDateTime } from '#lib/datetime.ts';
 	import { enhance } from '$app/forms';
 	import ContentCard from '#theme/components/ContentCard.svelte';
 	import Notice from '#theme/components/Notice.svelte';
@@ -10,7 +11,7 @@
 	const article = $derived(data.article);
 	let picker = $state(false);
 	const shown = $derived((Object.entries(data.reactions) as [string, { count: number; users: string[]; mine: boolean }][]).filter(([, reaction]) => reaction.count > 0));
-	const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString(data.locale, { hourCycle: 'h23' }) : '');
+	const when = (iso: string | null) => (iso ? formatDateTime(new Date(iso), data.locale) : '');
 </script>
 
 <svelte:head>

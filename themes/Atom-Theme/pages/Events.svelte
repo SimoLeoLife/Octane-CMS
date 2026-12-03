@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatClock, intlOptions } from '#lib/datetime.ts';
 	import ContentCard from '#theme/components/ContentCard.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
 	import { eventCategory } from '#lib/events.ts';
@@ -12,8 +13,9 @@
 	const translate = useTranslator();
 	const t = $derived(translate());
 
-	const date = (iso: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(data.locale, { hourCycle: 'h23', ...options }).format(new Date(iso));
-	const time = (iso: string) => date(iso, { hour: '2-digit', minute: '2-digit' });
+	// Written-out dates in the visitor's language; times in the hotel's time format (Website settings).
+	const date = (iso: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(data.locale, intlOptions(options)).format(new Date(iso));
+	const time = (iso: string) => formatClock(iso, data.locale);
 	const monthTitle = $derived(new Intl.DateTimeFormat(data.locale, { month: 'long', year: 'numeric' }).format(new Date(data.month.year, data.month.month - 1, 1)));
 </script>
 
@@ -34,7 +36,7 @@
 						<span class="text-xs font-semibold uppercase opacity-70">{kind.icon} {kind.label}</span>
 						<strong class="block">{event.title}</strong>
 						<span class="block text-sm opacity-85">
-							{date(event.startsAt, { weekday: 'long', day: 'numeric', month: 'long' })} · {time(event.startsAt)}{#if event.endsAt} – {time(event.endsAt)}{/if}{#if event.host} · {t('Hosted by :name', { name: event.host })}{/if}
+							{date(event.startsAt, { weekday: 'long', day: 'numeric', month: 'long' })} · {time(event.startsAt)}{#if event.endsAt}{' – '}{time(event.endsAt)}{/if}{#if event.host} · {t('Hosted by :name', { name: event.host })}{/if}
 						</span>
 						{#if event.description}<span class="mt-1 block text-sm opacity-85">{event.description}</span>{/if}
 					</span>
