@@ -113,7 +113,7 @@
 					<label class="hk-field">
 						<span class="hk-label">{t()('Key')}</span>
 						<input name="slug" bind:value={draft.slug} required maxlength="64" pattern="[a-z0-9_\-]{'{'}2,64{'}'}" class="hk-input hk-mono" />
-						<span class="hk-help">{t()('Lower case letters, digits, - or _. The Prime theme has extra effects for: prime_opening, pride, hubbo_festival, neon_nights.')}</span>
+						<span class="hk-help">{t()('Lower case letters, digits, - or _.')}{#if data.effects.length}{' '}{t()('This theme has extra effects for: :keys.', { keys: data.effects.join(', ') })}{/if}</span>
 						{#if errors.slug}<span class="hk-error">{errors.slug}</span>{/if}
 					</label>
 					<label class="hk-field">

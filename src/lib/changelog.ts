@@ -19,10 +19,10 @@ export const CHANGE_TYPES: Record<string, { label: string; icon: string; class: 
 	accessibility: { label: 'Accessibility', icon: '◎', class: 'is-improvement' },
 	docs: { label: 'Documentation', icon: '✎', class: '' },
 	dependencies: { label: 'Dependencies', icon: '⬆', class: '' },
-	prime: { label: 'Prime', icon: '★', class: 'is-prime' }
+	prime: { label: 'Highlight', icon: '★', class: 'is-prime' }
 };
 
-/** The types the housekeeping offers, in this order (prime is kept for imported releases, not offered). */
+/** The types the housekeeping offers, in this order ('prime', a highlight, is kept for imported releases, not offered). */
 export const OFFERED_TYPES = Object.keys(CHANGE_TYPES).filter((type) => type !== 'prime');
 
 export const RELEASE_STATUSES: Record<string, { label: string; class: string }> = {

@@ -29,7 +29,7 @@ const COLOR = /^#[0-9a-fA-F]{6}$/;
 /** A picture: a path on this site or an http(s) address, nothing that could break out of a CSS url() or an attribute. */
 const IMAGE = /^(\/(?!\/)|https?:\/\/)[^\s"'()<>\\]{0,500}$/;
 
-const manifests = import.meta.glob<{ name?: string; description?: string; settings?: unknown[]; designs?: unknown[] }>('/themes/*/theme.json', { eager: true, import: 'default' });
+const manifests = import.meta.glob<{ name?: string; description?: string; settings?: unknown[]; designs?: unknown[]; designEffects?: unknown[] }>('/themes/*/theme.json', { eager: true, import: 'default' });
 
 const readSetting = (raw: unknown): ThemeSettingDefinition | null => {
 	const value = raw as Partial<ThemeSettingDefinition> | null;
@@ -97,6 +97,15 @@ const readDesign = (raw: unknown): DesignSeed | null => {
 		priority: Number.isInteger(value.priority) ? Math.max(-1000, Math.min(1000, value.priority as number)) : 0
 	};
 };
+
+/** The design keys a theme draws extra effects for (theme.json "designEffects"), by theme name. */
+export const themeDesignEffects = (): Record<string, string[]> =>
+	Object.fromEntries(
+		Object.entries(manifests).map(([path, manifest]) => [
+			path.split('/').at(-2) ?? '',
+			(Array.isArray(manifest?.designEffects) ? manifest.designEffects : []).filter((key): key is string => typeof key === 'string' && /^[a-z0-9_-]{2,64}$/.test(key))
+		])
+	);
 
 /** The starter designs of every theme that is here, by theme name. */
 export const themeDesignSeeds = (): Record<string, DesignSeed[]> =>

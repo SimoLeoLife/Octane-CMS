@@ -47,6 +47,12 @@
 			"help": "The /community/events page: the hotel's events (housekeeping: Community → Events) and the campaign calendar running in the game. Off: the page is not there and its menu link is hidden."
 		}
 	],
+	"designEffects": [
+		"prime_opening",
+		"pride",
+		"hubbo_festival",
+		"neon_nights"
+	],
 	"designs": [
 		{
 			"name": "Christmas",
