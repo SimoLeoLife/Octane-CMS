@@ -51,7 +51,7 @@
 	{#snippet actions()}
 		<nav class="hk-tabs" aria-label={t()('Theme')}>
 			{#each data.themes as name (name)}
-				<a href={`?theme=${encodeURIComponent(name)}`} class="hk-tab" aria-current={data.theme === name ? 'page' : undefined}>{name}{#if name === data.active}&nbsp;★{/if}</a>
+				<a href={`?theme=${encodeURIComponent(name)}`} class="hk-tab" aria-current={data.theme === name ? 'page' : undefined}>{name === '*' ? t()('All themes') : name}{#if name === data.active}&nbsp;★{/if}</a>
 			{/each}
 		</nav>
 		<a href="/housekeeping/themes" class="hk-btn"><Icon name="back" />{t()('Theme settings')}</a>
@@ -59,11 +59,13 @@
 	{/snippet}
 </PageHead>
 
-<Flash success={data.saved ? t()('The design was saved. The site shows it within a minute.') : null} error={errors.form ?? null} />
+<Flash success={data.saved ? t()('The design was saved. The site shows it now.') : null} error={errors.form ?? null} />
 
 <Panel
-	title={`${t()('Choose a design')} · ${data.theme}`}
-	subtitle={data.theme === data.active
+	title={`${t()('Choose a design')} · ${data.theme === '*' ? t()('All themes') : data.theme}`}
+	subtitle={data.theme === '*'
+		? t()('Worn by every theme. A live design of the theme itself with a higher priority (or the same) goes first. Players choose in their settings whether they wear them.')
+		: data.theme === data.active
 		? t()('Of the designs that are live, the one with the highest priority is shown. Players choose in their settings whether they wear them (always, never, or when asked).')
 		: t()('This theme is not in use (THEME in .env): its designs show once it is.')}
 >
@@ -100,7 +102,6 @@
 {#if draft}
 	<form method="POST" action="?/save" enctype="multipart/form-data" use:enhance={keep} id="design-form">
 		<input type="hidden" name="id" value={draft.id ?? ''} />
-		<input type="hidden" name="theme" value={data.theme} />
 
 		<Panel title={draft.id === null ? t()('New design') : draft.name} subtitle={t()('Name, pictures and colours.')}>
 			<div class="hk-design-editor">
@@ -115,6 +116,13 @@
 						<input name="slug" bind:value={draft.slug} required maxlength="64" pattern="[a-z0-9_\-]{'{'}2,64{'}'}" class="hk-input hk-mono" />
 						<span class="hk-help">{t()('Lower case letters, digits, - or _.')}{#if data.effects.length}{' '}{t()('This theme has extra effects for: :keys.', { keys: data.effects.join(', ') })}{/if}</span>
 						{#if errors.slug}<span class="hk-error">{errors.slug}</span>{/if}
+					</label>
+					<label class="hk-field">
+						<span class="hk-label">{t()('Shown in')}</span>
+						<select name="theme" class="hk-input">
+							{#each data.themes as name (name)}<option value={name} selected={name === data.theme}>{name === '*' ? t()('All themes') : name}{name === data.active ? ' ★' : ''}</option>{/each}
+						</select>
+						<span class="hk-help">{t()('All themes: every theme wears it. ★ is the theme in use.')}</span>
 					</label>
 					<label class="hk-field">
 						<span class="hk-label">{t()('Description')}</span>
