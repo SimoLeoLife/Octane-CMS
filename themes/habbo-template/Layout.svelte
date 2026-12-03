@@ -10,7 +10,7 @@
 	import HeroLogin from '#theme/components/HeroLogin.svelte';
 	import NavIcon from '#theme/components/NavIcon.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
-	import { battlePassOn, changelogOn, eventsOn, type LayoutData } from '#lib/theme.ts';
+	import { achievementsOn, battlePassOn, changelogOn, eventsOn, type LayoutData } from '#lib/theme.ts';
 	import type { Snippet } from 'svelte';
 
 	/**
@@ -27,7 +27,8 @@
 	/** The Community section's pages carry its tabs (the community front page too, drawn by Atom-Theme). */
 	const changelog = $derived(changelogOn(data.themeSettings));
 	const events = $derived(eventsOn(data.themeSettings));
-	const communityTabs = $derived(['/community', '/community/photos', '/community/rooms', '/community/fansites', '/community/articles', ...(events ? ['/community/events'] : []), ...(changelog ? ['/changelog'] : [])].includes(path));
+	const achievements = $derived(achievementsOn(data.themeSettings));
+	const communityTabs = $derived(['/community', '/community/photos', '/community/rooms', '/community/fansites', '/community/articles', ...(events ? ['/community/events'] : []), ...(achievements ? ['/community/achievements'] : []), ...(changelog ? ['/changelog'] : [])].includes(path));
 	let navOpen = $state(false);
 	/** This theme's settings (housekeeping: Theme settings). */
 	const look = $derived(data.themeSettings['habbo-template'] ?? {});
@@ -176,7 +177,7 @@
 			{#if page.url.searchParams.has('reset')}
 				<p class="col-span-12 rounded bg-green-600 p-3 text-white">{t('Your password has been successfully reset!')}</p>
 			{/if}
-			{#if communityTabs}<CommunityTabs {changelog} {events} />{/if}
+			{#if communityTabs}<CommunityTabs {changelog} {events} {achievements} />{/if}
 			{@render children()}
 		</div>
 	</main>

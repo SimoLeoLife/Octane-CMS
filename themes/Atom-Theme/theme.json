@@ -45,6 +45,13 @@
 			"type": "toggle",
 			"default": "1",
 			"help": "The /battle-pass page: seasons, missions and rewards (housekeeping: Battle pass). Off: the page is not there and its menu link is hidden."
+		},
+		{
+			"key": "achievements",
+			"label": "Achievements",
+			"type": "toggle",
+			"default": "1",
+			"help": "The /community/achievements page: every player's achievements per category with their badges, and the best achievement scores. Off: the page is not there and its menu link is hidden."
 		}
 	]
 }

@@ -5,7 +5,7 @@
 	import Modal from '#theme/components/Modal.svelte';
 	import NavLink from '#theme/components/NavLink.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
-	import { battlePassOn, changelogOn, eventsOn, type LayoutData } from '#lib/theme.ts';
+	import { achievementsOn, battlePassOn, changelogOn, eventsOn, type LayoutData } from '#lib/theme.ts';
 	import type { Snippet } from 'svelte';
 
 	/** The frame around every page: top bar, header, navigation, footer. */
@@ -49,6 +49,7 @@
 	const changelog = $derived(changelogOn(data.themeSettings));
 	const events = $derived(eventsOn(data.themeSettings));
 	const battlePass = $derived(battlePassOn(data.themeSettings));
+	const achievements = $derived(achievementsOn(data.themeSettings));
 	const header = $derived(look.header_image || data.site.header);
 
 	const languageHref = (code: string) => {
@@ -163,6 +164,7 @@
 						<NavLink href="/community/staff-applications">{t('Staff applications')}</NavLink>
 						<NavLink href="/community/photos">{t('Photos')}</NavLink>
 						{#if events}<NavLink href="/community/events">{t('Event calendar')}</NavLink>{/if}
+						{#if achievements}<NavLink href="/community/achievements">{t('Achievements')}</NavLink>{/if}
 						{#if changelog}<NavLink href="/changelog">{t('Changelog')}</NavLink>{/if}
 					</Dropdown>
 					{#if battlePass}

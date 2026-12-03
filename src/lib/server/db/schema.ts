@@ -828,6 +828,13 @@ export interface AchievementsTable {
 	progress_needed: number;
 }
 
+/** The emulator's achievement progress per player (one row per achievement; the level follows from the progress). */
+export interface UsersAchievementsTable {
+	user_id: number;
+	achievement_name: string;
+	progress: number;
+}
+
 export interface WordfilterTable {
 	key: string;
 	replacement: string;
@@ -913,5 +920,6 @@ export interface Database {
 	emulator_settings: EmulatorSettingsTable;
 	emulator_texts: EmulatorTextsTable;
 	achievements: AchievementsTable;
+	users_achievements: UsersAchievementsTable;
 	wordfilter: WordfilterTable;
 }
