@@ -4,8 +4,9 @@
 
 	/**
 	 * The game page: the client full screen with the button bar (home, reload, full screen, online players, client
-	 * language, pay a player). Rendered as plain HTML; the bar's behaviour comes from /assets/js/client-overlay.js
-	 * and client-pay.js (the same files AtomCMS uses), which read the data-* attributes below.
+	 * language, battle pass, pay a player). Rendered as plain HTML; the bar's behaviour comes from /octane/client-overlay.js,
+	 * client-pay.js and client-battlepass.js (served by the CMS itself, not the client's /assets), which read the data-*
+	 * attributes below. On a phone the buttons fold into a tab at the left edge (client-overlay.css).
 	 */
 	let { data }: { data: GameData } = $props();
 	const t = useTranslator();
@@ -17,10 +18,10 @@
 <svelte:head>
 	<title>{data.site.hotelName} - Nitro</title>
 	<meta name="robots" content="noindex, nofollow" />
-	<link rel="stylesheet" href="/assets/css/client-overlay.css" />
-	{#if data.payments}<link rel="stylesheet" href="/assets/css/client-pay.css" />{/if}
-	<script src="/assets/js/client-overlay.js" defer></script>
-	{#if data.payments}<script src="/assets/js/client-pay.js" defer></script>{/if}
+	<link rel="stylesheet" href="/octane/client-overlay.css" />
+	{#if data.payments}<link rel="stylesheet" href="/octane/client-pay.css" />{/if}
+	<script src="/octane/client-overlay.js" defer></script>
+	{#if data.payments}<script src="/octane/client-pay.js" defer></script>{/if}
 	{#if data.battlePass}<link rel="stylesheet" href="/octane/client-battlepass.css" />{/if}
 	{#if data.battlePass}<script src="/octane/client-battlepass.js" defer></script>{/if}
 	<script src="/octane/game.js" defer></script>
