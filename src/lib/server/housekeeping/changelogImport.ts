@@ -3,7 +3,7 @@ import { db } from '../database';
 import { saveRelease } from './changelog';
 
 /**
- * Bringing the old Prime site's changelog over: its versions (version, codename, summary, category, status,
+ * Bringing an old AtomCMS site's changelog over: its versions (version, codename, summary, category, status,
  * release_date) and their entries (type, title, description). The tables are found by their columns, so their exact
  * names do not matter; versions that already exist here are skipped, so the import can run again safely.
  */
@@ -48,7 +48,7 @@ export const findOldChangelog = async (): Promise<OldChangelog | null> => {
 const AREAS: Record<string, string> = {
 	dashboard: 'Dashboard',
 	website: 'Website',
-	prime: 'Prime',
+	prime: 'Highlights',
 	shop: 'Shop',
 	community: 'Community',
 	'help-center': 'Help center',

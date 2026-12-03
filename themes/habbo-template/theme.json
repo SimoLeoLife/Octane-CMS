@@ -38,6 +38,27 @@
 			"type": "toggle",
 			"default": "0",
 			"help": "The /changelog page with the releases kept in the housekeeping (Community → Changelog). Off: the page is not there and its menu link is hidden."
+		},
+		{
+			"key": "events",
+			"label": "Event calendar",
+			"type": "toggle",
+			"default": "1",
+			"help": "The /community/events page: the hotel's events (housekeeping: Community → Events) and the campaign calendar running in the game. Off: the page is not there and its menu link is hidden."
+		},
+		{
+			"key": "battlepass",
+			"label": "Battle pass",
+			"type": "toggle",
+			"default": "1",
+			"help": "The /battle-pass page: seasons, missions and rewards (housekeeping: Battle pass). Off: the page is not there and its menu link is hidden."
+		},
+		{
+			"key": "achievements",
+			"label": "Achievements",
+			"type": "toggle",
+			"default": "1",
+			"help": "The /community/achievements page: every player's achievements per category with their badges, and the best achievement scores. Off: the page is not there and its menu link is hidden."
 		}
 	]
 }

@@ -284,7 +284,8 @@ a.atom-client-overlay__item:focus-visible {
     display: none;
 }
 
-@media (pointer: coarse) and (max-width: 600px), (pointer: coarse) and (max-height: 500px) {
+/* A phone (or a narrow window), and a phone held sideways. */
+@media (max-width: 600px), (pointer: coarse) and (max-height: 500px) {
     /* Halfway down the left edge, clear of the game's own top bar and bottom dock. No transform here or on the
        column: a transformed box becomes the frame of every position: fixed popup inside it (the panels and the pay
        window), which would then be trapped and cut off by the column. */
@@ -292,7 +293,7 @@ a.atom-client-overlay__item:focus-visible {
         top: 0 !important;
         bottom: 0;
         left: env(safe-area-inset-left, 0px) !important;
-        height: 52px;
+        height: 56px;
         margin-block: auto;
         z-index: 35;
     }
@@ -324,6 +325,31 @@ a.atom-client-overlay__item:focus-visible {
         background: var(--atom-client-accent-hover);
     }
 
+    .atom-client-bar__tab {
+        position: relative;
+        width: 34px;
+        height: 56px;
+    }
+
+    /* Rewards waiting in the battle pass: a red dot on the tab, as the buttons are folded away. */
+    [data-client-bar]:has([data-bp-dot]:not([hidden])):not([data-open]) .atom-client-bar__tab::after {
+        content: "";
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        width: 12px;
+        height: 12px;
+        border: 2px solid #fff;
+        border-radius: 999px;
+        background: #e2353a;
+    }
+
+    /* Bigger touch targets in the open column. */
+    [data-client-bar] .atom-client-bar__items .atom-client-overlay__toggle svg {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+
     .atom-client-bar__items {
         display: none;
     }
@@ -333,7 +359,7 @@ a.atom-client-overlay__item:focus-visible {
         position: fixed;
         top: 0;
         bottom: 0;
-        left: calc(env(safe-area-inset-left, 0px) + 36px);
+        left: calc(env(safe-area-inset-left, 0px) + 40px);
         display: flex;
         flex-direction: column;
         gap: 6px;
@@ -400,6 +426,20 @@ a.atom-client-overlay__item:focus-visible {
     #nitro-client .atom-client-overlay__panel .atom-client-overlay__heading {
         padding-top: 0.5rem;
         padding-bottom: 0.5rem;
+    }
+
+    /* A phone held sideways has little height: the buttons in two columns, a bit lower. */
+    @media (max-height: 500px) {
+        [data-client-bar][data-open] .atom-client-bar__items {
+            display: grid;
+            grid-template-columns: repeat(2, 60px);
+        }
+
+        [data-client-bar] .atom-client-bar__items > *,
+        [data-client-bar] .atom-client-bar__items > [class*="bg-[#eeb425]"] {
+            width: 60px !important;
+            height: 42px !important;
+        }
     }
 
     /* The pay window over the whole screen, its card from the top with room to scroll. */

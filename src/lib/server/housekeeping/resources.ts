@@ -1,9 +1,11 @@
 import { CATEGORY_SLUG } from '../articleCategories';
+import { EVENT_CATEGORIES } from '#lib/events.ts';
 import { randomBytes } from 'node:crypto';
 import { sql } from 'kysely';
 import { db } from '../database';
 import { checkTypeValue, ITEM_TYPES } from '../shop';
 import { HOME_CURRENCIES } from '../homes';
+import { FLAG_METRICS, GOLD_CURRENCIES, MISSION_METRICS, MISSION_PERIODS, REWARD_TYPES, type MissionMetric } from '#lib/battlePass.ts';
 
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 /** A random code of easily read characters (no 0/O or 1/I), equally likely each. */
@@ -16,7 +18,8 @@ export const betaCode = (): string => `HABBO-BETA-${randomCode(4)}-${randomCode(
  * The housekeeping's simple tables, described once: one editor (list, add, edit, remove) serves them all. Each
  * field says how it is shown and checked; values are written as checked here, never as sent.
  */
-export type FieldType = 'text' | 'textarea' | 'number' | 'checkbox' | 'select' | 'color' | 'datetime';
+/** image: an address or path, or a picture uploaded with the form (stored under /storage/<resource>/). */
+export type FieldType = 'text' | 'textarea' | 'number' | 'checkbox' | 'select' | 'color' | 'datetime' | 'image';
 
 export interface Field {
 	name: string;
@@ -36,7 +39,7 @@ export interface Field {
 
 export interface Resource {
 	key: string;
-	section: 'community' | 'security' | 'shop' | 'homes' | 'themes';
+	section: 'community' | 'security' | 'shop' | 'homes' | 'themes' | 'battlepass';
 	table: string;
 	title: string;
 	singular: string;
@@ -44,6 +47,8 @@ export interface Resource {
 	/** Columns shown in the list (field names). */
 	list: string[];
 	orderBy: string;
+	/** Lists the highest orderBy first (the latest events on top). */
+	orderDesc?: boolean;
 	timestamps: boolean;
 	/** Checks that need several fields together. */
 	check?: (values: Values) => Record<string, string>;
@@ -51,6 +56,8 @@ export interface Resource {
 	onDelete?: (id: number) => Promise<void>;
 	/** A "generate" button on the list: makes `max` or fewer new rows at once, `field` filled by `make` (unique codes). */
 	generator?: { field: string; make: () => string; max: number };
+	/** A "duplicate" button on the list: a copy of the row is made and opened for editing. */
+	duplicable?: boolean;
 }
 
 const ranks = async () => (await db().selectFrom('permissions').select(['id', 'rank_name']).orderBy('id').execute()).map((rank) => ({ value: String(rank.id), label: `${rank.id} - ${rank.rank_name}` }));
@@ -63,6 +70,21 @@ const shopPackages = async () => (await db().selectFrom('website_shop_packages')
 const shopItems = async () => (await db().selectFrom('website_shop_items').select(['id', 'name', 'type']).orderBy('name').execute()).map((row) => ({ value: String(row.id), label: `${row.name} (${row.type})` }));
 
 const homeCategories = async () => (await db().selectFrom('home_categories').select(['id', 'name']).orderBy('order').execute()).map((row) => ({ value: String(row.id), label: row.name }));
+
+const bpSeasons = async () => (await db().selectFrom('octane_cms_bp_seasons').select(['id', 'name']).orderBy('starts_at', 'desc').execute()).map((row) => ({ value: String(row.id), label: row.name }));
+const choices = (list: Record<string, string | { label: string }>) => async () => Object.entries(list).map(([value, item]) => ({ value, label: typeof item === 'string' ? item : item.label }));
+
+/** A battle pass reward or prize: the value and amount must fit its kind. */
+const checkReward = (values: Values): Record<string, string> => {
+	const type = String(values.type);
+	const value = values.value === null ? '' : String(values.value);
+	if (type === 'badge' && !BADGE.pattern.test(value)) return { value: BADGE.patternHint };
+	if ((type === 'furni' || type === 'clothing') && !/^\d{1,10}$/.test(value)) return { value: 'A number (the id).' };
+	if (!['badge', 'furni', 'clothing'].includes(type) && value !== '') return { value: 'Leave this empty for this reward.' };
+	if ((type === 'badge' || type === 'clothing') && Number(values.amount) !== 1) return { amount: 'Badges and clothing are given once: 1.' };
+	if (type === 'furni' && Number(values.amount) > 25) return { amount: 'At most 25 furni at once.' };
+	return {};
+};
 
 const BADGE = { pattern: /^[A-Za-z0-9_-]{1,50}$/, patternHint: 'A badge code like ADM.' };
 const PATH_OR_URL = { pattern: /^(https?:\/\/|\/)[^\s"'<>()]*$/, patternHint: 'A URL or a path on this site.' };
@@ -187,6 +209,28 @@ export const RESOURCES: Resource[] = [
 			{ name: 'button_color', label: 'Button colour', type: 'color', required: true },
 			{ name: 'button_border_color', label: 'Button border colour', type: 'color', required: true },
 			{ name: 'small_box', label: 'Small box (right column)', type: 'checkbox' }
+		]
+	},
+	{
+		key: 'events',
+		section: 'community',
+		table: 'octane_cms_events',
+		title: 'Events',
+		singular: 'event',
+		orderBy: 'starts_at',
+		orderDesc: true,
+		timestamps: true,
+		list: ['title', 'starts_at', 'category', 'room_id', 'published'],
+		fields: [
+			{ name: 'title', label: 'Title', type: 'text', required: true, max: 120 },
+			{ name: 'starts_at', label: 'Starts', type: 'datetime', required: true },
+			{ name: 'ends_at', label: 'Ends', type: 'datetime', help: 'Empty: no set end.' },
+			{ name: 'category', label: 'Kind of event', type: 'select', required: true, options: async () => Object.entries(EVENT_CATEGORIES).map(([value, category]) => ({ value, label: category.label })) },
+			{ name: 'room_id', label: 'Room id', type: 'number', min: 1, max: 2_000_000_000, help: 'The room it takes place in: the site shows an "Enter room" button that opens the client there.' },
+			{ name: 'host', label: 'Host', type: 'text', max: 50, help: 'Who hosts it (a username).' },
+			{ name: 'image', label: 'Picture', type: 'image', max: 255, ...PATH_OR_URL },
+			{ name: 'description', label: 'Description', type: 'textarea', max: 2000 },
+			{ name: 'published', label: 'Published', type: 'checkbox', help: 'Only published events are on the website (/community/events).' }
 		]
 	},
 	{
@@ -415,6 +459,127 @@ export const RESOURCES: Resource[] = [
 		onDelete: async (id) => {
 			await db().deleteFrom('user_home_items').where('home_item_id', '=', id).execute();
 		}
+	},
+	{
+		key: 'seasons',
+		section: 'battlepass',
+		table: 'octane_cms_bp_seasons',
+		title: 'Seasons',
+		singular: 'season',
+		orderBy: 'starts_at',
+		orderDesc: true,
+		timestamps: true,
+		list: ['name', 'starts_at', 'ends_at', 'max_tier', 'gold_price', 'published'],
+		fields: [
+			{ name: 'name', label: 'Name', type: 'text', required: true, max: 80, help: 'Like "Season 1: Winter Wonderland".' },
+			{ name: 'description', label: 'Description', type: 'textarea', max: 500 },
+			{ name: 'starts_at', label: 'Starts', type: 'datetime', required: true },
+			{ name: 'ends_at', label: 'Ends', type: 'datetime', required: true, help: 'Players can still claim the rewards they reached for 3 days after the end.' },
+			{ name: 'max_tier', label: 'Tiers', type: 'number', required: true, min: 1, max: 200 },
+			{ name: 'tier_xp', label: 'XP for tier 1', type: 'number', required: true, min: 1, max: 1000000 },
+			{ name: 'tier_growth', label: 'Extra XP per next tier', type: 'number', required: true, min: 0, max: 1000000, help: 'Each next tier costs this much more XP than the one before. 0: every tier costs the same.' },
+			{ name: 'gold_price', label: 'Gold pass price', type: 'number', required: true, min: 0, max: 100000000, help: '0: the Gold pass is free.' },
+			{ name: 'gold_currency', label: 'Gold pass currency', type: 'select', required: true, options: choices(GOLD_CURRENCIES) },
+			{ name: 'accent', label: 'Accent colour', type: 'color', required: true },
+			{ name: 'banner', label: 'Banner image', type: 'image', max: 255, ...PATH_OR_URL, help: 'Shown behind the season title; a wide picture works best.' },
+			{ name: 'published', label: 'Published', type: 'checkbox', help: 'Only published seasons are shown. Seasons should not overlap: the one that started last is shown.' }
+		],
+		check: (values): Record<string, string> =>
+			values.starts_at instanceof Date && values.ends_at instanceof Date && values.ends_at <= values.starts_at ? { ends_at: 'The season must end after it starts.' } : {},
+		// Everything of the season goes with it (missions for every season stay).
+		onDelete: async (id) => {
+			for (const name of ['octane_cms_bp_rewards', 'octane_cms_bp_missions', 'octane_cms_bp_players', 'octane_cms_bp_claims', 'octane_cms_bp_xp_log', 'octane_cms_bp_prizes', 'octane_cms_bp_prize_awards']) {
+				await sql`DELETE FROM ${sql.table(name)} WHERE season_id = ${id}`.execute(db());
+			}
+		}
+	},
+	{
+		key: 'rewards',
+		section: 'battlepass',
+		table: 'octane_cms_bp_rewards',
+		title: 'Rewards',
+		singular: 'reward',
+		orderBy: 'tier',
+		timestamps: true,
+		duplicable: true,
+		list: ['season_id', 'tier', 'track', 'type', 'value', 'amount', 'label', 'featured'],
+		fields: [
+			{ name: 'season_id', label: 'Season', type: 'select', required: true, options: bpSeasons },
+			{ name: 'tier', label: 'Tier', type: 'number', required: true, min: 1, max: 200 },
+			{ name: 'track', label: 'Track', type: 'select', required: true, options: async () => [{ value: 'free', label: 'Free' }, { value: 'gold', label: 'Gold' }] },
+			{ name: 'type', label: 'Reward', type: 'select', required: true, options: choices(REWARD_TYPES) },
+			{ name: 'value', label: 'Value', type: 'text', max: 100, help: 'Badge: the badge code (ADM). Furni: the items_base id; it arrives as a gift. Clothing: the clothing id. Empty for currencies and Habbo Club.' },
+			{ name: 'amount', label: 'Amount', type: 'number', required: true, min: 1, max: 100000000, help: 'Currencies: how much. Habbo Club: days. Furni: how many. Badges and clothing: 1.' },
+			{ name: 'label', label: 'Name', type: 'text', max: 80, help: 'The name players see. Empty: "500 Credits", "Badge" and so on.' },
+			{ name: 'image', label: 'Image', type: 'image', max: 255, ...PATH_OR_URL, help: 'Empty: the currency icon, the badge or the furni icon.' },
+			{ name: 'featured', label: 'Featured', type: 'checkbox', help: 'Shines on the track, to draw the eye to the best rewards.' }
+		],
+		check: checkReward,
+		onDelete: async (id) => {
+			await db().deleteFrom('octane_cms_bp_claims').where('reward_id', '=', id).execute();
+		}
+	},
+	{
+		key: 'prizes',
+		section: 'battlepass',
+		table: 'octane_cms_bp_prizes',
+		title: 'Top player prizes',
+		singular: 'top player prize',
+		orderBy: 'rank_from',
+		timestamps: true,
+		duplicable: true,
+		list: ['season_id', 'rank_from', 'rank_to', 'type', 'value', 'amount', 'label'],
+		fields: [
+			{ name: 'season_id', label: 'Season', type: 'select', required: true, options: bpSeasons },
+			{ name: 'rank_from', label: 'From rank', type: 'number', required: true, min: 1, max: 1000, help: 'The best player is rank 1 (most XP; on a tie, who started first).' },
+			{ name: 'rank_to', label: 'To rank', type: 'number', required: true, min: 1, max: 1000, help: 'The same as "From rank" for one place; 4 to 10 gives every player from 4th to 10th this prize.' },
+			{ name: 'type', label: 'Prize', type: 'select', required: true, options: choices(REWARD_TYPES) },
+			{ name: 'value', label: 'Value', type: 'text', max: 100, help: 'Badge: the badge code (ADM). Furni: the items_base id; it arrives as a gift. Clothing: the clothing id. Empty for currencies and Habbo Club.' },
+			{ name: 'amount', label: 'Amount', type: 'number', required: true, min: 1, max: 100000000, help: 'Currencies: how much. Habbo Club: days. Furni: how many. Badges and clothing: 1.' },
+			{ name: 'label', label: 'Name', type: 'text', max: 80, help: 'The name players see. Empty: "500 Credits", "Badge" and so on.' },
+			{ name: 'image', label: 'Image', type: 'image', max: 255, ...PATH_OR_URL, help: 'Empty: the currency icon, the badge or the furni icon.' }
+		],
+		check: (values): Record<string, string> => (Number(values.rank_to) < Number(values.rank_from) ? { rank_to: 'At least "From rank".' } : checkReward(values)),
+		// Prizes are sent once, when the season ends; a removed prize is no longer sent.
+		onDelete: async (id) => {
+			await db().deleteFrom('octane_cms_bp_prize_awards').where('prize_id', '=', id).where('status', '!=', 'delivered').execute();
+		}
+	},
+	{
+		key: 'missions',
+		section: 'battlepass',
+		table: 'octane_cms_bp_missions',
+		title: 'Missions',
+		singular: 'mission',
+		orderBy: 'position',
+		timestamps: true,
+		duplicable: true,
+		list: ['title', 'season_id', 'period', 'metric', 'target', 'xp', 'gold_only', 'enabled'],
+		fields: [
+			{ name: 'title', label: 'Title', type: 'text', required: true, max: 80, help: 'Like "Give 3 respects".' },
+			{ name: 'description', label: 'Description', type: 'text', max: 255 },
+			{ name: 'season_id', label: 'Season', type: 'select', options: bpSeasons, help: 'Empty: in every season.' },
+			{ name: 'period', label: 'Repeats', type: 'select', required: true, options: choices(MISSION_PERIODS), help: 'Daily missions start over every day, weekly ones every Monday; a season mission is done once per season.' },
+			{
+				name: 'metric',
+				label: 'What counts',
+				type: 'select',
+				required: true,
+				options: choices(MISSION_METRICS),
+				help: Object.values(MISSION_METRICS)
+					.map((metric) => `${metric.label}: ${metric.help}`)
+					.join(' ')
+			},
+			{ name: 'target', label: 'Target', type: 'number', required: true, min: 1, max: 1000000, help: 'How much of it (minutes, respects, ...). 1 for "Open the battle pass" and "Visit the hotel".' },
+			{ name: 'xp', label: 'XP', type: 'number', required: true, min: 1, max: 1000000 },
+			{ name: 'gold_only', label: 'Gold pass only', type: 'checkbox' },
+			{ name: 'enabled', label: 'Active', type: 'checkbox' },
+			{ name: 'position', label: 'Order (low first)', type: 'number', required: true, min: -100000, max: 100000 }
+		],
+		check: (values): Record<string, string> => (FLAG_METRICS.has(values.metric as MissionMetric) && Number(values.target) !== 1 ? { target: 'This mission is done or not: the target is 1.' } : {}),
+		onDelete: async (id) => {
+			await db().deleteFrom('octane_cms_bp_mission_runs').where('mission_id', '=', id).execute();
+		}
 	}
 ];
 
@@ -477,7 +642,7 @@ export const readForm = async (item: Resource, form: FormData): Promise<{ values
 const table = (item: Resource) => sql.table(item.table);
 
 export const listRows = async (item: Resource): Promise<Values[]> =>
-	(await sql<Values>`SELECT * FROM ${table(item)} ORDER BY ${sql.ref(item.orderBy)}, id LIMIT 2000`.execute(db())).rows;
+	(await sql<Values>`SELECT * FROM ${table(item)} ORDER BY ${sql.ref(item.orderBy)} ${sql.raw(item.orderDesc ? 'DESC' : 'ASC')}, id LIMIT 2000`.execute(db())).rows;
 
 export const getRow = async (item: Resource, id: number): Promise<Values | null> =>
 	(await sql<Values>`SELECT * FROM ${table(item)} WHERE id = ${id}`.execute(db())).rows[0] ?? null;

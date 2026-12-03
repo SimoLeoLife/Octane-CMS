@@ -1,10 +1,13 @@
 import { error, redirect } from '@sveltejs/kit';
 import { clientIp } from '#lib/server/auth/login.ts';
 import { CLIENT_LANGUAGE_COOKIE, CLIENT_LANGUAGES, nitroUrl, resolveClientLanguage } from '#lib/server/client.ts';
+import { passSummary } from '#lib/server/battlePass.ts';
 import { paymentsEnabled } from '#lib/server/payments.ts';
+import { themeValues } from '#lib/server/themeSettings.ts';
+import { themeName } from '#lib/theme.ts';
 import type { PageServerLoad } from './$types';
 
-/** Plain HTML: the overlay's own scripts (/assets/js/client-*.js) run on it, and every visit issues a new ticket. */
+/** Plain HTML: the overlay's own scripts (/octane/client-*.js) run on it, and every visit issues a new ticket. */
 export const csr = false;
 
 export const load: PageServerLoad = async (event) => {
@@ -27,5 +30,13 @@ export const load: PageServerLoad = async (event) => {
 
 	event.setHeaders({ 'cache-control': 'no-store' });
 
-	return { nitroUrl: url, clientLanguage: language, clientLanguages: CLIENT_LANGUAGES, payments: paymentsEnabled() };
+	// The battle pass button (when the theme's battle pass is on), with how much waits to be claimed.
+	const battlePass =
+		(await themeValues())[themeName]?.battlepass === '1'
+			? await passSummary(user.id)
+					.then((pass) => ({ ready: pass ? pass.rewardsReady + pass.missionsReady : 0 }))
+					.catch(() => ({ ready: 0 }))
+			: null;
+
+	return { nitroUrl: url, clientLanguage: language, clientLanguages: CLIENT_LANGUAGES, payments: paymentsEnabled(), battlePass };
 };

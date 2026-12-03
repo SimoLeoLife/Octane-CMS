@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatDate } from '#lib/datetime.ts';
 	import { useTranslator } from '#lib/i18n.ts';
 	import type { HomeData } from '#lib/theme.ts';
 
@@ -15,7 +16,7 @@
 
 	type Article = { id: number; slug: string; title: string; image: string; summary?: string; date?: string | null };
 	const articles = $derived((data.articles as Article[]).slice(0, 7));
-	const date = (value: string | null | undefined) => (value ? new Date(value).toLocaleDateString(data.locale, { day: 'numeric', month: 'short', year: 'numeric' }) : '');
+	const date = (value: string | null | undefined) => (value ? formatDate(new Date(value), data.locale, { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 
 	/** The credits block: a picture and a text each, the pictures alternately right and left. */
 	const extras = $derived([

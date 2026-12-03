@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatClock, formatDate } from '#lib/datetime.ts';
 	import ArticleCard from '#theme/components/ArticleCard.svelte';
 	import ContentCard from '#theme/components/ContentCard.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
@@ -93,6 +94,25 @@
 </div>
 
 <div class="col-span-12 flex flex-col gap-4 lg:col-span-4">
+	{#if data.events}
+		<!-- The next events (housekeeping: Community → Events), while the event calendar is on. -->
+		<ContentCard icon="chat-icon" title={t()('Coming up')} subtitle={t()('Event calendar')}>
+			<ul class="flex flex-col gap-2">
+				{#each data.events as event (event.id)}
+					<li>
+						<a href={`/community/events?month=${event.startsAt.slice(0, 7)}#event-${event.id}`} class="flex items-center gap-3 dark:text-gray-200">
+							<span class="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded bg-[#eeb425] leading-none text-gray-900"><b>{formatDate(event.startsAt, data.locale, { day: 'numeric' })}</b><small class="text-[10px] uppercase">{formatDate(event.startsAt, data.locale, { month: 'short' })}</small></span>
+							<span class="min-w-0"><strong class="block truncate">{event.title}</strong><small class="text-gray-500">{formatClock(event.startsAt, data.locale)}{#if event.host}{' · '}{event.host}{/if}</small></span>
+						</a>
+					</li>
+				{:else}
+					<li class="text-sm text-gray-500">{t()('No events planned yet.')}</li>
+				{/each}
+			</ul>
+			<a href="/community/events" class="self-end text-sm font-semibold text-[#d49f1c] hover:underline">{t()('Event calendar')} &rarr;</a>
+		</ContentCard>
+	{/if}
+
 	{#if data.user}
 		<ContentCard icon="friends-icon" title={t()('Online Friends')} subtitle={t()('Find new friends')}>
 			<div class="flex flex-wrap gap-2">

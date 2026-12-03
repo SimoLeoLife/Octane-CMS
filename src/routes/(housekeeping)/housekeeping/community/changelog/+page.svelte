@@ -29,7 +29,7 @@
 {/if}
 
 {#if data.old}
-	<Panel title={t()('Import from the old site')} subtitle={t()('The old Prime changelog was found in the database. Its versions and changes can be copied here; versions you already have are skipped.')}>
+	<Panel title={t()('Import from the old site')} subtitle={t()('The old site\'s changelog was found in the database. Its versions and changes can be copied here; versions you already have are skipped.')}>
 		<div class="flex flex-wrap items-center justify-between gap-3">
 			<p class="hk-help">
 				<span class="hk-mono">{data.old.versions}</span>: {data.old.versionCount} {t()('versions')}{#if data.old.entries} · <span class="hk-mono">{data.old.entries}</span>: {data.old.entryCount} {t()('changes')}{:else} · {t()('no table with their changes was found')}{/if}

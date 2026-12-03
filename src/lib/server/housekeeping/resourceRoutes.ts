@@ -1,5 +1,6 @@
 import { error, fail, redirect, type RequestEvent } from '@sveltejs/kit';
 import { audit } from './audit';
+import { storeImage, UploadError } from '../uploads';
 import { deleteRow, formFields, getRow, insertRow, listRows, readForm, resource, RESOURCES, updateRow, type Resource, type Values } from './resources';
 
 /** The page and form handlers behind /housekeeping/<section>/<resource>[/new|/<id>], shared by every resource. */
@@ -20,7 +21,8 @@ export const listPage = (section: Resource['section']) => async (event: RequestE
 		columns: item.list.map((name) => fields.find((field) => field.name === name)!),
 		rows: (await listRows(item)).map(plain),
 		/** The most rows the "generate" button makes at once, or null when this list has no generator. */
-		generate: item.generator ? item.generator.max : null
+		generate: item.generator ? item.generator.max : null,
+		duplicate: item.duplicable === true
 	};
 };
 
@@ -47,6 +49,21 @@ export const listActions = (section: Resource['section']) => ({
 
 		await audit(event, `${item.section}.${item.key}.generate`, null, { count: made.length });
 		return { success: `${made.length} new ${item.singular}s.`, generated: made };
+	},
+	/** Copies a row (its editable fields) and opens the copy, so a similar one is quick to make. */
+	duplicate: async (event: RequestEvent) => {
+		const item = find(event, section);
+		if (!item.duplicable) return fail(404, { error: 'Unknown row.' });
+
+		const id = Number((await event.request.formData()).get('id'));
+		const row = Number.isInteger(id) && id > 0 ? await getRow(item, id) : null;
+		if (!row) return fail(404, { error: 'Unknown row.' });
+
+		const values: Values = Object.fromEntries(item.fields.map((field) => [field.name, row[field.name] ?? null]));
+		const copy = await insertRow(item, values);
+		await audit(event, `${item.section}.${item.key}.duplicate`, copy, { from: id });
+
+		redirect(303, `/housekeeping/${section}/${item.key}/${copy}?copied`);
 	},
 	delete: async (event: RequestEvent) => {
 		const item = find(event, section);
@@ -76,7 +93,8 @@ export const formPage = (section: Resource['section']) => async (event: RequestE
 		fields: await formFields(item),
 		row: row ? plain(row) : null,
 		initial: row ? null : Object.fromEntries(item.fields.filter((field) => field.initial).map((field) => [field.name, field.initial!()])),
-		saved: event.url.searchParams.has('saved')
+		saved: event.url.searchParams.has('saved'),
+		copied: event.url.searchParams.has('copied')
 	};
 };
 
@@ -84,6 +102,18 @@ export const formActions = (section: Resource['section']) => ({
 	default: async (event: RequestEvent) => {
 		const item = find(event, section);
 		const form = await event.request.formData();
+		// A picture uploaded for an image field takes the place of its address.
+		for (const field of item.fields.filter((each) => each.type === 'image')) {
+			const file = form.get(`${field.name}__upload`);
+			if (!(file instanceof File) || file.size === 0) continue;
+			try {
+				form.set(field.name, `/storage/${await storeImage(file, item.key)}`);
+			} catch (problem) {
+				if (!(problem instanceof UploadError)) throw problem;
+				const submitted = Object.fromEntries(item.fields.map((each) => [each.name, each.type === 'checkbox' ? form.has(each.name) : String(form.get(each.name) ?? '')]));
+				return fail(422, { errors: { [field.name]: problem.message }, submitted });
+			}
+		}
 		const result = await readForm(item, form);
 		const submitted = Object.fromEntries(item.fields.map((field) => [field.name, field.type === 'checkbox' ? form.has(field.name) : String(form.get(field.name) ?? '')]));
 

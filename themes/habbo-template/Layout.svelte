@@ -10,7 +10,7 @@
 	import HeroLogin from '#theme/components/HeroLogin.svelte';
 	import NavIcon from '#theme/components/NavIcon.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
-	import type { LayoutData } from '#lib/theme.ts';
+	import { achievementsOn, battlePassOn, changelogOn, eventsOn, type LayoutData } from '#lib/theme.ts';
 	import type { Snippet } from 'svelte';
 
 	/**
@@ -25,17 +25,22 @@
 	const path = $derived(page.url.pathname);
 	const front = $derived(path === '/' && !data.user);
 	/** The Community section's pages carry its tabs (the community front page too, drawn by Atom-Theme). */
-	const communityTabs = $derived(['/community', '/community/photos', '/community/rooms', '/community/fansites', '/community/articles'].includes(path));
+	const changelog = $derived(changelogOn(data.themeSettings));
+	const events = $derived(eventsOn(data.themeSettings));
+	const achievements = $derived(achievementsOn(data.themeSettings));
+	const communityTabs = $derived(['/community', '/community/photos', '/community/rooms', '/community/fansites', '/community/articles', ...(events ? ['/community/events'] : []), ...(achievements ? ['/community/achievements'] : []), ...(changelog ? ['/changelog'] : [])].includes(path));
 	let navOpen = $state(false);
 	/** This theme's settings (housekeeping: Theme settings). */
 	const look = $derived(data.themeSettings['habbo-template'] ?? {});
 
-	type Item = { href: string; label: string; icon: 'home' | 'community' | 'news' | 'shop' | 'trophy' | 'gem' | 'help' | 'chat' | 'cards'; match: string };
+	type Item = { href: string; label: string; icon: 'home' | 'community' | 'news' | 'shop' | 'trophy' | 'gem' | 'help' | 'chat' | 'cards' | 'ticket'; match: string };
 	const items = $derived<Item[]>(
 		data.user
 			? [
 					{ href: '/user/me', label: 'Home', icon: 'home', match: '/user' },
 					{ href: '/community', label: 'Community', icon: 'community', match: '/community' },
+					// Only while the battle pass is switched on (housekeeping: Theme settings).
+					...(battlePassOn(data.themeSettings) ? [{ href: '/battle-pass', label: 'Battle pass', icon: 'ticket', match: '/battle-pass' } as Item] : []),
 					{ href: '/shop', label: 'Shop', icon: 'shop', match: '/shop' },
 					{ href: '/leaderboard', label: 'Leaderboards', icon: 'trophy', match: '/leaderboard' },
 					{ href: '/values', label: 'Rare values', icon: 'gem', match: '/values' },
@@ -172,7 +177,7 @@
 			{#if page.url.searchParams.has('reset')}
 				<p class="col-span-12 rounded bg-green-600 p-3 text-white">{t('Your password has been successfully reset!')}</p>
 			{/if}
-			{#if communityTabs}<CommunityTabs />{/if}
+			{#if communityTabs}<CommunityTabs {changelog} {events} {achievements} />{/if}
 			{@render children()}
 		</div>
 	</main>

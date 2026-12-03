@@ -1,6 +1,6 @@
 import { fail } from '@sveltejs/kit';
 import { audit } from '#lib/server/housekeeping/audit.ts';
-import { allPermissions, allSettings, isFlag, isMultiline, savePermissions, saveSettings } from '#lib/server/housekeeping/settings.ts';
+import { allPermissions, allSettings, choicesOf, isFlag, isMultiline, savePermissions, saveSettings } from '#lib/server/housekeeping/settings.ts';
 import { isTopRank } from '#lib/server/housekeeping/users.ts';
 import { translate } from '#lib/server/i18n/translate.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -10,7 +10,7 @@ export const load: PageServerLoad = async () => {
 
 	return {
 		// Theme settings have a page of their own (Theme settings).
-		settings: settings.filter((row) => !row.key.startsWith('theme:')).map((row) => ({ key: row.key, value: row.value ?? '', comment: row.comment, flag: isFlag(row.key), multiline: isMultiline(row.key) })),
+		settings: settings.filter((row) => !row.key.startsWith('theme:')).map((row) => ({ key: row.key, value: row.value ?? '', comment: row.comment, flag: isFlag(row.key), multiline: isMultiline(row.key), choices: choicesOf(row.key) })),
 		permissions: await allPermissions()
 	};
 };

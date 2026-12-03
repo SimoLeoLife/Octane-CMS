@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatDate } from '#lib/datetime.ts';
 	import { useTranslator } from '#lib/i18n.ts';
 	import type { HomeData } from '#lib/theme.ts';
 
@@ -9,7 +10,7 @@
 	const rest = $derived(data.articles.slice(1, 7));
 	const href = (slug: string) => `/community/article/${encodeURIComponent(slug)}`;
 	const image = (file: string) => (file ? `url(${JSON.stringify(`/storage/${file}`)})` : undefined);
-	const day = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleDateString(data.locale, { year: 'numeric', month: 'short', day: 'numeric' }) : '');
+	const day = (iso: string | null | undefined) => (iso ? formatDate(new Date(iso), data.locale, { year: 'numeric', month: 'short', day: 'numeric' }) : '');
 </script>
 
 <svelte:head>

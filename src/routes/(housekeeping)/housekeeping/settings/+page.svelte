@@ -15,7 +15,7 @@
 	/** Settings shown in groups, by key; anything not listed (a hotel's own setting) goes under Other. */
 	const GROUPS: [title: string, test: RegExp][] = [
 		['General', /^(hotel_name|hotel_home_room|start_motto|start_credits|start_look|discord_|enable_caching|cache_timer)/],
-		['Look', /^(cms_|avatar_imager|badges_path|group_badges_path|room_thumbnail_url|fansites)/],
+		['Look', /^(cms_|avatar_imager|badges_path|group_badges_path|room_thumbnail_url|fansites|date_format|time_format)/],
 		['Registration and accounts', /^(disable_registration|requires_beta_code|max_accounts_per_ip|username_regex|google_recaptcha|cloudflare_turnstile|referral|force_staff_2fa)/],
 		['Maintenance', /^(maintenance_|min_maintenance)/],
 		['Client and RCON', /^(nitro_path|rcon_)/],
@@ -49,6 +49,10 @@
 						{#if setting.flag}
 							<input type="hidden" name="flags" value={setting.key} />
 							<label class="hk-check-row"><input id={`s-${setting.key}`} type="checkbox" name={`setting:${setting.key}`} value="1" checked={setting.value === '1'} class="hk-check" />{t()('On')}</label>
+						{:else if setting.choices}
+							<select id={`s-${setting.key}`} name={`setting:${setting.key}`} class="hk-input" aria-invalid={errors[setting.key] ? 'true' : undefined}>
+								{#each setting.choices as choice (choice.value)}<option value={choice.value} selected={setting.value === choice.value}>{t()(choice.label)}</option>{/each}
+							</select>
 						{:else if setting.multiline}
 							<textarea id={`s-${setting.key}`} name={`setting:${setting.key}`} value={setting.value} rows="5" class="hk-input hk-mono" aria-invalid={errors[setting.key] ? 'true' : undefined}></textarea>
 						{:else}

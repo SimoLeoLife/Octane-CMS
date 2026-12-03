@@ -84,7 +84,7 @@ Then edit the copies. Files you never copy keep following Atom-Theme, including 
 |---|---|
 | `theme.css` | all styles (Tailwind 4; `@import "tailwindcss"` comes with Atom-Theme's file) |
 | `Layout.svelte` | the frame of every page: top bar, header, navigation, footer |
-| `pages/*.svelte` | one file per page (`Home`, `Register`, `ForgotPassword`, `ResetPassword`, `Banned`, `Maintenance`, `TwoFactorChallenge`, `TwoFactorSettings`, `Me`, `SettingsAccount`, `SettingsPassword`, `SettingsSessionLogs`, `Game`, `Articles`, `Article`, `Staff`, `Teams`, `Photos`, `Leaderboard`, `Rules`, `Applications`, `Apply`, `RareValues`, `RareValue`, `HelpCenter`, `TicketForm`, `Ticket`, `Tickets`, `Shop`, ...); `Maintenance` and `Game` are full screen, without `Layout.svelte`. `Game` is plain HTML (no Svelte in the browser): its buttons run on `/assets/js/client-overlay.js` and `client-pay.js`, which read the `data-*` attributes, so keep those |
+| `pages/*.svelte` | one file per page (`Home`, `Register`, `ForgotPassword`, `ResetPassword`, `Banned`, `Maintenance`, `TwoFactorChallenge`, `TwoFactorSettings`, `Me`, `SettingsAccount`, `SettingsPassword`, `SettingsSessionLogs`, `Game`, `Articles`, `Article`, `Staff`, `Teams`, `Photos`, `Leaderboard`, `Rules`, `Applications`, `Apply`, `RareValues`, `RareValue`, `HelpCenter`, `TicketForm`, `Ticket`, `Tickets`, `Shop`, ...); `Maintenance` and `Game` are full screen, without `Layout.svelte`. `Game` is plain HTML (no Svelte in the browser): its buttons run on `/octane/client-overlay.js`, `client-pay.js` and `client-battlepass.js`, which read the `data-*` attributes, so keep those |
 | `components/*.svelte` | pieces the pages share (`ArticleCard`, `ContentCard`, `GroupList`, `Pagination`, `Notice`, `SettingsMenu`, `LoginForm`, `Modal`, `form/Input`, ...) |
 
 Inside a theme, import other theme files with `#theme/...` (for example
@@ -115,4 +115,19 @@ those, and the site's checks do the rest.
 ## Images
 
 `/assets/...` is AtomCMS' `public/assets` folder (badges, flags, icons). Put a theme's own images in
-`static/themes/<name>/` and use them as `/themes/<name>/...`.
+`themes/<name>/static/` and use them as `/themes/<name>/...`: when the dev server or a build starts, they are copied
+to `static/themes/<name>/` (not in git; change the files in the theme folder).
+
+## A theme in one folder
+
+Everything a theme brings lives in `themes/<name>/`, so a theme can be kept private or left out: without its folder
+it is not in the build, not in the housekeeping (Theme settings, Designs) and not on the site.
+
+| In the theme folder | What it is |
+| --- | --- |
+| `theme.json` → `settings` | its settings in the housekeeping (image, color, text, toggle) |
+| `theme.json` → `designs` | starter designs (seasons, events), added once, switched off, when the theme is first here |
+| `static/` | its pictures, served as `/themes/<name>/...` |
+| `lang/<locale>.json` | texts only this theme uses (merged over `src/lib/server/i18n/lang/`) |
+
+The `changelog` toggle switches /changelog on or off for the theme.

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatDateTime } from '#lib/datetime.ts';
 	import Empty from '#lib/housekeeping/Empty.svelte';
 	import Icon from '#lib/housekeeping/Icon.svelte';
 	import PageHead from '#lib/housekeeping/PageHead.svelte';
@@ -47,7 +48,7 @@
 								{:else if ticket.waiting}<span class="hk-badge hk-badge-amber">{t()('Waiting for staff')}</span>
 								{:else}<span class="hk-badge hk-badge-blue">{t()('Answered')}</span>{/if}
 							</td>
-							<td class="text-xs whitespace-nowrap">{ticket.createdAt ? new Date(ticket.createdAt).toLocaleString(data.locale) : ''}</td>
+							<td class="text-xs whitespace-nowrap">{ticket.createdAt ? formatDateTime(new Date(ticket.createdAt), data.locale) : ''}</td>
 						</tr>
 					{/each}
 				</tbody>

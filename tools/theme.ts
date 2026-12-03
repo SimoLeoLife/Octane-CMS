@@ -1,4 +1,4 @@
-import { existsSync, readdirSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { Plugin } from 'vite';
 
@@ -56,3 +56,48 @@ export const themeResolver = (root: string, theme: string): Plugin => {
 		}
 	};
 };
+
+/** Marks a folder in static/themes/ as a copy of a theme's own static/ folder (so it may be replaced or removed). */
+const COPY_MARK = '.from-theme';
+
+/**
+ * Each theme keeps its pictures in themes/<name>/static/; they are served as /themes/<name>/... . When the dev server
+ * or a build starts, every theme's static/ folder is copied to static/themes/<name>/ (which is not in git), and a
+ * copy whose theme is gone is removed: a theme folder that is not there leaves nothing behind in the site.
+ */
+export const syncThemeStatic = (root: string): string[] => {
+	const target = resolve(root, 'static', 'themes');
+	const synced: string[] = [];
+
+	for (const name of availableThemes(root)) {
+		const source = join(themesDir(root), name, 'static');
+		if (!existsSync(source)) continue;
+		const copy = join(target, name);
+		// A folder someone made by hand (no mark) is left alone.
+		if (existsSync(copy) && !existsSync(join(copy, COPY_MARK))) continue;
+		rmSync(copy, { recursive: true, force: true });
+		mkdirSync(copy, { recursive: true });
+		cpSync(source, copy, { recursive: true });
+		writeFileSync(join(copy, COPY_MARK), `Copied from themes/${name}/static: change the files there.\n`);
+		synced.push(name);
+	}
+
+	if (existsSync(target)) {
+		for (const entry of readdirSync(target, { withFileTypes: true })) {
+			const copy = join(target, entry.name);
+			if (entry.isDirectory() && existsSync(join(copy, COPY_MARK)) && !existsSync(join(themesDir(root), entry.name, 'static'))) {
+				rmSync(copy, { recursive: true, force: true });
+			}
+		}
+	}
+
+	return synced;
+};
+
+/** Runs syncThemeStatic when the dev server or a build starts. */
+export const themeStatic = (root: string): Plugin => ({
+	name: 'octane-cms-theme-static',
+	config: () => {
+		syncThemeStatic(root);
+	}
+});

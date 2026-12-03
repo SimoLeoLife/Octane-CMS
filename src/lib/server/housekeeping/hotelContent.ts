@@ -101,7 +101,7 @@ export const readLevels = (form: FormData): { levels: LevelValues[] } | { error:
 
 /**
  * Writes an achievement's category and levels: changed levels are updated, new ones added and the ones past the last
- * removed. Players keep their progress (achievements_users counts progress, not levels).
+ * removed. Players keep their progress (users_achievements counts progress, not levels).
  */
 export const saveAchievement = async (name: string, category: AchievementCategory, levels: LevelValues[]): Promise<{ added: number; removed: number; changed: number }> => {
 	if (!ACHIEVEMENT_NAME.test(name)) throw new ContentError('An achievement name has only letters, digits and _, without ACH_ in front.');

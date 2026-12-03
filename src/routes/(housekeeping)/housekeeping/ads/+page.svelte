@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatDay } from '#lib/datetime.ts';
 	import { enhance } from '$app/forms';
 	import Empty from '#lib/housekeeping/Empty.svelte';
 	import Flash from '#lib/housekeeping/Flash.svelte';
@@ -56,7 +57,7 @@
 						<img src={`${data.url}${ad.file}`} alt={ad.file} loading="lazy" style="image-rendering: pixelated; object-fit: contain" />
 						<figcaption class="flex flex-col gap-2 p-2">
 							<span class="hk-mono truncate text-xs" title={ad.file}>{ad.file}</span>
-							<span class="hk-muted text-xs">{size(ad.size)} · {new Date(ad.at).toLocaleDateString(data.locale)}</span>
+							<span class="hk-muted text-xs">{size(ad.size)} · {formatDay(new Date(ad.at), data.locale)}</span>
 							<div class="flex gap-1">
 								<button type="button" class="hk-btn hk-btn-sm flex-1" onclick={() => copy(ad.file)}>{copied === ad.file ? t()('Copied') : t()('Copy address')}</button>
 								<form method="POST" action="?/delete" use:enhance={({ cancel }) => { if (!confirm(t()('Delete this picture?'))) cancel(); }}>

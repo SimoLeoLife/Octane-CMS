@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatDateTime } from '#lib/datetime.ts';
 	import Empty from '#lib/housekeeping/Empty.svelte';
 	import PageHead from '#lib/housekeeping/PageHead.svelte';
 	import Panel from '#lib/housekeeping/Panel.svelte';
@@ -21,7 +22,7 @@
 				<tbody>
 					{#each data.entries as entry (entry.id)}
 						<tr>
-							<td class="hk-top whitespace-nowrap">{new Date(entry.created_at).toLocaleString(data.locale)}</td>
+							<td class="hk-top whitespace-nowrap">{formatDateTime(new Date(entry.created_at), data.locale)}</td>
 							<td class="hk-top font-semibold">{entry.username}</td>
 							<td class="hk-top"><span class="hk-badge hk-badge-blue hk-mono">{entry.action}</span></td>
 							<td class="hk-top">{entry.target ?? ''}</td>
