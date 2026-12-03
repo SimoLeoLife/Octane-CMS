@@ -13,6 +13,30 @@ describe('the hotel date and time format', () => {
 		}
 	});
 
+	it('writes the month name in the visitor\'s language', () => {
+		const formats = {
+			'DD-MONTH-YYYY': '31-December-2026',
+			'DD MONTH YYYY': '31 December 2026',
+			'MONTH-DD-YYYY': 'December-31-2026',
+			'MONTH DD, YYYY': 'December 31, 2026',
+			'YYYY-MONTH-DD': '2026-December-31',
+			'DD-MON-YYYY': '31-Dec-2026',
+			'MON DD, YYYY': 'Dec 31, 2026',
+			'YYYY-MON-DD': '2026-Dec-31',
+			'MM-DD-YYYY': '12-31-2026',
+			'YYYY/MM/DD': '2026/12/31'
+		} as const;
+		for (const [format, expected] of Object.entries(formats)) {
+			setDateStyle({ dateFormat: format as keyof typeof formats });
+			expect(formatDay(evening, 'en'), format).toBe(expected);
+		}
+		setDateStyle({ dateFormat: 'DD MONTH YYYY' });
+		expect(formatDay(evening, 'de')).toBe('31 Dezember 2026');
+		expect(formatDay(evening, 'nl')).toBe('31 december 2026');
+		setDateStyle({ dateFormat: 'DD-MON-YYYY' });
+		expect(formatDay(evening, 'de')).toBe('31-Dez-2026');
+	});
+
 	it("keeps the visitor's language by default", () => {
 		expect(formatDay(evening, 'nl')).toBe('31-12-2026');
 		expect(formatDay(evening, 'en-US')).toBe('12/31/2026');

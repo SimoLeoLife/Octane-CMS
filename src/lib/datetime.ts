@@ -8,8 +8,20 @@ export const DATE_FORMATS = {
 	'DD-MM-YYYY': 'DD-MM-YYYY (31-12-2026)',
 	'DD/MM/YYYY': 'DD/MM/YYYY (31/12/2026)',
 	'DD.MM.YYYY': 'DD.MM.YYYY (31.12.2026)',
+	'MM-DD-YYYY': 'MM-DD-YYYY (12-31-2026)',
 	'MM/DD/YYYY': 'MM/DD/YYYY (12/31/2026)',
-	'YYYY-MM-DD': 'YYYY-MM-DD (2026-12-31)'
+	'YYYY-MM-DD': 'YYYY-MM-DD (2026-12-31)',
+	'YYYY/MM/DD': 'YYYY/MM/DD (2026/12/31)',
+	'DD-MONTH-YYYY': 'DD-MONTH-YYYY (31-December-2026)',
+	'DD MONTH YYYY': 'DD MONTH YYYY (31 December 2026)',
+	'MONTH-DD-YYYY': 'MONTH-DD-YYYY (December-31-2026)',
+	'MONTH DD, YYYY': 'MONTH DD, YYYY (December 31, 2026)',
+	'YYYY-MONTH-DD': 'YYYY-MONTH-DD (2026-December-31)',
+	'DD-MON-YYYY': 'DD-MON-YYYY (31-Dec-2026)',
+	'DD MON YYYY': 'DD MON YYYY (31 Dec 2026)',
+	'MON-DD-YYYY': 'MON-DD-YYYY (Dec-31-2026)',
+	'MON DD, YYYY': 'MON DD, YYYY (Dec 31, 2026)',
+	'YYYY-MON-DD': 'YYYY-MON-DD (2026-Dec-31)'
 } as const;
 
 export const TIME_FORMATS = {
@@ -49,25 +61,29 @@ const toDate = (value: string | number | Date | null | undefined): Date | null =
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
-/** A date with numbers only (31-12-2026, or the visitor's language when the hotel keeps that). */
+/**
+ * A date in the hotel's date format: DD, MM and YYYY are numbers, MONTH and MON the month's name (long and short) in
+ * the visitor's language; "locale" leaves the whole date to the visitor's language (numbers only).
+ */
 export const formatDay = (value: string | number | Date | null | undefined, locale: string): string => {
 	const date = toDate(value);
 	if (!date) return '';
-	const [d, m, y] = [pad(date.getDate()), pad(date.getMonth() + 1), String(date.getFullYear())];
-	switch (style.dateFormat) {
-		case 'DD-MM-YYYY':
-			return `${d}-${m}-${y}`;
-		case 'DD/MM/YYYY':
-			return `${d}/${m}/${y}`;
-		case 'DD.MM.YYYY':
-			return `${d}.${m}.${y}`;
-		case 'MM/DD/YYYY':
-			return `${m}/${d}/${y}`;
-		case 'YYYY-MM-DD':
-			return `${y}-${m}-${d}`;
-		default:
-			return new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit', year: 'numeric' }).format(date);
-	}
+	if (style.dateFormat === 'locale') return new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit', year: 'numeric' }).format(date);
+	const month = (form: 'long' | 'short') => new Intl.DateTimeFormat(locale, { month: form }).format(date).replace(/\.$/, '');
+	return style.dateFormat.replace(/YYYY|MONTH|MON|MM|DD/g, (token) => {
+		switch (token) {
+			case 'YYYY':
+				return String(date.getFullYear());
+			case 'MONTH':
+				return month('long');
+			case 'MON':
+				return month('short');
+			case 'MM':
+				return pad(date.getMonth() + 1);
+			default:
+				return pad(date.getDate());
+		}
+	});
 };
 
 /** The hour cycle the hotel chose, for Intl.DateTimeFormat. */
@@ -94,7 +110,7 @@ export const intlOptions = (options: Intl.DateTimeFormatOptions = {}): Intl.Date
 
 /**
  * Any date the way a page asks for it: numeric day/month/year (with or without a time) follows the hotel's date
- * format; anything written out (weekday, month name) follows the visitor's language. Times follow the time format.
+ * format; anything else written out (a weekday) follows the visitor's language. Times follow the time format.
  */
 export const formatDate = (value: string | number | Date | null | undefined, locale: string, options: Intl.DateTimeFormatOptions = { day: '2-digit', month: '2-digit', year: 'numeric' }): string => {
 	const date = toDate(value);

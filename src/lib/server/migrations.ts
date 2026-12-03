@@ -697,6 +697,13 @@ export const MIGRATIONS: Migration[] = [
 				('date_format', 'locale', 'How dates look: locale (the visitor''s language), DD-MM-YYYY, DD/MM/YYYY, DD.MM.YYYY, MM/DD/YYYY or YYYY-MM-DD'),
 				('time_format', '24', 'How times look: 24 (21:30) or 12 (9:30 PM)')`.execute(db);
 		}
+	},
+	{
+		id: 39,
+		name: 'date formats with month names',
+		up: async (db) => {
+			await sql`UPDATE website_settings SET \`comment\` = 'How dates look: locale (the visitor''s language) or a pattern like DD-MM-YYYY, MM/DD/YYYY, YYYY-MM-DD, DD MONTH YYYY, MON DD, YYYY (MONTH and MON: the month''s name)' WHERE \`key\` = 'date_format'`.execute(db);
+		}
 	}
 ];
 
