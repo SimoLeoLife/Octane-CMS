@@ -1,8 +1,10 @@
 import { sql } from 'kysely';
-import { CURRENCY_ICONS, FLAG_METRICS, levelOf, MISSION_METRICS, periodBounds, periodKey, REWARD_TYPES, type MissionMetric, type MissionPeriod, type RewardType, type TierCurve } from '#lib/battlePass.ts';
+import { CURRENCY_ICONS, FLAG_METRICS, levelOf, MISSION_METRICS, periodBounds, periodKey, REWARD_TYPES, rewardName, type MissionMetric, type MissionPeriod, type RewardType, type TierCurve } from '#lib/battlePass.ts';
 import { giveCurrency, spendOffline, SpendError, currencyTypeOf } from './currency';
 import { db } from './database';
-import { adjustCurrencyNow, RconInsufficientFundsError, rconReachable, sendCommand } from './rcon';
+import { env } from './env';
+import { translate } from './i18n/translate';
+import { adjustCurrencyNow, alertUser, RconInsufficientFundsError, rconReachable, sendCommand } from './rcon';
 import { settings } from './settings';
 
 /**
@@ -117,8 +119,8 @@ const rewardImage = (row: { type: string; value: string | null; image: string | 
 	return null;
 };
 
-export const seasonRewards = async (seasonId: number): Promise<Reward[]> => {
-	const rows = await db().selectFrom('octane_cms_bp_rewards').selectAll().where('season_id', '=', seasonId).orderBy('tier').orderBy('track').orderBy('id').execute();
+/** The pictures of a list of rewards (or prizes): badge path and furni icons read once for all of them. */
+const imageResolver = async (rows: { type: string; value: string | null }[]) => {
 	const values = await settings();
 	const badgesPath = (values.get('badges_path') ?? '/c_images/album1584/').replace(/\/?$/, '/');
 	const furniIcons = values.get('furniture_icons_path') ?? '';
@@ -131,6 +133,12 @@ export const seasonRewards = async (seasonId: number): Promise<Reward[]> => {
 			.catch(() => []);
 		for (const item of found) furniNames.set(Number(item.id), item.item_name);
 	}
+	return (row: { type: string; value: string | null; image: string | null }) => rewardImage(row, badgesPath, furniIcons, furniNames);
+};
+
+export const seasonRewards = async (seasonId: number): Promise<Reward[]> => {
+	const rows = await db().selectFrom('octane_cms_bp_rewards').selectAll().where('season_id', '=', seasonId).orderBy('tier').orderBy('track').orderBy('id').execute();
+	const imageOf = await imageResolver(rows);
 	return rows.map((row) => ({
 		id: row.id,
 		tier: Number(row.tier),
@@ -139,7 +147,7 @@ export const seasonRewards = async (seasonId: number): Promise<Reward[]> => {
 		value: row.value,
 		amount: Math.max(1, Number(row.amount)),
 		label: row.label ?? '',
-		image: rewardImage(row, badgesPath, furniIcons, furniNames),
+		image: imageOf(row),
 		featured: row.featured === 1
 	}));
 };
@@ -495,4 +503,148 @@ export const buyGold = async (userId: number, now = new Date()): Promise<void> =
 export const setGoldByStaff = async (seasonId: number, userId: number, gold: boolean, now = new Date()): Promise<void> => {
 	if (gold) await setGold(seasonId, userId, now);
 	else await db().updateTable('octane_cms_bp_players').set({ gold: 0, gold_at: null }).where('season_id', '=', seasonId).where('user_id', '=', userId).execute();
+};
+
+// ---------------------------------------------------------------- a player's pass at a glance (Me page, game client)
+
+export interface PassSummary {
+	season: { name: string; endsAt: string; ended: boolean; accent: string; maxTier: number };
+	xp: number;
+	gold: boolean;
+	level: { tier: number; into: number; needed: number; max: boolean };
+	/** Rewards the player reached and can claim now. */
+	rewardsReady: number;
+	/** Finished missions whose XP waits to be claimed. */
+	missionsReady: number;
+}
+
+/** The player's tier and what waits for them in the current season (null when no season runs). */
+export const passSummary = async (userId: number, now = new Date()): Promise<PassSummary | null> => {
+	const current = await currentSeason(now);
+	if (!current) return null;
+	const { season, ended } = current;
+	const [pass, rewards, missions] = await Promise.all([playerPass(season.id, userId), seasonRewards(season.id), ended ? Promise.resolve([]) : playerMissions(season, userId, now)]);
+	const level = levelOf(season.curve, pass.xp);
+	return {
+		season: { name: season.name, endsAt: season.endsAt.toISOString(), ended, accent: season.accent, maxTier: season.curve.maxTier },
+		xp: pass.xp,
+		gold: pass.gold,
+		level,
+		rewardsReady: rewards.filter((reward) => reward.tier <= level.tier && (reward.track === 'free' || pass.gold) && !pass.claimed.includes(reward.id)).length,
+		missionsReady: missions.filter((mission) => mission.done && !mission.claimed && (!mission.goldOnly || pass.gold)).length
+	};
+};
+
+// ---------------------------------------------------------------- top player prizes
+
+export interface Prize {
+	id: number;
+	rankFrom: number;
+	rankTo: number;
+	type: RewardType;
+	value: string | null;
+	amount: number;
+	label: string;
+	image: string | null;
+}
+
+export const seasonPrizes = async (seasonId: number): Promise<Prize[]> => {
+	const rows = await db().selectFrom('octane_cms_bp_prizes').selectAll().where('season_id', '=', seasonId).orderBy('rank_from').orderBy('id').execute().catch(() => []);
+	const imageOf = await imageResolver(rows);
+	return rows.map((row) => ({
+		id: row.id,
+		rankFrom: Math.max(1, Number(row.rank_from)),
+		rankTo: Math.max(Number(row.rank_from), Number(row.rank_to)),
+		type: (row.type in REWARD_TYPES ? row.type : 'credits') as RewardType,
+		value: row.value,
+		amount: Math.max(1, Number(row.amount)),
+		label: row.label ?? '',
+		image: imageOf(row)
+	}));
+};
+
+/** What this player won in a season (after it ended), with the rank. */
+export const playerPrizes = async (seasonId: number, userId: number): Promise<{ rank: number; prizeIds: number[]; delivered: boolean } | null> => {
+	const rows = await db().selectFrom('octane_cms_bp_prize_awards').select(['prize_id', 'rank', 'status']).where('season_id', '=', seasonId).where('user_id', '=', userId).execute().catch(() => []);
+	if (!rows.length) return null;
+	return { rank: Number(rows[0].rank), prizeIds: rows.map((row) => row.prize_id), delivered: rows.every((row) => row.status === 'delivered') };
+};
+
+/** How often a prize is tried while the hotel cannot take it (once a minute: about a day). */
+const PRIZE_ATTEMPTS = 1440;
+
+/**
+ * Hands out the prizes of every season that ended: the ranking is the leaderboard's (most XP; on a tie, who started
+ * first), noted once, then delivered. A prize the hotel could not take now (HC days while the emulator is down) is
+ * tried again on the next round. Runs every minute from the server's timer.
+ */
+export const awardSeasonPrizes = async (now = new Date()): Promise<number> => {
+	// Seasons that ended and were not ranked yet: taken one by one (the UPDATE makes sure only one server does it).
+	const ended = await db()
+		.selectFrom('octane_cms_bp_seasons')
+		.select(['id', 'name'])
+		.where('published', '=', 1)
+		.where('ends_at', '<=', now)
+		.where('prizes_awarded_at', 'is', null)
+		.execute()
+		.catch(() => []);
+	for (const season of ended) {
+		const taken = await db().updateTable('octane_cms_bp_seasons').set({ prizes_awarded_at: now }).where('id', '=', season.id).where('prizes_awarded_at', 'is', null).executeTakeFirst();
+		if (Number(taken.numUpdatedRows) === 0) continue;
+		const prizes = await seasonPrizes(season.id);
+		if (!prizes.length) continue;
+		const last = Math.min(1000, Math.max(...prizes.map((prize) => prize.rankTo)));
+		const ranking = await db()
+			.selectFrom('octane_cms_bp_players')
+			.select('user_id')
+			.where('season_id', '=', season.id)
+			.where('xp', '>', 0)
+			.orderBy('xp', 'desc')
+			.orderBy('created_at')
+			.limit(last)
+			.execute();
+		const rows = ranking.flatMap((player, index) =>
+			prizes.filter((prize) => index + 1 >= prize.rankFrom && index + 1 <= prize.rankTo).map((prize) => ({ prize_id: prize.id, user_id: player.user_id, season_id: season.id, rank: index + 1 }))
+		);
+		if (rows.length) await db().insertInto('octane_cms_bp_prize_awards').values(rows).ignore().execute();
+	}
+
+	// Deliver what is waiting (also prizes a round before could not deliver).
+	const pending = await db()
+		.selectFrom('octane_cms_bp_prize_awards as a')
+		.innerJoin('octane_cms_bp_prizes as p', 'p.id', 'a.prize_id')
+		.innerJoin('octane_cms_bp_seasons as s', 's.id', 'a.season_id')
+		.select(['a.prize_id', 'a.user_id', 'a.rank', 'a.attempts', 'p.type', 'p.value', 'p.amount', 'p.label', 's.name as season'])
+		.where('a.status', '=', 'pending')
+		.orderBy('a.created_at')
+		.limit(200)
+		.execute()
+		.catch(() => []);
+	let delivered = 0;
+	const won = new Map<number, { season: string; rank: number; names: string[] }>();
+	for (const award of pending) {
+		const reward = { type: (award.type in REWARD_TYPES ? award.type : 'credits') as RewardType, value: award.value, amount: Math.max(1, Number(award.amount)), label: award.label ?? '' };
+		try {
+			await deliverReward(award.user_id, reward, `${award.season}: #${award.rank}`);
+		} catch {
+			await db()
+				.updateTable('octane_cms_bp_prize_awards')
+				.set({ attempts: Number(award.attempts) + 1, status: Number(award.attempts) + 1 >= PRIZE_ATTEMPTS ? 'failed' : 'pending' })
+				.where('prize_id', '=', award.prize_id)
+				.where('user_id', '=', award.user_id)
+				.execute();
+			continue;
+		}
+		await db().updateTable('octane_cms_bp_prize_awards').set({ status: 'delivered', delivered_at: now }).where('prize_id', '=', award.prize_id).where('user_id', '=', award.user_id).execute();
+		delivered++;
+		const entry = won.get(award.user_id) ?? { season: award.season, rank: Number(award.rank), names: [] };
+		entry.names.push(rewardName(reward, (text) => translate(env.defaultLocale, text)));
+		won.set(award.user_id, entry);
+	}
+	// One alert per winner (a player who is not in the hotel finds the prizes in the inventory or wallet).
+	for (const [userId, entry] of won) {
+		const text = translate(env.defaultLocale, 'Congratulations! You finished #:rank in :season and won :prizes.', { rank: entry.rank, season: entry.season, prizes: entry.names.join(', ') });
+		await alertUser(userId, `🏆 ${text}`).catch(() => undefined);
+	}
+	return delivered;
 };

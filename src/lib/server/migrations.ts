@@ -778,6 +778,22 @@ export const MIGRATIONS: Migration[] = [
 			await sql`INSERT IGNORE INTO website_permissions (permission, min_rank, description, created_at, updated_at)
 				VALUES ('housekeeping_battlepass', '6', 'Lowest rank that manages the battle pass (seasons, rewards, missions, players)', NOW(), NOW())`.execute(db);
 		}
+	},
+	{
+		id: 44,
+		name: 'battle pass top player prizes',
+		up: async (db) => {
+			const stamps = 'created_at TIMESTAMP NULL DEFAULT NULL, updated_at TIMESTAMP NULL DEFAULT NULL';
+			// Prizes for the best players of a season (rank 1, ranks 2-3, ...), sent when the season ends.
+			await create(db, 'octane_cms_bp_prizes', `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, season_id INT UNSIGNED NOT NULL, rank_from INT UNSIGNED NOT NULL DEFAULT 1,
+				rank_to INT UNSIGNED NOT NULL DEFAULT 1, type VARCHAR(20) NOT NULL, value VARCHAR(100) NULL, amount INT UNSIGNED NOT NULL DEFAULT 1, label VARCHAR(80) NULL,
+				image VARCHAR(255) NULL, ${stamps}, INDEX octane_cms_bp_prizes_season (season_id, rank_from)`);
+			// Who won what: noted when the season ends, then delivered (and tried again while the hotel is unreachable).
+			await create(db, 'octane_cms_bp_prize_awards', `prize_id INT UNSIGNED NOT NULL, user_id INT UNSIGNED NOT NULL, season_id INT UNSIGNED NOT NULL,
+				\`rank\` INT UNSIGNED NOT NULL, status VARCHAR(12) NOT NULL DEFAULT 'pending', attempts INT UNSIGNED NOT NULL DEFAULT 0, delivered_at DATETIME NULL,
+				created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (prize_id, user_id), INDEX octane_cms_bp_awards_status (status, season_id), INDEX octane_cms_bp_awards_user (user_id, season_id)`);
+			await addColumn(db, 'octane_cms_bp_seasons', 'prizes_awarded_at', 'DATETIME NULL');
+		}
 	}
 ];
 

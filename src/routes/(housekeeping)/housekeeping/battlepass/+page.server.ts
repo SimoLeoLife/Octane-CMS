@@ -1,6 +1,6 @@
 import { sql } from 'kysely';
 import { xpForTier, type RewardType } from '#lib/battlePass.ts';
-import { seasonRewards } from '#lib/server/battlePass.ts';
+import { seasonPrizes, seasonRewards } from '#lib/server/battlePass.ts';
 import { db } from '#lib/server/database.ts';
 import { sectionIndex } from '#lib/server/housekeeping/resourceRoutes.ts';
 import type { PageServerLoad } from './$types';
@@ -38,7 +38,21 @@ export const load: PageServerLoad = async ({ url }) => {
 
 	let grid: { tier: number; xp: number; free: GridReward[]; gold: GridReward[] }[] = [];
 	let missions = 0;
+	let prizes: { id: number; rankFrom: number; rankTo: number; label: string; type: RewardType; amount: number; image: string }[] = [];
+	let winners: { username: string; rank: number; prizeId: number; status: string; attempts: number }[] = [];
 	if (shown) {
+		prizes = (await seasonPrizes(shown.id)).map((prize) => ({ id: prize.id, rankFrom: prize.rankFrom, rankTo: prize.rankTo, label: prize.label, type: prize.type, amount: prize.amount, image: prize.image ?? '' }));
+		winners = (
+			await db()
+				.selectFrom('octane_cms_bp_prize_awards as a')
+				.innerJoin('users as u', 'u.id', 'a.user_id')
+				.select(['u.username', 'a.rank', 'a.prize_id', 'a.status', 'a.attempts'])
+				.where('a.season_id', '=', shown.id)
+				.orderBy('a.rank')
+				.limit(500)
+				.execute()
+				.catch(() => [])
+		).map((row) => ({ username: row.username, rank: Number(row.rank), prizeId: row.prize_id, status: row.status, attempts: Number(row.attempts) }));
 		const rewards = await seasonRewards(shown.id);
 		grid = Array.from({ length: shown.maxTier }, (_, index) => {
 			const tier = index + 1;
@@ -51,7 +65,7 @@ export const load: PageServerLoad = async ({ url }) => {
 		);
 	}
 
-	return { ...sectionIndex('battlepass')(), seasons, shown: shown ? { id: shown.id, name: shown.name, curve: shown.curve } : null, grid, missions };
+	return { ...sectionIndex('battlepass')(), seasons, shown: shown ? { id: shown.id, name: shown.name, curve: shown.curve } : null, grid, missions, prizes, winners };
 };
 
 interface GridReward {

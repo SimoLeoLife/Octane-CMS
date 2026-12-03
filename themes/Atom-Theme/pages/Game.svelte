@@ -21,6 +21,8 @@
 	{#if data.payments}<link rel="stylesheet" href="/assets/css/client-pay.css" />{/if}
 	<script src="/assets/js/client-overlay.js" defer></script>
 	{#if data.payments}<script src="/assets/js/client-pay.js" defer></script>{/if}
+	{#if data.battlePass}<link rel="stylesheet" href="/assets/css/client-battlepass.css" />{/if}
+	{#if data.battlePass}<script src="/assets/js/client-battlepass.js" defer></script>{/if}
 	<script src="/octane/game.js" defer></script>
 	<script src="/assets/js/atom.js" defer></script>
 </svelte:head>
@@ -82,6 +84,26 @@
 								</li>
 							{/each}
 						</ul>
+					</div>
+				</div>
+			{/if}
+
+			{#if data.battlePass}
+				<div class="atom-client-overlay" data-client-battlepass data-src="/game/battle-pass">
+					<button type="button" class="atom-client-overlay__toggle atom-client-bp__toggle" data-bp-open aria-haspopup="dialog" aria-expanded="false" aria-controls="client-bp-window" title={t()('Battle pass')}>
+						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v3a2 2 0 000 4v3H3v-3a2 2 0 000-4zM14 7v2M14 11v2M14 15v2" /></svg>
+						<span class="atom-client-overlay__sr-only">{t()('Battle pass')}</span>
+						<span class="atom-client-bp__dot" data-bp-dot hidden={data.battlePass.ready === 0}>{data.battlePass.ready}</span>
+					</button>
+					<div id="client-bp-window" class="atom-client-bp" data-bp-window hidden>
+						<div class="atom-client-bp__card" role="dialog" aria-modal="true" aria-label={t()('Battle pass')} data-bp-card>
+							<div class="atom-client-bp__head">
+								<h2 class="atom-client-bp__title">🎟️ {t()('Battle pass')}</h2>
+								<a class="atom-client-bp__link" href="/battle-pass" target="_blank" rel="noopener" title={t()('Open in a new tab')} aria-label={t()('Open in a new tab')}>&#8599;</a>
+								<button type="button" class="atom-client-bp__x" data-bp-close aria-label={t()('Close')}>&times;</button>
+							</div>
+							<iframe class="atom-client-bp__frame" title={t()('Battle pass')} data-bp-frame></iframe>
+						</div>
 					</div>
 				</div>
 			{/if}

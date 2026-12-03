@@ -1,4 +1,5 @@
 <script lang="ts">
+	import BattlePassCard from '#theme/components/BattlePassCard.svelte';
 	import { formatClock, formatDate } from '#lib/datetime.ts';
 	import { enhance } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
@@ -68,6 +69,7 @@
 	</section>
 
 	<aside class="flex flex-col gap-6">
+		{#if data.battlePass !== undefined}<BattlePassCard pass={data.battlePass} locale={data.locale} />{/if}
 		{#if data.nextEvent !== undefined}
 			{@const event = data.nextEvent}
 			<section class="hb-box">

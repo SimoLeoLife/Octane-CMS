@@ -72,6 +72,18 @@ const homeCategories = async () => (await db().selectFrom('home_categories').sel
 const bpSeasons = async () => (await db().selectFrom('octane_cms_bp_seasons').select(['id', 'name']).orderBy('starts_at', 'desc').execute()).map((row) => ({ value: String(row.id), label: row.name }));
 const choices = (list: Record<string, string | { label: string }>) => async () => Object.entries(list).map(([value, item]) => ({ value, label: typeof item === 'string' ? item : item.label }));
 
+/** A battle pass reward or prize: the value and amount must fit its kind. */
+const checkReward = (values: Values): Record<string, string> => {
+	const type = String(values.type);
+	const value = values.value === null ? '' : String(values.value);
+	if (type === 'badge' && !BADGE.pattern.test(value)) return { value: BADGE.patternHint };
+	if ((type === 'furni' || type === 'clothing') && !/^\d{1,10}$/.test(value)) return { value: 'A number (the id).' };
+	if (!['badge', 'furni', 'clothing'].includes(type) && value !== '') return { value: 'Leave this empty for this reward.' };
+	if ((type === 'badge' || type === 'clothing') && Number(values.amount) !== 1) return { amount: 'Badges and clothing are given once: 1.' };
+	if (type === 'furni' && Number(values.amount) > 50) return { amount: 'At most 50 furni at once.' };
+	return {};
+};
+
 const BADGE = { pattern: /^[A-Za-z0-9_-]{1,50}$/, patternHint: 'A badge code like ADM.' };
 const PATH_OR_URL = { pattern: /^(https?:\/\/|\/)[^\s"'<>()]*$/, patternHint: 'A URL or a path on this site.' };
 
@@ -474,7 +486,7 @@ export const RESOURCES: Resource[] = [
 			values.starts_at instanceof Date && values.ends_at instanceof Date && values.ends_at <= values.starts_at ? { ends_at: 'The season must end after it starts.' } : {},
 		// Everything of the season goes with it (missions for every season stay).
 		onDelete: async (id) => {
-			for (const name of ['octane_cms_bp_rewards', 'octane_cms_bp_missions', 'octane_cms_bp_players', 'octane_cms_bp_claims', 'octane_cms_bp_xp_log']) {
+			for (const name of ['octane_cms_bp_rewards', 'octane_cms_bp_missions', 'octane_cms_bp_players', 'octane_cms_bp_claims', 'octane_cms_bp_xp_log', 'octane_cms_bp_prizes', 'octane_cms_bp_prize_awards']) {
 				await sql`DELETE FROM ${sql.table(name)} WHERE season_id = ${id}`.execute(db());
 			}
 		}
@@ -499,18 +511,34 @@ export const RESOURCES: Resource[] = [
 			{ name: 'image', label: 'Image', type: 'image', max: 255, ...PATH_OR_URL, help: 'Empty: the currency icon, the badge or the furni icon.' },
 			{ name: 'featured', label: 'Featured (shines on the track)', type: 'checkbox' }
 		],
-		check: (values): Record<string, string> => {
-			const type = String(values.type);
-			const value = values.value === null ? '' : String(values.value);
-			if (type === 'badge' && !BADGE.pattern.test(value)) return { value: BADGE.patternHint };
-			if ((type === 'furni' || type === 'clothing') && !/^\d{1,10}$/.test(value)) return { value: 'A number (the id).' };
-			if (!['badge', 'furni', 'clothing'].includes(type) && value !== '') return { value: 'Leave this empty for this reward.' };
-			if ((type === 'badge' || type === 'clothing') && Number(values.amount) !== 1) return { amount: 'Badges and clothing are given once: 1.' };
-			if (type === 'furni' && Number(values.amount) > 50) return { amount: 'At most 50 furni at once.' };
-			return {};
-		},
+		check: checkReward,
 		onDelete: async (id) => {
 			await db().deleteFrom('octane_cms_bp_claims').where('reward_id', '=', id).execute();
+		}
+	},
+	{
+		key: 'prizes',
+		section: 'battlepass',
+		table: 'octane_cms_bp_prizes',
+		title: 'Top player prizes',
+		singular: 'top player prize',
+		orderBy: 'rank_from',
+		timestamps: true,
+		list: ['season_id', 'rank_from', 'rank_to', 'type', 'value', 'amount', 'label'],
+		fields: [
+			{ name: 'season_id', label: 'Season', type: 'select', required: true, options: bpSeasons },
+			{ name: 'rank_from', label: 'From rank', type: 'number', required: true, min: 1, max: 1000, help: 'The best player is rank 1 (most XP; on a tie, who started first).' },
+			{ name: 'rank_to', label: 'To rank', type: 'number', required: true, min: 1, max: 1000, help: 'The same as "From rank" for one place; 4 to 10 gives every player from 4th to 10th this prize.' },
+			{ name: 'type', label: 'Prize', type: 'select', required: true, options: choices(REWARD_TYPES) },
+			{ name: 'value', label: 'Badge code / furni id / clothing id', type: 'text', max: 100, help: 'Badge: the badge code (ADM). Furni: the items_base id; it arrives as a gift. Clothing: the clothing id. Empty for currencies and Habbo Club.' },
+			{ name: 'amount', label: 'Amount', type: 'number', required: true, min: 1, max: 100000000, help: 'Currencies: how much. Habbo Club: days. Furni: how many. Badges and clothing: 1.' },
+			{ name: 'label', label: 'Name shown', type: 'text', max: 80, help: 'Empty: "500 Credits", "Badge" and so on.' },
+			{ name: 'image', label: 'Image', type: 'image', max: 255, ...PATH_OR_URL, help: 'Empty: the currency icon, the badge or the furni icon.' }
+		],
+		check: (values): Record<string, string> => (Number(values.rank_to) < Number(values.rank_from) ? { rank_to: 'At least "From rank".' } : checkReward(values)),
+		// Prizes are sent once, when the season ends; a removed prize is no longer sent.
+		onDelete: async (id) => {
+			await db().deleteFrom('octane_cms_bp_prize_awards').where('prize_id', '=', id).where('status', '!=', 'delivered').execute();
 		}
 	},
 	{

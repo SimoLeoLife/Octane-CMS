@@ -1,4 +1,5 @@
 <script lang="ts">
+	import BattlePassCard from '#theme/components/BattlePassCard.svelte';
 	import { enhance } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
 	import ArticleCard from '#theme/components/ArticleCard.svelte';
@@ -106,6 +107,7 @@
 </div>
 
 <div class="col-span-12 space-y-4 md:col-span-3">
+	{#if data.battlePass !== undefined}<BattlePassCard pass={data.battlePass} locale={data.locale} />{/if}
 	{#if data.nextEvent !== undefined}
 		{@const event = data.nextEvent}
 		<section class="rounded-lg bg-white p-3 shadow dark:bg-gray-900 dark:text-gray-200">

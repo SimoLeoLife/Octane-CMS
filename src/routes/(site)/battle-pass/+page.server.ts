@@ -1,6 +1,6 @@
 import { error, fail } from '@sveltejs/kit';
 import { levelOf, rewardName, type RewardType } from '#lib/battlePass.ts';
-import { BattlePassError, buyGold, claimAll, claimMission, claimReward, currentSeason, leaderboard, nextSeason, playerMissions, playerPass, seasonRewards } from '#lib/server/battlePass.ts';
+import { BattlePassError, buyGold, claimAll, claimMission, claimReward, currentSeason, leaderboard, nextSeason, playerMissions, playerPass, playerPrizes, seasonPrizes, seasonRewards } from '#lib/server/battlePass.ts';
 import { translate } from '#lib/server/i18n/translate.ts';
 import { hit } from '#lib/server/ratelimit.ts';
 import { themeValues } from '#lib/server/themeSettings.ts';
@@ -17,11 +17,13 @@ export const load: PageServerLoad = async ({ locals }) => {
 
 	const { season, ended } = current;
 	const user = locals.user;
-	const [rewards, pass, missions, leaders] = await Promise.all([
+	const [rewards, pass, missions, leaders, prizes, won] = await Promise.all([
 		seasonRewards(season.id),
 		user ? playerPass(season.id, user.id) : Promise.resolve({ xp: 0, gold: false, claimed: [] as number[] }),
 		user && !ended ? playerMissions(season, user.id, now) : Promise.resolve([]),
-		leaderboard(season.id, 10)
+		leaderboard(season.id, 10),
+		seasonPrizes(season.id),
+		user && ended ? playerPrizes(season.id, user.id) : Promise.resolve(null)
 	]);
 
 	return {
@@ -43,6 +45,8 @@ export const load: PageServerLoad = async ({ locals }) => {
 		level: levelOf(season.curve, pass.xp),
 		missions,
 		leaders,
+		prizes,
+		won,
 		next: null
 	};
 };

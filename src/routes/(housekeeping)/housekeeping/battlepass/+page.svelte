@@ -97,6 +97,37 @@
 	</Panel>
 {/if}
 
+{#if data.shown}
+	<Panel title={t()('Top player prizes')} subtitle={t()('Sent automatically when the season ends, with an alert in the hotel.')} flush>
+		{#snippet actions()}<a href="/housekeeping/battlepass/prizes/new" class="hk-btn hk-btn-primary hk-btn-sm"><Icon name="plus" />{t()('Add prize')}</a>{/snippet}
+		{#if data.prizes.length === 0}
+			<Empty text={t()('No prizes for this season.')} />
+		{:else}
+			<div class="hk-table-wrap">
+				<table class="hk-table">
+					<thead><tr><th>{t()('Ranks')}</th><th>{t()('Prize')}</th><th>{t()('Winners')}</th></tr></thead>
+					<tbody>
+						{#each data.prizes as prize (prize.id)}
+							{@const won = data.winners.filter((winner) => winner.prizeId === prize.id)}
+							<tr>
+								<td class="hk-top"><strong>{prize.rankFrom === prize.rankTo ? `#${prize.rankFrom}` : `#${prize.rankFrom} - ${prize.rankTo}`}</strong></td>
+								<td class="hk-top"><a href={`/housekeeping/battlepass/prizes/${prize.id}`} class="hk-row-link inline-flex items-center gap-2">{#if prize.image}<img src={prize.image} alt="" class="max-h-6 max-w-6" />{/if}{nameOf(prize)}</a></td>
+								<td>
+									{#each won as winner (winner.username)}
+										<span class={['hk-badge mr-1 mb-1', winner.status === 'delivered' ? 'hk-badge-green' : winner.status === 'failed' ? 'hk-badge-red' : 'hk-badge-amber']} title={winner.status === 'pending' ? t()('Waiting for the hotel (:n tries)', { n: winner.attempts }) : t()(winner.status === 'delivered' ? 'Delivered' : 'Failed')}>#{winner.rank} {winner.username}</span>
+									{:else}
+										<span class="text-sm opacity-60">{t()('After the season')}</span>
+									{/each}
+								</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+		{/if}
+	</Panel>
+{/if}
+
 <style>
 	.bp-hk-grid { display: flex; overflow-x: auto; padding: 12px; gap: 6px; }
 	.bp-hk-col { display: grid; grid-template-rows: 44px 112px 112px; gap: 6px; flex: 0 0 104px; }

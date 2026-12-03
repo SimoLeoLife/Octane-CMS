@@ -1,0 +1,136 @@
+/* The battle pass window over the game client (Game.svelte, client-battlepass.js). */
+.atom-client-bp__toggle {
+    position: relative;
+}
+
+.atom-client-bp__dot {
+    position: absolute;
+    top: -7px;
+    right: -7px;
+    display: grid;
+    place-items: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border: 2px solid #fff;
+    border-radius: 999px;
+    background: #e2353a;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1;
+    animation: atom-client-bp-pop 1.6s ease-in-out infinite;
+}
+
+.atom-client-bp__dot[hidden] {
+    display: none;
+}
+
+.atom-client-bp {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgb(0 0 0 / 0.45);
+}
+
+.atom-client-bp[hidden] {
+    display: none;
+}
+
+.atom-client-bp__card {
+    display: flex;
+    flex-direction: column;
+    width: min(1180px, 100%);
+    height: min(820px, 100%);
+    overflow: hidden;
+    border: 3px solid #0d2a4a;
+    border-radius: 12px;
+    background: #0f2f52;
+    box-shadow: 0 18px 50px rgb(0 0 0 / 0.5);
+    animation: atom-client-bp-in 180ms ease-out;
+}
+
+.atom-client-bp__head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.5rem 0.4rem 0.9rem;
+    background: linear-gradient(180deg, #3c8ecb, #1f5f8f);
+    border-bottom: 2px solid #0d2a4a;
+    color: #fff;
+}
+
+.atom-client-bp__title {
+    flex: 1;
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 800;
+    text-shadow: 0 2px 0 rgb(0 0 0 / 0.3);
+}
+
+.atom-client-bp__x,
+.atom-client-bp__link {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 2px solid #0d2a4a;
+    border-radius: 6px;
+    background: #f3f1ea;
+    color: #1d1d1d;
+    font-size: 1.25rem;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.atom-client-bp__x {
+    background: #e2353a;
+    color: #fff;
+}
+
+.atom-client-bp__x:hover,
+.atom-client-bp__link:hover {
+    filter: brightness(1.08);
+}
+
+.atom-client-bp__frame {
+    flex: 1;
+    width: 100%;
+    border: 0;
+    background: #0f2f52;
+}
+
+@media (max-width: 640px) {
+    .atom-client-bp {
+        padding: calc(0.5rem + env(safe-area-inset-top)) 0.25rem 0.25rem;
+    }
+
+    .atom-client-bp__card {
+        height: 100%;
+    }
+}
+
+@keyframes atom-client-bp-in {
+    from {
+        opacity: 0;
+        transform: scale(0.96);
+    }
+}
+
+@keyframes atom-client-bp-pop {
+    50% {
+        transform: scale(1.15);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .atom-client-bp__dot,
+    .atom-client-bp__card {
+        animation: none;
+    }
+}

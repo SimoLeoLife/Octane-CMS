@@ -1,4 +1,5 @@
 import { fail, redirect } from '@sveltejs/kit';
+import { passSummary } from '#lib/server/battlePass.ts';
 import { tagsForArticles } from '#lib/server/articleTags.ts';
 import { latestArticles } from '#lib/server/articles.ts';
 import { clientIp } from '#lib/server/auth/login.ts';
@@ -17,7 +18,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 	if (!locals.user) redirect(303, '/');
 
 	const userId = locals.user.id;
-	const [friends, referrals, latest, values, overview, nextEvent] = await Promise.all([
+	const [friends, referrals, latest, values, overview, nextEvent, battlePass] = await Promise.all([
 		onlineFriends(userId),
 		referralStatus(userId),
 		latestArticles(7),
@@ -29,7 +30,9 @@ export const load: PageServerLoad = async ({ locals }) => {
 			const [event] = await upcomingEvents(1);
 			if (!event) return null;
 			return { ...event, reminded: (await reminderIds(userId)).includes(event.id) };
-		})
+		}),
+		// The player's battle pass (null: no season now), when the theme's battle pass is on; undefined when it is off.
+		themeValues().then((themes) => (themes[themeName]?.battlepass === '1' ? passSummary(userId).catch(() => null) : undefined))
 	]);
 	const tags = await tagsForArticles(latest.map((article) => article.id));
 	const articles = latest.map((article) => ({ ...article, tags: tags.get(article.id) ?? [] }));
@@ -40,6 +43,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 		referrals: { ...referrals, link: referrals.code ? `${env.origin}/register/${encodeURIComponent(referrals.code)}` : '' },
 		articles,
 		nextEvent,
+		battlePass,
 		backdrop: values.get('cms_me_backdrop') ?? '',
 		discordWidgetId: values.get('discord_widget_id') ?? ''
 	};

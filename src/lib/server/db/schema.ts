@@ -195,8 +195,36 @@ export interface OctaneCmsBpSeasonsTable {
 	banner: string | null;
 	accent: string;
 	published: number;
+	/** When the top player prizes were handed out (once, after the season ended). */
+	prizes_awarded_at: Date | null;
 	created_at: Date | null;
 	updated_at: Date | null;
+}
+
+export interface OctaneCmsBpPrizesTable {
+	id: Generated<number>;
+	season_id: number;
+	rank_from: number;
+	rank_to: number;
+	type: string;
+	value: string | null;
+	amount: number;
+	label: string | null;
+	image: string | null;
+	created_at: Date | null;
+	updated_at: Date | null;
+}
+
+export interface OctaneCmsBpPrizeAwardsTable {
+	prize_id: number;
+	user_id: number;
+	season_id: number;
+	rank: number;
+	/** pending, delivered or failed (gave up) */
+	status: Generated<string>;
+	attempts: Generated<number>;
+	delivered_at: Date | null;
+	created_at: Generated<Date>;
 }
 
 export interface OctaneCmsBpRewardsTable {
@@ -829,6 +857,8 @@ export interface Database {
 	octane_cms_bp_mission_runs: OctaneCmsBpMissionRunsTable;
 	octane_cms_bp_claims: OctaneCmsBpClaimsTable;
 	octane_cms_bp_xp_log: OctaneCmsBpXpLogTable;
+	octane_cms_bp_prizes: OctaneCmsBpPrizesTable;
+	octane_cms_bp_prize_awards: OctaneCmsBpPrizeAwardsTable;
 	octane_cms_changelog_releases: WebsiteChangelogReleasesTable;
 	octane_cms_changelog_entries: WebsiteChangelogEntriesTable;
 	octane_cms_article_categories: WebsiteArticleCategoriesTable;

@@ -13,13 +13,29 @@
 	 * its tier and XP, the Gold pass, the tiers as two lanes (Gold above, free below) around the progress line, the
 	 * missions that give XP, and the season's top players. Rewards are claimed here and go straight into the game.
 	 */
-	let { data }: { data: BattlePassData } = $props();
+	/** embedded: shown in the window over the game client (no website around it; links open in a new tab). */
+	let { data, embedded = false }: { data: BattlePassData; embedded?: boolean } = $props();
 	const translate = useTranslator();
 	const t = $derived(translate());
 
 	type Reward = import('#lib/server/battlePass.ts').Reward;
 	type Mission = import('#lib/server/battlePass.ts').MissionView;
 	type Leader = import('#lib/server/battlePass.ts').Leader;
+	type Prize = import('#lib/server/battlePass.ts').Prize;
+	const prizes = $derived<Prize[]>(data.prizes ?? []);
+	/** The prize groups: one line per rank range ("1st", "2nd - 3rd") with its prizes. */
+	const prizeGroups = $derived.by(() => {
+		const groups = new Map<string, { from: number; to: number; items: Prize[] }>();
+		for (const prize of prizes) {
+			const key = `${prize.rankFrom}-${prize.rankTo}`;
+			const group = groups.get(key) ?? { from: prize.rankFrom, to: prize.rankTo, items: [] };
+			group.items.push(prize);
+			groups.set(key, group);
+		}
+		return [...groups.values()].sort((a, b) => a.from - b.from);
+	});
+	const prizeOfRank = (rank: number) => prizes.filter((prize) => rank >= prize.rankFrom && rank <= prize.rankTo);
+	const medal = (rank: number) => (rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : '🏅');
 	const rewards = $derived<Reward[]>(data.rewards ?? []);
 	const missions = $derived<Mission[]>(data.missions ?? []);
 	const leaders = $derived<Leader[]>(data.leaders ?? []);
@@ -61,15 +77,16 @@
 	const openRewards = $derived(tiers.flatMap((each) => [...(canClaim(each.free, 'free', each.tier) ? each.free : []), ...(canClaim(each.gold, 'gold', each.tier) ? each.gold : [])]).filter((reward) => !claimed.has(reward.id)));
 	const goldCount = $derived(rewards.filter((reward) => reward.track === 'gold').length);
 
-	const amountText = (reward: Reward) => {
+	const amountText = (reward: Pick<Reward, 'type' | 'amount'>) => {
 		if (reward.type === 'hc_days') return t(':days days', { days: reward.amount });
 		if (reward.type in CURRENCY_ICONS) return number(reward.amount);
 		return reward.amount > 1 ? `${reward.amount}×` : '';
 	};
-	const nameOf = (reward: Reward) => reward.label || t(REWARD_TYPES[reward.type]?.label ?? reward.type);
+	const nameOf = (reward: Pick<Reward, 'type' | 'label'>) => reward.label || t(REWARD_TYPES[reward.type]?.label ?? reward.type);
 	const fallbackIcon: Record<string, string> = { furni: '🎁', clothing: '👕', hc_days: '👑', badge: '🏅' };
 	/** Rewards whose picture did not load (a wrong badge code, a furni without icon): shown with their emoji. */
 	let broken = $state(new Set<number>());
+	let brokenPrizes = $state(new Set<number>());
 
 	// ---------------------------------------------------------------- the track: scrolled to the player's tier
 	let track: HTMLDivElement | undefined = $state();
@@ -134,14 +151,21 @@
 		};
 	};
 
+	// In the game client's window: tell the client how much waits to be claimed (the red dot on its button).
+	$effect(() => {
+		if (!embedded || window.parent === window) return;
+		const ready = openRewards.length + missions.filter((mission) => mission.done && !mission.claimed && (!mission.goldOnly || pass.gold)).length;
+		window.parent.postMessage({ type: 'octane:battle-pass', ready }, window.location.origin);
+	});
+
 	const head = (look: string) => `${data.site.avatarImager}${look}&headonly=1&direction=2&head_direction=3&gesture=sml&size=s`;
 	const wallet = $derived((data.wallet ?? {}) as Record<string, number>);
 	const goldPriceLabel = $derived(season ? `${number(season.goldPrice)}` : '');
 </script>
 
-<svelte:head><title>{t('Battle pass')} - {data.site.hotelName}</title></svelte:head>
+<svelte:head><title>{t('Battle pass')} - {data.site.hotelName}</title>{#if embedded}<meta name="robots" content="noindex" />{/if}</svelte:head>
 
-<div class="bp col-span-12" style:--bp-accent={season?.accent ?? '#f5b800'}>
+<div class={['bp col-span-12', embedded && 'is-embedded']} style:--bp-accent={season?.accent ?? '#f5b800'}>
 	{#if !season}
 		<section class="bp-box bp-empty">
 			<div class="bp-empty-ticket">🎟️</div>
@@ -331,8 +355,33 @@
 				{/if}
 			</section>
 
-			<!-- Top players and how it works -->
+			<!-- Season prizes, top players and how it works -->
 			<aside class="bp-side">
+				{#if prizeGroups.length}
+					<section class="bp-box bp-prizes">
+						<div class="bp-box-head"><h2>🎖️ {t('Season prizes')}</h2></div>
+						{#if data.won}
+							<p class="bp-won">{medal(data.won.rank)} {t('You finished #:rank this season!', { rank: data.won.rank })} {data.won.delivered ? t('Your prizes are in the hotel.') : t('Your prizes are on their way.')}</p>
+						{:else if !season.ended}
+							<p class="bp-note">{t('The best players get these prizes when the season ends.')}</p>
+						{/if}
+						<ul>
+							{#each prizeGroups as group (`${group.from}-${group.to}`)}
+								<li class={[group.from <= 3 && `is-${group.from}`, data.won && data.won.rank >= group.from && data.won.rank <= group.to && 'is-mine']}>
+									<span class="bp-prize-rank">{medal(group.from)} {group.from === group.to ? `#${group.from}` : `#${group.from} - ${group.to}`}</span>
+									<span class="bp-prize-items">
+										{#each group.items as prize (prize.id)}
+											<span class="bp-prize" title={nameOf(prize)}>
+												{#if prize.image && !brokenPrizes.has(prize.id)}<img src={prize.image} alt="" loading="lazy" onerror={() => (brokenPrizes = new Set(brokenPrizes).add(prize.id))} />{:else}<i>{fallbackIcon[prize.type] ?? '🎁'}</i>{/if}
+												<small>{amountText(prize) ? `${amountText(prize)} ` : ''}{nameOf(prize)}</small>
+											</span>
+										{/each}
+									</span>
+								</li>
+							{/each}
+						</ul>
+					</section>
+				{/if}
 				<section class="bp-box">
 					<div class="bp-box-head"><h2>🏆 {t('Top players')}</h2></div>
 					<ol class="bp-leaders">
@@ -340,8 +389,9 @@
 							<li class={[index < 3 && `is-top is-${index + 1}`]}>
 								<span class="bp-rank">{index + 1}</span>
 								<img src={head(leader.look)} alt="" loading="lazy" />
-								<a href={`/home/${encodeURIComponent(leader.username)}`}>{leader.username}</a>
+								<a href={`/home/${encodeURIComponent(leader.username)}`} target={embedded ? '_blank' : undefined}>{leader.username}</a>
 								{#if leader.gold}<span class="bp-ticket small" title={t('Gold pass')}>★</span>{/if}
+								{#if prizeOfRank(index + 1).length}<span class="bp-leader-prize" title={prizeOfRank(index + 1).map(nameOf).join(', ')}>🎖️</span>{/if}
 								<b>{number(leader.xp)} XP</b>
 							</li>
 						{:else}
@@ -396,6 +446,13 @@
 		color: var(--bp-ink);
 		font-family: inherit;
 		position: relative;
+	}
+	.bp.is-embedded {
+		min-height: 100vh;
+		padding: 12px;
+		background:
+			radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.08) 1px, transparent 0) 0 0 / 16px 16px,
+			linear-gradient(180deg, #1b4d7e, #0f2f52);
 	}
 	.bp-box {
 		background: var(--bp-paper);
@@ -1146,6 +1203,83 @@
 		border-radius: 999px;
 		white-space: nowrap;
 	}
+	.bp-prizes ul {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.bp-prizes li {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		padding: 8px 10px;
+		border: 2px solid var(--bp-paper-dark);
+		border-radius: 10px;
+		background: #fff;
+	}
+	.bp-prizes li.is-1 {
+		border-color: var(--bp-gold-dark);
+		background: linear-gradient(180deg, #fff8d6, #ffe98f);
+	}
+	.bp-prizes li.is-2 {
+		border-color: #9aa5b1;
+		background: linear-gradient(180deg, #ffffff, #e6ebf0);
+	}
+	.bp-prizes li.is-3 {
+		border-color: #b8794a;
+		background: linear-gradient(180deg, #fff6ee, #f3d6bf);
+	}
+	.bp-prizes li.is-mine {
+		box-shadow: 0 0 0 3px var(--bp-green);
+	}
+	.bp-prize-rank {
+		flex: 0 0 auto;
+		min-width: 74px;
+		font-weight: 800;
+		font-size: 14px;
+	}
+	.bp-prize-items {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px 12px;
+		min-width: 0;
+	}
+	.bp-prize {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		font-size: 12px;
+		font-weight: 700;
+	}
+	.bp-prize img {
+		max-width: 28px;
+		max-height: 28px;
+		image-rendering: pixelated;
+	}
+	.bp-prize i {
+		font-style: normal;
+		font-size: 18px;
+	}
+	.bp-won {
+		margin: 0 0 10px;
+		padding: 8px 10px;
+		border-radius: 10px;
+		background: #e5f6df;
+		border: 2px solid var(--bp-green);
+		font-weight: 700;
+		font-size: 13px;
+	}
+	.bp-prizes .bp-note {
+		margin: 0 0 10px;
+		font-size: 12px;
+		opacity: 0.75;
+	}
+	.bp-leader-prize {
+		font-size: 14px;
+	}
 	.bp-side {
 		display: grid;
 		gap: 16px;
@@ -1158,8 +1292,7 @@
 		list-style: none;
 	}
 	.bp-leaders li {
-		display: grid;
-		grid-template-columns: 26px 34px minmax(0, 1fr) auto auto;
+		display: flex;
 		gap: 6px;
 		align-items: center;
 		padding: 3px 6px;
@@ -1178,6 +1311,8 @@
 		object-position: center 35%;
 	}
 	.bp-leaders a {
+		flex: 1;
+		min-width: 0;
 		overflow: hidden;
 		font-weight: 800;
 		color: var(--bp-ink) !important;
