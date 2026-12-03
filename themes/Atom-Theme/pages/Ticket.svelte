@@ -35,7 +35,7 @@
 		<div class={['flex gap-3 rounded-lg p-4 shadow-sm dark:text-gray-200', reply.staff ? 'bg-yellow-50 dark:bg-gray-700' : 'bg-white dark:bg-gray-800']}>
 			<img src={`${data.site.avatarImager}${reply.author.look ?? ''}&headonly=1&direction=2&head_direction=3`} alt="" class="h-12 w-12" />
 			<div class="min-w-0 flex-1">
-				<p class="text-sm"><span class="font-semibold">{reply.author.username ?? '?'}</span>{#if reply.staff} <span class="rounded bg-[#eeb425] px-1 text-xs text-white">{t()('Staff')}</span>{/if} <span class="text-gray-500">{when(reply.createdAt)}</span></p>
+				<p class="text-sm"><span class="font-semibold">{reply.author.username ?? '?'}</span>{#if reply.staff} <span class="rounded bg-[var(--atom-accent,#eeb425)] px-1 text-xs text-white">{t()('Staff')}</span>{/if} <span class="text-gray-500">{when(reply.createdAt)}</span></p>
 				<p class="whitespace-pre-line break-words">{reply.content}</p>
 			</div>
 			{#if reply.canDelete}

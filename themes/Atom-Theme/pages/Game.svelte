@@ -12,7 +12,7 @@
 	const t = useTranslator();
 	const languages = $derived(Object.entries(data.clientLanguages) as [string, { label: string; flag: string }][]);
 	const current = $derived(data.clientLanguage ? data.clientLanguages[data.clientLanguage] : null);
-	const button = 'cursor-pointer rounded border-[2px] border-[#cf9d15] bg-[#eeb425] px-2 py-1 text-center text-sm text-white transition ease-in-out hover:bg-[#e3aa1e]';
+	const button = 'cursor-pointer rounded border-[2px] border-[var(--atom-accent-dark,#cf9d15)] bg-[var(--atom-accent,#eeb425)] px-2 py-1 text-center text-sm text-white transition ease-in-out hover:bg-[var(--atom-accent-dark,#e3aa1e)]';
 </script>
 
 <svelte:head>
@@ -173,7 +173,7 @@
 		<div class="relative flex h-full w-full flex-col items-center justify-center gap-4">
 			<h2 class="text-2xl text-white">{t()('Whoops! It seems like you have been disconnected...')}</h2>
 			<div class="flex gap-x-4">
-				<button type="button" class="rounded border-2 border-[#cf9d15] bg-[#eeb425] px-4 py-2 text-white transition ease-in-out hover:bg-[#e3aa1e]" data-game-reload>{t()('Reload client')}</button>
+				<button type="button" class="rounded border-2 border-[var(--atom-accent-dark,#cf9d15)] bg-[var(--atom-accent,#eeb425)] px-4 py-2 text-white transition ease-in-out hover:bg-[var(--atom-accent-dark,#e3aa1e)]" data-game-reload>{t()('Reload client')}</button>
 				<a href="/user/me" class="rounded bg-green-600 px-4 py-2 font-semibold text-white hover:bg-green-700">{t()('Back to website')}</a>
 			</div>
 		</div>

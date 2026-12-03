@@ -5,6 +5,7 @@
 	import PrimaryButton from '#theme/components/form/PrimaryButton.svelte';
 	import Notice from '#theme/components/Notice.svelte';
 	import SettingsBox from '#theme/components/SettingsBox.svelte';
+	import DesignModeCard from '#theme/components/DesignModeCard.svelte';
 	import SettingsMenu from '#theme/components/SettingsMenu.svelte';
 	import SettingsTabs from '#theme/components/SettingsTabs.svelte';
 	import SocialConnect from '#theme/components/SocialConnect.svelte';
@@ -105,6 +106,8 @@
 			{#if unlinked.length > 0}<SocialConnect providers={unlinked} />{/if}
 		</SettingsBox>
 	{/if}
+
+	<DesignModeCard mode={data.designMode} />
 
 	<SettingsBox title={t()('Remove all friends')}>
 		<p>{t()('This removes every friend from your friend list. You must be offline.')}</p>

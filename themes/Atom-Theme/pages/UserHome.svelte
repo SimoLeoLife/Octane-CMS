@@ -280,12 +280,12 @@
 			{#if editing}
 				<div class="flex flex-wrap gap-2">
 					<button class="rounded border-2 border-blue-400 bg-blue-500 px-4 py-1.5 text-sm font-semibold text-white hover:bg-blue-600" onclick={() => openBag('inventory')}>{t()('Inventory')}</button>
-					<button class="rounded border-2 border-yellow-400 bg-[#eeb425] px-4 py-1.5 text-sm font-semibold text-white hover:bg-[#d49f1c]" onclick={() => openBag('shop')}>{t()('Shop')}</button>
+					<button class="rounded border-2 border-yellow-400 bg-[var(--atom-accent,#eeb425)] px-4 py-1.5 text-sm font-semibold text-white hover:bg-[var(--atom-accent-dark,#d49f1c)]" onclick={() => openBag('shop')}>{t()('Shop')}</button>
 					<button class="rounded border-2 border-red-400 bg-red-500 px-4 py-1.5 text-sm font-semibold text-white hover:bg-red-600" disabled={saving} onclick={cancel}>{t()('Cancel')}</button>
 					<button class="rounded border-2 border-green-500 bg-green-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-50" disabled={saving} onclick={save}>{saving ? t()('Saving...') : t()('Save')}</button>
 				</div>
 			{:else}
-				<button class="rounded border-2 border-yellow-400 bg-[#eeb425] px-5 py-1.5 text-sm font-semibold text-white hover:bg-[#d49f1c]" onclick={() => (editing = true)}>{t()('Edit Home')}</button>
+				<button class="rounded border-2 border-yellow-400 bg-[var(--atom-accent,#eeb425)] px-5 py-1.5 text-sm font-semibold text-white hover:bg-[var(--atom-accent-dark,#d49f1c)]" onclick={() => (editing = true)}>{t()('Edit Home')}</button>
 			{/if}
 		{/if}
 	</div>
@@ -316,7 +316,7 @@
 	<div class="w-full max-w-[928px] overflow-x-auto rounded-lg shadow-sm">
 		<div
 			bind:this={canvas}
-			class={['home-canvas relative overflow-hidden rounded-lg border bg-cover bg-center bg-no-repeat', editing ? 'border-[#eeb425]' : 'border-gray-300 dark:border-gray-700']}
+			class={['home-canvas relative overflow-hidden rounded-lg border bg-cover bg-center bg-no-repeat', editing ? 'border-[var(--atom-accent,#eeb425)]' : 'border-gray-300 dark:border-gray-700']}
 			style:width={`${data.canvas.width}px`}
 			style:height={`${data.canvas.height}px`}
 			style:background-image={background ? `url("${image(background.image)}")` : undefined}
@@ -326,7 +326,7 @@
 			{#each items as item (item.id)}
 				<!-- svelte-ignore a11y_no_noninteractive_tabindex (a button while editing, plain content otherwise) -->
 				<div
-					class={['absolute select-none', editing && 'cursor-grab touch-none active:cursor-grabbing', selectedId === item.id && 'rounded outline-2 outline-offset-2 outline-[#eeb425]']}
+					class={['absolute select-none', editing && 'cursor-grab touch-none active:cursor-grabbing', selectedId === item.id && 'rounded outline-2 outline-offset-2 outline-[var(--atom-accent,#eeb425)]']}
 					style:left={`${item.x}px`}
 					style:top={`${item.y}px`}
 					style:z-index={item.z}
@@ -361,7 +361,7 @@
 	<dialog bind:this={dialog} class="m-auto w-[calc(100%-2rem)] max-w-[860px] overflow-hidden rounded-lg bg-white p-0 text-black shadow-2xl backdrop:bg-black/50 dark:bg-gray-800 dark:text-gray-200" onclose={() => (bagOpen = false)}>
 		<div class="flex items-center gap-1 border-b bg-gray-50 px-3 py-2 dark:border-gray-700 dark:bg-gray-900">
 			<button class={['rounded px-4 py-1.5 text-sm font-semibold', bagTab === 'inventory' ? 'bg-blue-500 text-white' : 'text-gray-500 hover:bg-gray-200 dark:hover:bg-gray-700']} onclick={() => (bagTab = 'inventory')}>{t()('Inventory')}</button>
-			<button class={['rounded px-4 py-1.5 text-sm font-semibold', bagTab === 'shop' ? 'bg-[#eeb425] text-white' : 'text-gray-500 hover:bg-gray-200 dark:hover:bg-gray-700']} onclick={() => openBag('shop')}>{t()('Shop')}</button>
+			<button class={['rounded px-4 py-1.5 text-sm font-semibold', bagTab === 'shop' ? 'bg-[var(--atom-accent,#eeb425)] text-white' : 'text-gray-500 hover:bg-gray-200 dark:hover:bg-gray-700']} onclick={() => openBag('shop')}>{t()('Shop')}</button>
 			<button class="ml-auto px-2 text-2xl leading-none text-gray-400 hover:text-gray-700 dark:hover:text-white" aria-label={t()('Close')} onclick={() => (bagOpen = false)}>&times;</button>
 		</div>
 
@@ -379,7 +379,7 @@
 					<div class="flex flex-wrap gap-1.5">
 						{#each inBag as entry (entry.homeItemId)}
 							<button
-								class="relative flex h-16 w-16 items-center justify-center rounded border border-gray-200 hover:border-[#eeb425] dark:border-gray-600"
+								class="relative flex h-16 w-16 items-center justify-center rounded border border-gray-200 hover:border-[var(--atom-accent,#eeb425)] dark:border-gray-600"
 								title={entry.name}
 								onclick={() => {
 									if (placeFrom(entry) > 0) say(t()(':n placed', { n: entry.name }));
@@ -396,11 +396,11 @@
 			{:else}
 				<nav class="flex shrink-0 gap-1 overflow-x-auto border-b p-2 sm:max-h-[70vh] sm:w-48 sm:flex-col sm:overflow-y-auto sm:border-r sm:border-b-0 dark:border-gray-700">
 					{#each ['n', 'w', 'b'] as const as type (type)}
-						<button class={['rounded px-3 py-1.5 text-left text-sm whitespace-nowrap', 'type' in shopTab && shopTab.type === type ? 'bg-[#eeb425] text-white' : 'hover:bg-gray-100 dark:hover:bg-gray-700']} onclick={() => loadShop({ type })}>{t()(typeName[type])}</button>
+						<button class={['rounded px-3 py-1.5 text-left text-sm whitespace-nowrap', 'type' in shopTab && shopTab.type === type ? 'bg-[var(--atom-accent,#eeb425)] text-white' : 'hover:bg-gray-100 dark:hover:bg-gray-700']} onclick={() => loadShop({ type })}>{t()(typeName[type])}</button>
 					{/each}
 					<p class="mt-1 hidden px-3 text-[10px] tracking-wider text-gray-400 uppercase sm:block">{t()('Stickers')}</p>
 					{#each data.editor.categories as category (category.id)}
-						<button class={['flex items-center gap-1.5 rounded px-3 py-1 text-left text-sm whitespace-nowrap', 'category' in shopTab && shopTab.category === category.id ? 'bg-[#eeb425] text-white' : 'hover:bg-gray-100 dark:hover:bg-gray-700']} onclick={() => loadShop({ category: category.id })}>
+						<button class={['flex items-center gap-1.5 rounded px-3 py-1 text-left text-sm whitespace-nowrap', 'category' in shopTab && shopTab.category === category.id ? 'bg-[var(--atom-accent,#eeb425)] text-white' : 'hover:bg-gray-100 dark:hover:bg-gray-700']} onclick={() => loadShop({ category: category.id })}>
 							{#if category.icon}<img src={image(category.icon)} alt="" class="h-4 w-4 shrink-0 object-contain" />{/if}<span class="truncate">{category.name}</span>
 						</button>
 					{/each}
@@ -412,7 +412,7 @@
 						<div class="flex flex-wrap gap-1.5">
 							{#each shopList as item (item.id)}
 								<button
-									class={['relative flex h-16 w-16 items-center justify-center rounded border', active?.id === item.id ? 'border-[#eeb425] bg-yellow-50 dark:bg-[#eeb425]/10' : 'border-gray-200 hover:border-gray-400 dark:border-gray-600']}
+									class={['relative flex h-16 w-16 items-center justify-center rounded border', active?.id === item.id ? 'border-[var(--atom-accent,#eeb425)] bg-yellow-50 dark:bg-[var(--atom-accent,#eeb425)]/10' : 'border-gray-200 hover:border-gray-400 dark:border-gray-600']}
 									title={item.name}
 									onclick={() => {
 										active = item;
@@ -446,7 +446,7 @@
 								<input type="number" bind:value={quantity} min="1" max="100" class="w-20 rounded border px-2 py-1 text-center text-sm dark:border-gray-600 dark:bg-gray-700" aria-label={t()('Quantity')} />
 							{/if}
 							{#if !affordable(active, once(active) ? 1 : quantity)}<p class="text-[11px] font-semibold text-red-500">{t()('Not enough :currency', { currency: t()(label) })}</p>{/if}
-							<button class="w-full rounded border-2 border-yellow-400 bg-[#eeb425] py-1.5 text-sm font-semibold text-white hover:bg-[#d49f1c] disabled:opacity-50" disabled={buying || !affordable(active, once(active) ? 1 : quantity)} onclick={() => buy(false)}>{buying ? t()('Buying...') : t()('Buy')}</button>
+							<button class="w-full rounded border-2 border-yellow-400 bg-[var(--atom-accent,#eeb425)] py-1.5 text-sm font-semibold text-white hover:bg-[var(--atom-accent-dark,#d49f1c)] disabled:opacity-50" disabled={buying || !affordable(active, once(active) ? 1 : quantity)} onclick={() => buy(false)}>{buying ? t()('Buying...') : t()('Buy')}</button>
 							<button class="w-full rounded border-2 border-green-500 bg-green-600 py-1.5 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-50" disabled={buying || !affordable(active, once(active) ? 1 : quantity)} onclick={() => buy(true)}>{t()('Buy & Place')}</button>
 						</div>
 					{:else}

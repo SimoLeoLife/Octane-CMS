@@ -6,6 +6,11 @@
 const entries = new Map<string, { until: number; value: Promise<unknown> }>();
 const MAX_ENTRIES = 1000;
 
+/** Drops the kept results whose key starts with `prefix` (after a change the site must show at once). */
+export const forget = (prefix: string): void => {
+	for (const name of [...entries.keys()]) if (name.startsWith(prefix)) entries.delete(name);
+};
+
 export const memo = <T>(key: string, ms: number, load: () => Promise<T>): Promise<T> => {
 	const now = Date.now();
 	const entry = entries.get(key);

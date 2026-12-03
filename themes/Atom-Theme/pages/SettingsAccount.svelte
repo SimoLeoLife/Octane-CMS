@@ -4,6 +4,7 @@
 	import Label from '#theme/components/form/Label.svelte';
 	import PrimaryButton from '#theme/components/form/PrimaryButton.svelte';
 	import Notice from '#theme/components/Notice.svelte';
+	import DesignModeCard from '#theme/components/DesignModeCard.svelte';
 	import SettingsMenu from '#theme/components/SettingsMenu.svelte';
 	import SocialButtons from '#theme/components/SocialButtons.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
@@ -104,6 +105,8 @@
 			</div>
 		</section>
 	{/if}
+
+	<DesignModeCard mode={data.designMode} />
 
 	<section class="rounded-lg bg-white p-6 shadow-sm dark:bg-gray-900 dark:text-gray-200">
 		<h2 class="mb-2 text-lg font-semibold">{t()('Remove all friends')}</h2>

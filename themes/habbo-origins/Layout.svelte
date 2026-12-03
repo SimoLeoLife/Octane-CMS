@@ -20,7 +20,9 @@
 	const t = $derived(translate());
 	const path = $derived(page.url.pathname);
 	const look = $derived(data.themeSettings['habbo-origins'] ?? {});
-	const logo = $derived(look.logo || data.site.logo);
+	/** Today's site design for this visitor (housekeeping: Themes → Designs): its colours and logo win. */
+	const design = $derived(data.design);
+	const logo = $derived(design?.logo || look.logo || data.site.logo);
 
 	type Tab = { href: string; label: string; match: string };
 	const tabs = $derived<Tab[]>([
@@ -58,7 +60,7 @@
 	<title>{data.site.hotelName}</title>
 </svelte:head>
 
-<div class="ho" style:--ho-page={look.background_colour} style:--ho-orange={look.container_colour} style:--ho-accent={look.accent_colour}>
+<div class={['ho', design?.background && 'ho-has-design-bg']} style:--ho-design-bg={design?.background ? `url("${design.background}")` : undefined} style:--ho-page={design?.surfaceDeep ?? look.background_colour} style:--ho-orange={design?.secondary ?? look.container_colour} style:--ho-accent={design?.accent ?? look.accent_colour} data-design={design?.slug}>
 	<!-- The Origins top bar: the login (or the player's buttons) and Play, over the whole width. -->
 	<header class="ho-topbar">
 		<div class="ho-wrap ho-topbar-inner">

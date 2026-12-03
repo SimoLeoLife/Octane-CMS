@@ -46,7 +46,7 @@
 					{#if position.status}
 						<p class="mt-auto rounded bg-gray-100 p-2 text-center text-sm font-semibold text-gray-600 dark:bg-gray-700 dark:text-gray-300">{t()('You have already applied')}</p>
 					{:else}
-						<a href={applyLink(position)} class="mt-auto rounded bg-[#eeb425] p-2 text-center font-semibold text-white hover:bg-[#d49f1c]">{t()('Apply')}</a>
+						<a href={applyLink(position)} class="mt-auto rounded bg-[var(--atom-accent,#eeb425)] p-2 text-center font-semibold text-white hover:bg-[var(--atom-accent-dark,#d49f1c)]">{t()('Apply')}</a>
 					{/if}
 				</article>
 			{:else}

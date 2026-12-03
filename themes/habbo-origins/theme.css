@@ -49,6 +49,24 @@
 	line-height: 1.25;
 }
 
+/* A live site design with a picture: it fills the page behind everything, centred and fixed. */
+.ho.ho-has-design-bg {
+	background: var(--ho-design-bg) center top / cover no-repeat fixed, var(--ho-page);
+}
+
+/* Loose text on the picture (the side links and the footer) sits on a dark plate so it stays readable. */
+.ho-has-design-bg .ho-side-links,
+.ho-has-design-bg .ho-footer .ho-wrap {
+	background: rgb(0 0 0 / 0.55);
+	border-radius: 8px;
+	padding: 8px 12px;
+}
+
+.ho-has-design-bg .ho-side-links {
+	width: fit-content;
+	margin-inline: auto;
+}
+
 .ho * {
 	font-family: inherit;
 }

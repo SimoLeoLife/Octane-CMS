@@ -1,5 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { audit } from '#lib/server/housekeeping/audit.ts';
+import { ALL_THEMES, forgetActiveDesign } from '#lib/server/designs.ts';
 import { deleteDesign, listDesigns, readDesign, saveDesign } from '#lib/server/housekeeping/designs.ts';
 import { translate } from '#lib/server/i18n/translate.ts';
 import { themeDesignEffects, themeManifests } from '#lib/server/themeSettings.ts';
@@ -32,9 +33,10 @@ const BLANK = {
 	offer_key: ''
 };
 
-/** The theme whose designs are shown: ?theme=, else the theme in use. */
+/** The theme whose designs are shown: ?theme= (or * for every theme), else the theme in use. */
 const themeOf = (value: string | null) => {
 	const names = themeManifests().map((theme) => theme.name);
+	if (value === ALL_THEMES) return ALL_THEMES;
 	return value && names.includes(value) ? value : names.includes(themeName) ? themeName : (names[0] ?? themeName);
 };
 
@@ -44,7 +46,7 @@ export const load: PageServerLoad = async ({ url }) => {
 	const chosen = Number(url.searchParams.get('design'));
 	const selected = url.searchParams.has('new') ? BLANK : (designs.find((design) => design.id === chosen) ?? null);
 
-	return { themes: themeManifests().map((each) => each.name), active: themeName, theme, effects: themeDesignEffects()[theme] ?? [], designs, selected, saved: url.searchParams.has('saved') };
+	return { themes: [ALL_THEMES, ...themeManifests().map((each) => each.name)], active: themeName, theme, effects: themeDesignEffects()[theme] ?? [], designs, selected, saved: url.searchParams.has('saved') };
 };
 
 /** An uploaded picture (stored under /storage/themes), or undefined when none was chosen. */
@@ -78,6 +80,7 @@ export const actions: Actions = {
 		const saved = await saveDesign(id, values, theme);
 		if (saved === 'taken') return fail(422, { values: { ...values, id, offer_key: '' }, errors: { slug: t('Another design already has this key.') } as Record<string, string> });
 
+		forgetActiveDesign();
 		await audit(event, id === null ? 'themes.designs.create' : 'themes.designs.update', saved, { theme, name: values.name, slug: values.slug, enabled: values.enabled, schedule: values.schedule });
 		redirect(303, `/housekeeping/themes/designs?theme=${encodeURIComponent(theme)}&design=${saved}&saved`);
 	},
@@ -88,6 +91,7 @@ export const actions: Actions = {
 		if (!Number.isInteger(id) || id < 1) return fail(422, { errors: { form: 'Unknown design.' } as Record<string, string> });
 
 		await deleteDesign(id);
+		forgetActiveDesign();
 		await audit(event, 'themes.designs.delete', id);
 		redirect(303, `/housekeeping/themes/designs?theme=${encodeURIComponent(themeOf(String(form.get('theme') ?? '')))}`);
 	}

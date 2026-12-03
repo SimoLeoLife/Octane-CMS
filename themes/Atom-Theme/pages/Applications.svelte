@@ -36,7 +36,7 @@
 				{#if position.status}
 					<p class="rounded bg-gray-100 p-2 text-center text-sm font-semibold dark:bg-gray-900">{t()('You have applied')} ({t()(position.status)})</p>
 				{:else}
-					<a href={`${base}/${position.id}`} class="rounded bg-[#eeb425] px-4 py-2 text-center font-semibold text-white hover:bg-[#d49f1c]">{t()('Apply')}</a>
+					<a href={`${base}/${position.id}`} class="rounded bg-[var(--atom-accent,#eeb425)] px-4 py-2 text-center font-semibold text-white hover:bg-[var(--atom-accent-dark,#d49f1c)]">{t()('Apply')}</a>
 				{/if}
 			</article>
 		{/each}

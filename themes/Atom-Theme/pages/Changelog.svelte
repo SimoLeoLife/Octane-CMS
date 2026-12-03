@@ -17,7 +17,7 @@
 		return `/changelog${query ? `?${query}` : ''}`;
 	};
 	// The text takes the card's colour (white cards in Atom-Theme, dark ones in other themes): only shades of it here.
-	const chip = (active: boolean) => ['rounded-full border px-3 py-1 text-sm', active ? 'border-[#eeb425] bg-[#eeb425] font-semibold !text-gray-900' : 'border-current/25 !text-inherit hover:border-[#eeb425]'];
+	const chip = (active: boolean) => ['rounded-full border px-3 py-1 text-sm', active ? 'border-[var(--atom-accent,#eeb425)] bg-[var(--atom-accent,#eeb425)] font-semibold !text-gray-900' : 'border-current/25 !text-inherit hover:border-[var(--atom-accent,#eeb425)]'];
 </script>
 
 <svelte:head><title>{t('Changelog')} - {data.site.hotelName}</title></svelte:head>
@@ -26,7 +26,7 @@
 	<ContentCard icon="chat-icon" title={t('Changelog')} subtitle={t('Releases') + ': ' + data.overview.releases + ' · ' + t('Changes') + ': ' + data.overview.changes}>
 		<form method="GET" action="/changelog" class="flex gap-2" role="search">
 			<input type="search" name="q" value={data.search} maxlength="100" placeholder={t('Version or feature ...')} aria-label={t('Search the changelog')} class="w-full rounded border-4 border-gray-200 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200" />
-			<button class="rounded bg-[#eeb425] px-4 font-semibold text-white">{t('Search')}</button>
+			<button class="rounded bg-[var(--atom-accent,#eeb425)] px-4 font-semibold text-white">{t('Search')}</button>
 		</form>
 		{#if data.overview.areas.length}
 			<p class="text-sm font-semibold">{t('Areas')}</p>
@@ -53,7 +53,7 @@
 				{#each release.entries as entry, index (index)}
 					{@const meta = changeType(entry.type, t)}
 					<li class="flex gap-2 rounded border border-current/20 p-2">
-						<span class="font-bold text-[#eeb425]" aria-hidden="true">{meta.icon}</span>
+						<span class="font-bold text-[var(--atom-accent,#eeb425)]" aria-hidden="true">{meta.icon}</span>
 						<span><span class="text-xs font-semibold uppercase opacity-70">{meta.label}</span><strong class="block">{entry.title}</strong>{#if entry.body}<span class="block text-sm opacity-85">{entry.body}</span>{/if}</span>
 					</li>
 				{/each}
