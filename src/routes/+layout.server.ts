@@ -8,8 +8,12 @@ import { canEnterHousekeeping, canUse } from '#lib/server/housekeeping/access.ts
 import { locales, messagesFor } from '#lib/server/i18n/messages.ts';
 import { site } from '#lib/server/site.ts';
 import { themeValues } from '#lib/server/themeSettings.ts';
+import { themeName } from '#lib/theme.ts';
 import { onlineCount } from '#lib/server/users.ts';
 import type { LayoutServerLoad } from './$types';
+
+/** The theme every other theme builds on (tools/theme.ts): its pages fill in what a theme leaves out. */
+const BASE_THEME = 'Atom-Theme';
 
 export const load: LayoutServerLoad = async ({ locals, cookies }) => {
 	const [siteInfo, online, wallet, housekeeping, logoGenerator, themeSettings, live, choice] = await Promise.all([
@@ -39,8 +43,12 @@ export const load: LayoutServerLoad = async ({ locals, cookies }) => {
 		/** The visitor's cookie choice (null until they made one: the banner shows). */
 		consent: parseConsent(cookies.get(CONSENT_COOKIE)),
 		site: siteInfo,
-		/** Each theme's settings (housekeeping: Theme settings), by theme name: the hotel's value or the theme's default. */
-		themeSettings,
+		/**
+		 * The settings (housekeeping: Theme settings) of the theme in use and of the base theme whose pages it borrows, by
+		 * theme name: the hotel's value or the theme's default. Other installed themes stay on the server: pages do not
+		 * read them, and what a hotel has installed is not the visitors' business.
+		 */
+		themeSettings: Object.fromEntries([BASE_THEME, themeName].filter((name) => name in themeSettings).map((name) => [name, themeSettings[name]])),
 		/** The site design this visitor sees now (housekeeping: Themes → Designs), or null: seasons and events for themes that wear them. */
 		design,
 		/** The live design the player is asked about (accept or decline), or null. */
