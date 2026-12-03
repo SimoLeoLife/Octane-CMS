@@ -6,13 +6,31 @@ import { env } from '#lib/server/env.ts';
 import { translate } from '#lib/server/i18n/translate.ts';
 import { claimReferralReward, meOverview, onlineFriends, referralStatus } from '#lib/server/me.ts';
 import { hit } from '#lib/server/ratelimit.ts';
+import { reminderIds } from '#lib/server/eventReminders.ts';
+import { upcomingEvents } from '#lib/server/events.ts';
 import { settings } from '#lib/server/settings.ts';
+import { themeValues } from '#lib/server/themeSettings.ts';
+import { themeName } from '#lib/theme.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	if (!locals.user) redirect(303, '/');
 
-	const [friends, referrals, latest, values, overview] = await Promise.all([onlineFriends(locals.user.id), referralStatus(locals.user.id), latestArticles(7), settings(), meOverview(locals.user.id)]);
+	const userId = locals.user.id;
+	const [friends, referrals, latest, values, overview, nextEvent] = await Promise.all([
+		onlineFriends(userId),
+		referralStatus(userId),
+		latestArticles(7),
+		settings(),
+		meOverview(userId),
+		// The next event (null: none planned), when the theme's event calendar is on; undefined when it is off.
+		themeValues().then(async (themes) => {
+			if (themes[themeName]?.events !== '1') return undefined;
+			const [event] = await upcomingEvents(1);
+			if (!event) return null;
+			return { ...event, reminded: (await reminderIds(userId)).includes(event.id) };
+		})
+	]);
 	const tags = await tagsForArticles(latest.map((article) => article.id));
 	const articles = latest.map((article) => ({ ...article, tags: tags.get(article.id) ?? [] }));
 
@@ -21,6 +39,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 		overview,
 		referrals: { ...referrals, link: referrals.code ? `${env.origin}/register/${encodeURIComponent(referrals.code)}` : '' },
 		articles,
+		nextEvent,
 		backdrop: values.get('cms_me_backdrop') ?? '',
 		discordWidgetId: values.get('discord_widget_id') ?? ''
 	};

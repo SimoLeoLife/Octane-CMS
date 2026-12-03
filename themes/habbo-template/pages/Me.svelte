@@ -1,6 +1,7 @@
 <script lang="ts">
-	import { formatDate } from '#lib/datetime.ts';
+	import { formatClock, formatDate } from '#lib/datetime.ts';
 	import { enhance } from '$app/forms';
+	import { invalidateAll } from '$app/navigation';
 	import PlayingBox from '#theme/components/PlayingBox.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
 	import type { MeData, MeForm } from '#lib/theme.ts';
@@ -11,6 +12,10 @@
 	 * parents' boxes.
 	 */
 	let { data, form }: { data: MeData; form: MeForm } = $props();
+	/** "Remind me" posts to the event calendar's action; the player stays here and the card updates. */
+	const stay = () => async () => {
+		await invalidateAll();
+	};
 	const t = useTranslator();
 	const hotel = $derived(data.site.hotelName);
 	const user = $derived(data.user!);
@@ -63,6 +68,34 @@
 	</section>
 
 	<aside class="flex flex-col gap-6">
+		{#if data.nextEvent !== undefined}
+			{@const event = data.nextEvent}
+			<section class="hb-box">
+				<h3 class="hb-condensed">{event && new Date(event.startsAt).getTime() <= Date.now() ? t()('Happening now') : t()('Next event')}</h3>
+				<div class="hb-box-body hb-me-event">
+					{#if event}
+						{#if event.image}<img class="hb-me-event-image" src={event.image} alt="" />{/if}
+						<a class="hb-me-event-row" href={`/community/events?month=${event.startsAt.slice(0, 7)}#event-${event.id}`}>
+							<span class="hb-me-event-date"><b>{formatDate(event.startsAt, data.locale, { day: 'numeric' })}</b><small>{formatDate(event.startsAt, data.locale, { month: 'short' })}</small></span>
+							<span><strong>{event.title}</strong><small>{formatClock(event.startsAt, data.locale)}{#if event.host}{' · '}{event.host}{/if}</small></span>
+						</a>
+						<div class="hb-me-event-actions">
+							{#if new Date(event.startsAt).getTime() > Date.now()}
+								<form method="POST" action="/community/events?/remind" use:enhance={stay}>
+									<input type="hidden" name="event" value={event.id} />
+									<button class="hb-btn hb-me-event-remind" aria-pressed={event.reminded}>🔔 {event.reminded ? t()('Reminder on') : t()('Remind me')}</button>
+								</form>
+							{/if}
+							{#if event.roomId}<a class="hb-btn hb-btn-green" href={`/game/nitro?room=${event.roomId}`} target="hotel-client">{t()('Enter room')}</a>{/if}
+						</div>
+					{:else}
+						<p>{t()('No events planned yet.')}</p>
+					{/if}
+					<p class="hb-me-event-link"><a href="/community/events">{t()('Event calendar')} &rsaquo;</a></p>
+				</div>
+			</section>
+		{/if}
+
 		<section class="hb-box">
 			<h3 class="hb-condensed">{t()('Online Friends')}</h3>
 			<div class="hb-box-body hb-com-friends">

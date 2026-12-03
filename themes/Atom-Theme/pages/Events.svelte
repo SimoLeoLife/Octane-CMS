@@ -3,12 +3,15 @@
 	import ContentCard from '#theme/components/ContentCard.svelte';
 	import EventCalendar from '../components/EventCalendar.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
-	import { eventCategory } from '#lib/events.ts';
+	import { enhance } from '$app/forms';
+	import type { SubmitFunction } from '$app/forms';
+	import { eventCategory, ROOM_EVENT } from '#lib/events.ts';
 	import type { EventsData } from '#lib/theme.ts';
 
 	/**
-	 * The event calendar (housekeeping: Community → Events): the events of a month with "Enter room", what is next,
-	 * and the campaign calendar running in the game with the days this player opened. Text takes the card's colour.
+	 * The event calendar (housekeeping: Community → Events): the events of a month with "Enter room" and "Remind me",
+	 * the room events players run in the game now, what is next, and the campaign calendar running in the game with the
+	 * days this player opened. Text takes the card's colour.
 	 */
 	let { data }: { data: EventsData } = $props();
 	const translate = useTranslator();
@@ -23,8 +26,27 @@
 		const d = new Date(iso);
 		return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 	};
-	const onDay = (event: (typeof data.events)[number], key: string) => dayOf(event.startsAt) <= key && key <= dayOf(event.endsAt ?? event.startsAt);
-	const shown = $derived(selected ? data.events.filter((event: (typeof data.events)[number]) => onDay(event, selected!)) : data.events);
+	type Room = (typeof data.rooms)[number];
+	type Listed = (typeof data.events)[number] & { gameCategory?: string | null; users?: number };
+	/** The month's events with the room events players run now (as their own kind; ids below 0 so they never clash). */
+	const all = $derived<Listed[]>(
+		[
+			...data.events,
+			...data.rooms
+				.filter((room: Room) => room.startsAt.slice(0, 7) <= data.month.key && data.month.key <= room.endsAt.slice(0, 7))
+				.map((room: Room) => ({ id: -room.roomId, title: room.title, description: room.description, category: ROOM_EVENT, image: null, roomId: room.roomId, host: room.owner, startsAt: room.startsAt, endsAt: room.endsAt, gameCategory: room.category, users: room.users }))
+		].sort((a, b) => a.startsAt.localeCompare(b.startsAt))
+	);
+	const onDay = (event: Listed, key: string) => dayOf(event.startsAt) <= key && key <= dayOf(event.endsAt ?? event.startsAt);
+	const shown = $derived(selected ? all.filter((event) => onDay(event, selected!)) : all);
+	const reminded = $derived(new Set(data.reminders));
+	/** A reminder that could not be set (the event started meanwhile, too many): shown above the list. */
+	let remindError = $state('');
+	const remind: SubmitFunction = () => async ({ result, update }) => {
+		remindError = result.type === 'failure' ? String(result.data?.error ?? '') : '';
+		await update({ reset: false, invalidateAll: true });
+	};
+	const future = (event: Listed) => event.id > 0 && new Date(event.startsAt).getTime() > Date.now();
 	// A new month starts with the whole month again.
 	$effect(() => {
 		void data.month.key;
@@ -37,26 +59,35 @@
 
 <div class="col-span-12 flex flex-col gap-4 lg:col-span-8">
 	<ContentCard icon="chat-icon" title={t('Event calendar')} subtitle={monthTitle}>
-		<EventCalendar year={data.month.year} month={data.month.month} events={data.events} locale={data.locale} previous={data.month.previous} next={data.month.next} {t} bind:selected />
+		<EventCalendar year={data.month.year} month={data.month.month} events={all} locale={data.locale} previous={data.month.previous} next={data.month.next} {t} bind:selected />
 		{#if selected}
 			<p class="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold">
 				<span>{date(`${selected}T12:00:00`, { weekday: 'long', day: 'numeric', month: 'long' })}</span>
 				<button type="button" class="underline" onclick={() => (selected = null)}>{t('Show the whole month')}</button>
 			</p>
 		{/if}
+		{#if remindError}<p class="rounded border border-red-400 bg-red-100 p-2 text-sm font-semibold text-red-800" role="alert">{remindError}</p>{/if}
 		<ul class="flex flex-col gap-2">
 			{#each shown as event (event.id)}
 				{@const kind = eventCategory(event.category, t)}
 				<li id={`event-${event.id}`} class="flex flex-wrap items-center gap-3 rounded border border-current/20 p-3" style:border-left={`4px solid ${kind.color}`}>
 					{#if event.image}<img src={event.image} alt="" class="h-16 w-24 rounded object-cover" />{/if}
 					<span class="min-w-0 flex-1">
-						<span class="text-xs font-semibold uppercase opacity-70">{kind.icon} {kind.label}</span>
+						<span class="text-xs font-semibold uppercase opacity-70">{kind.icon} {event.gameCategory ?? kind.label}{#if event.category === ROOM_EVENT}{' · '}{t('Player event')}{/if}</span>
 						<strong class="block">{event.title}</strong>
 						<span class="block text-sm opacity-85">
-							{date(event.startsAt, { weekday: 'long', day: 'numeric', month: 'long' })} · {time(event.startsAt)}{#if event.endsAt}{' – '}{time(event.endsAt)}{/if}{#if event.host}{' · '}{t('Hosted by :name', { name: event.host })}{/if}
+							{date(event.startsAt, { weekday: 'long', day: 'numeric', month: 'long' })} · {time(event.startsAt)}{#if event.endsAt}{' – '}{time(event.endsAt)}{/if}{#if event.host}{' · '}{t('Hosted by :name', { name: event.host })}{/if}{#if event.users}{' · '}{t(':count in the room', { count: event.users })}{/if}
 						</span>
 						{#if event.description}<span class="mt-1 block text-sm opacity-85">{event.description}</span>{/if}
 					</span>
+					{#if data.user && future(event)}
+						<form method="POST" action="?/remind" use:enhance={remind}>
+							<input type="hidden" name="event" value={event.id} />
+							<button type="submit" class={['rounded border-2 px-3 py-2 text-sm font-semibold', reminded.has(event.id) ? 'border-[#eeb425] bg-[#eeb425] !text-gray-900' : 'border-current/40']} aria-pressed={reminded.has(event.id)}>
+								{reminded.has(event.id) ? `🔔 ${t('Reminder on')}` : `🔔 ${t('Remind me')}`}
+							</button>
+						</form>
+					{/if}
 					{#if event.roomId}<a href={`/game/nitro?room=${event.roomId}`} target="hotel-client" class="rounded bg-[#eeb425] px-3 py-2 text-sm font-semibold !text-gray-900">{t('Enter room')}</a>{/if}
 				</li>
 			{:else}
@@ -81,6 +112,25 @@
 			{/each}
 		</ul>
 	</ContentCard>
+
+	{#if data.rooms.length}
+		<ContentCard icon="chat-icon" title={t('Live in rooms')} subtitle={t('Events players run now')}>
+			<ul class="flex flex-col gap-2">
+				{#each data.rooms.slice(0, 6) as room (room.roomId)}
+					<li>
+						<a href={`/game/nitro?room=${room.roomId}`} target="hotel-client" class="flex items-center justify-between gap-2 !text-inherit">
+							<span class="min-w-0">
+								<span class="block text-xs opacity-70">{room.category ?? t('Player event')} · {t('until :time', { time: time(room.endsAt) })}</span>
+								<strong class="block truncate">{room.title}</strong>
+								<span class="block truncate text-xs opacity-70">{room.roomName}{#if room.owner}{' · '}{room.owner}{/if}</span>
+							</span>
+							<span class="shrink-0 rounded bg-[#eeb425] px-2 py-1 text-xs font-bold text-gray-900">{room.users} 👤</span>
+						</a>
+					</li>
+				{/each}
+			</ul>
+		</ContentCard>
+	{/if}
 
 	{#if data.campaign}
 		{@const campaign = data.campaign}

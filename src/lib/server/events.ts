@@ -122,3 +122,69 @@ export const runningCampaign = async (userId: number | null, now = new Date()): 
 		opened: opened.sort((a, b) => a - b)
 	};
 };
+
+/** A room event a player started in the game (the navigator's "Promote room"; the emulator's room_promotions). */
+export interface RoomEvent {
+	roomId: number;
+	roomName: string;
+	owner: string | null;
+	title: string;
+	description: string;
+	/** The game's category name (emulator setting navigator.eventcategories), or null when unknown. */
+	category: string | null;
+	/** Players in the room now. */
+	users: number;
+	/** ISO times. */
+	startsAt: string;
+	endsAt: string;
+}
+
+/** "1,Hottest Events,false;2,Parties & Music,true;…" → id → name. */
+export const parseEventCategories = (value: string): Map<number, string> => {
+	const names = new Map<number, string>();
+	for (const part of value.split(';')) {
+		const [id, name] = part.split(',');
+		if (/^\d+$/.test(id?.trim() ?? '') && name?.trim()) names.set(Number(id), name.trim().slice(0, 60));
+	}
+	return names;
+};
+
+/**
+ * The room events running now (players promote a room for two hours from the navigator), busiest first; empty when
+ * the emulator has no room_promotions table.
+ */
+export const roomEvents = (limit = 20, now = new Date()) =>
+	memo(`events-rooms:${limit}:${Math.floor(now.getTime() / 60_000)}`, 60_000, async (): Promise<RoomEvent[]> => {
+		const seconds = Math.floor(now.getTime() / 1000);
+		const rows = await sql<{ room_id: number; title: string; description: string; start_timestamp: number; end_timestamp: number; category: number; name: string | null; owner_name: string | null; users: number | null }>`
+			SELECT p.room_id, p.title, p.description, p.start_timestamp, p.end_timestamp, p.category, r.name, r.owner_name, r.users
+			FROM room_promotions p INNER JOIN rooms r ON r.id = p.room_id
+			WHERE p.end_timestamp > ${seconds}
+			ORDER BY r.users DESC, p.start_timestamp DESC LIMIT ${limit}`
+			.execute(db())
+			.then((result) => result.rows)
+			.catch(() => []);
+		if (!rows.length) return [];
+
+		const categories = await sql<{ value: string }>`SELECT \`value\` FROM emulator_settings WHERE \`key\` = 'navigator.eventcategories'`
+			.execute(db())
+			.then((result) => parseEventCategories(String(result.rows[0]?.value ?? '')))
+			.catch(() => new Map<number, string>());
+
+		return rows.map((row) => {
+			const end = Number(row.end_timestamp);
+			// Older emulators store -1 as the start: a promotion lasts two hours, so it started two hours before its end.
+			const start = Number(row.start_timestamp) > 0 ? Number(row.start_timestamp) : end - 7200;
+			return {
+				roomId: Number(row.room_id),
+				roomName: row.name ?? '',
+				owner: row.owner_name,
+				title: String(row.title ?? '').slice(0, 127),
+				description: String(row.description ?? '').slice(0, 300),
+				category: categories.get(Number(row.category)) ?? null,
+				users: Number(row.users ?? 0),
+				startsAt: new Date(start * 1000).toISOString(),
+				endsAt: new Date(end * 1000).toISOString()
+			};
+		});
+	});

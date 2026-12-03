@@ -1,11 +1,17 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { invalidateAll } from '$app/navigation';
 	import ArticleCard from '#theme/components/ArticleCard.svelte';
 	import DiscordWidget from '#theme/components/DiscordWidget.svelte';
+	import { formatClock, formatDate } from '#lib/datetime.ts';
 	import { useTranslator } from '#lib/i18n.ts';
 	import type { MeData, MeForm } from '#lib/theme.ts';
 
 	let { data, form }: { data: MeData; form: MeForm } = $props();
+	/** "Remind me" posts to the event calendar's action; the player stays here and the card updates. */
+	const stay = () => async () => {
+		await invalidateAll();
+	};
 	const t = useTranslator();
 	const user = $derived(data.user!);
 	const canClaim = $derived(data.referrals.needed > 0 && data.referrals.total >= data.referrals.needed);
@@ -100,6 +106,38 @@
 </div>
 
 <div class="col-span-12 space-y-4 md:col-span-3">
+	{#if data.nextEvent !== undefined}
+		{@const event = data.nextEvent}
+		<section class="rounded-lg bg-white p-3 shadow dark:bg-gray-900 dark:text-gray-200">
+			<p class="mb-2 text-xs font-bold tracking-wide text-[#c8920b] uppercase">{event && new Date(event.startsAt).getTime() <= Date.now() ? t()('Happening now') : t()('Next event')}</p>
+			{#if event}
+				{#if event.image}<img src={event.image} alt="" class="mb-2 h-24 w-full rounded object-cover" />{/if}
+				<a href={`/community/events?month=${event.startsAt.slice(0, 7)}#event-${event.id}`} class="flex items-center gap-3 !text-inherit">
+					<span class="grid h-12 w-12 shrink-0 place-items-center rounded bg-[#eeb425] leading-none font-bold text-gray-900">
+						<span class="text-lg">{formatDate(event.startsAt, data.locale, { day: 'numeric' })}</span>
+						<span class="text-[10px] uppercase">{formatDate(event.startsAt, data.locale, { month: 'short' })}</span>
+					</span>
+					<span class="min-w-0">
+						<strong class="block truncate">{event.title}</strong>
+						<span class="block text-xs text-gray-500 dark:text-gray-400">{formatClock(event.startsAt, data.locale)}{#if event.host}{' · '}{event.host}{/if}</span>
+					</span>
+				</a>
+				<div class="mt-3 grid gap-2">
+					{#if new Date(event.startsAt).getTime() > Date.now()}
+						<form method="POST" action="/community/events?/remind" use:enhance={stay}>
+							<input type="hidden" name="event" value={event.id} />
+							<button class={['w-full rounded px-2 py-1.5 text-sm font-semibold', event.reminded ? 'bg-[#eeb425] text-gray-900' : 'bg-gray-200 text-gray-800 dark:bg-gray-700 dark:text-gray-100']} aria-pressed={event.reminded}>🔔 {event.reminded ? t()('Reminder on') : t()('Remind me')}</button>
+						</form>
+					{/if}
+					{#if event.roomId}<a href={`/game/nitro?room=${event.roomId}`} target="hotel-client" class="rounded bg-green-600 px-2 py-1.5 text-center text-sm font-semibold !text-white hover:bg-green-700">{t()('Enter room')}</a>{/if}
+				</div>
+			{:else}
+				<p class="text-sm text-gray-500 dark:text-gray-400">{t()('No events planned yet.')}</p>
+			{/if}
+			<a href="/community/events" class="mt-2 block text-right text-sm font-semibold !text-[#c8920b]">{t()('Event calendar')} →</a>
+		</section>
+	{/if}
+
 	{#if data.articles.length > 0}
 		<div class="relative">
 			<ArticleCard article={data.articles[slide] ?? data.articles[0]} imager={data.site.avatarImager} hotelName={data.site.hotelName} />

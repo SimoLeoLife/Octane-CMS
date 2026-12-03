@@ -713,6 +713,16 @@ export const MIGRATIONS: Migration[] = [
 			// even when nobody touched it (it was off by default then): those stored values go, so the default applies.
 			await run(db, "DELETE FROM website_settings WHERE `key` LIKE 'theme:%:events' AND `value` = '0'");
 		}
+	},
+	{
+		id: 41,
+		name: 'event reminders',
+		up: async (db) => {
+			// A player's "Remind me" on an event: an alert in the game when it starts (sent_at once it went out).
+			await create(db, 'octane_cms_event_reminders', `event_id BIGINT UNSIGNED NOT NULL, user_id INT UNSIGNED NOT NULL, locale VARCHAR(10) NOT NULL DEFAULT 'en',
+				sent_at DATETIME NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (event_id, user_id), INDEX octane_cms_event_reminders_user (user_id),
+				INDEX octane_cms_event_reminders_due (sent_at, event_id)`);
+		}
 	}
 ];
 

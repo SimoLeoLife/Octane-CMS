@@ -177,6 +177,15 @@ export interface OctaneCmsEventsTable {
 	updated_at: Date | null;
 }
 
+export interface OctaneCmsEventRemindersTable {
+	event_id: number;
+	user_id: number;
+	/** The player's language when they asked (the alert is written in it). */
+	locale: Generated<string>;
+	sent_at: Date | null;
+	created_at: Generated<Date>;
+}
+
 export interface WebsiteChangelogReleasesTable {
 	id: Generated<number>;
 	version: string;
@@ -720,6 +729,7 @@ export interface Database {
 	octane_cms_theme_designs: WebsiteThemeDesignsTable;
 	octane_cms_user_designs: WebsiteUserDesignsTable;
 	octane_cms_events: OctaneCmsEventsTable;
+	octane_cms_event_reminders: OctaneCmsEventRemindersTable;
 	octane_cms_changelog_releases: WebsiteChangelogReleasesTable;
 	octane_cms_changelog_entries: WebsiteChangelogEntriesTable;
 	octane_cms_article_categories: WebsiteArticleCategoriesTable;

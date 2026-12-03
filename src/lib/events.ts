@@ -12,7 +12,11 @@ export const EVENT_CATEGORIES: Record<string, { label: string; icon: string; col
 	official: { label: 'Official', icon: '◆', color: '#1fc8c3' }
 };
 
+/** The kind of a room event a player runs in the game (the navigator's "Promote room"); not one staff can choose. */
+export const ROOM_EVENT = 'room-event';
+
 export const eventCategory = (key: string, t: (text: string) => string) => {
+	if (key === ROOM_EVENT) return { label: t('Player event'), icon: '⌂', color: '#ffffff' };
 	const known = EVENT_CATEGORIES[key];
 	return known ? { label: t(known.label), icon: known.icon, color: known.color } : { label: key.charAt(0).toUpperCase() + key.slice(1), icon: '•', color: '#8edb32' };
 };
