@@ -7,3 +7,4 @@ node_modules
 
 # Copies of themes/<name>/static (made when the dev server or a build starts)
 /static/themes/
+.octane-cache/

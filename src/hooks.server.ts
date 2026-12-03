@@ -7,6 +7,7 @@ import { accessFor } from '#lib/server/access.ts';
 import { canUse, sectionOf } from '#lib/server/housekeeping/access.ts';
 import { isLocale, LOCALE_COOKIE } from '#lib/server/i18n/messages.ts';
 import { serveAsset } from '#lib/server/assets.ts';
+import { compressed } from '#lib/server/compress.ts';
 import { clearSessionCookie, resolveSession, SESSION_COOKIE } from '#lib/server/auth/session.ts';
 import { env } from '#lib/server/env.ts';
 import { clientIp } from '#lib/server/auth/login.ts';
@@ -236,5 +237,6 @@ export const handle: Handle = async ({ event, resolve }) => {
 		}
 	}
 
-	return response;
+	// Pages and data go out compressed (a fifth of the size or less): the biggest part of a page's load time.
+	return compressed(event.request, pathname, response);
 };

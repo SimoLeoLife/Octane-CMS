@@ -1,7 +1,10 @@
-import { createReadStream } from 'node:fs';
-import { stat } from 'node:fs/promises';
-import { extname, resolve, sep } from 'node:path';
+import { createHash } from 'node:crypto';
+import { createReadStream, createWriteStream } from 'node:fs';
+import { mkdir, rename, rm, stat } from 'node:fs/promises';
+import { extname, join, resolve, sep } from 'node:path';
 import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
+import { constants as zlib, createBrotliCompress, createGzip } from 'node:zlib';
 
 const TYPES: Record<string, string> = {
 	'.png': 'image/png',
@@ -73,6 +76,72 @@ export const notModified = (request: Request, etag: string, mtimeMs: number): bo
 	return Number.isFinite(since) && Math.floor(mtimeMs / 1000) * 1000 <= since;
 };
 
+/** Text files shrink a lot (the game client's code and gamedata to a fifth or less); pictures, sounds and fonts do not. */
+const COMPRESSIBLE = new Set(['.css', '.js', '.json', '.jsonc', '.svg', '.html', '.txt', '.xml', '.map', '.webmanifest', '.wasm', '.ttf']);
+const COMPRESS_MIN = 1024;
+const COMPRESS_MAX = 128 * 1024 * 1024;
+
+export type Encoding = 'br' | 'gzip';
+
+/** The best encoding the browser takes (Accept-Encoding; "br;q=0" means not that one), or null. */
+export const encodingFor = (accept: string | null): Encoding | null => {
+	const offered = new Map(
+		(accept ?? '')
+			.toLowerCase()
+			.split(',')
+			.map((part) => part.trim().split(';'))
+			.map(([name, ...params]): [string, boolean] => [name.trim(), !params.some((param) => /^\s*q=0(\.0*)?\s*$/.test(param))])
+	);
+	return offered.get('br') ? 'br' : offered.get('gzip') ? 'gzip' : null;
+};
+
+/** Compressed copies are kept here (made once per file and change): OCTANE_CACHE_DIR, else .octane-cache in the site's folder. */
+const cacheDir = () => resolve(process.env.OCTANE_CACHE_DIR || '.octane-cache', 'compressed');
+const making = new Map<string, Promise<string | null>>();
+let cacheBroken = false;
+
+/**
+ * The compressed copy of a file (its path), made the first time it is asked for and reused until the file changes.
+ * Many requests for the same file wait for one compression, so a flood costs the work once. Null when it cannot be
+ * made (a folder that cannot be written): the file is then sent as it is.
+ */
+const compressedCopy = (file: string, info: { size: number; mtimeMs: number }, encoding: Encoding): Promise<string | null> => {
+	if (cacheBroken) return Promise.resolve(null);
+	const name = `${createHash('sha1').update(file).digest('hex')}-${info.size.toString(36)}-${Math.floor(info.mtimeMs).toString(36)}.${encoding}`;
+	const target = join(cacheDir(), name);
+	const running = making.get(target);
+	if (running) return running;
+
+	const job = (async () => {
+		try {
+			if ((await stat(target)).isFile()) return target;
+		} catch {
+			// Not made yet.
+		}
+		const partial = `${target}.${process.pid}.part`;
+		try {
+			await mkdir(cacheDir(), { recursive: true });
+			const compress =
+				encoding === 'br'
+					? createBrotliCompress({ params: { [zlib.BROTLI_PARAM_QUALITY]: 6, [zlib.BROTLI_PARAM_SIZE_HINT]: info.size } })
+					: createGzip({ level: 6 });
+			await pipeline(createReadStream(file), compress, createWriteStream(partial, { mode: 0o600 }));
+			await rename(partial, target);
+			return target;
+		} catch (error) {
+			await rm(partial, { force: true }).catch(() => undefined);
+			if ((error as NodeJS.ErrnoException).code === 'EACCES' || (error as NodeJS.ErrnoException).code === 'EROFS' || (error as NodeJS.ErrnoException).code === 'EPERM') {
+				cacheBroken = true;
+				console.warn(`[octane-cms] Cannot write ${cacheDir()}: files are sent uncompressed. Make the folder writable or set OCTANE_CACHE_DIR.`);
+			}
+			return null;
+		}
+	})().finally(() => making.delete(target));
+
+	making.set(target, job);
+	return job;
+};
+
 /**
  * Serves /assets from AtomCMS' public/assets (ASSETS_DIR) and /storage from its uploads (STORAGE_DIR), uncopied.
  * Every file carries an ETag and Last-Modified, and a request that already has the file (If-None-Match /
@@ -93,7 +162,9 @@ export const serveAsset = async (root: string, pathname: string, prefix = '/asse
 			return null;
 		}
 
-		const type = TYPES[extname(file).toLowerCase()];
+		const extension = extname(file).toLowerCase();
+		const type = TYPES[extension];
+		const compressible = COMPRESSIBLE.has(extension) && info.size >= COMPRESS_MIN && info.size <= COMPRESS_MAX;
 		const etag = `W/"${info.size.toString(36)}-${Math.floor(info.mtimeMs).toString(36)}"`;
 		const lastModified = new Date(Math.floor(info.mtimeMs / 1000) * 1000).toUTCString();
 		const headers = {
@@ -102,10 +173,19 @@ export const serveAsset = async (root: string, pathname: string, prefix = '/asse
 			'cache-control': type.startsWith('text/html') ? 'no-cache' : 'public, max-age=86400',
 			etag,
 			'last-modified': lastModified,
-			'x-content-type-options': 'nosniff'
+			'x-content-type-options': 'nosniff',
+			// The same address answers compressed or not, by what the browser takes.
+			...(compressible ? { vary: 'accept-encoding' } : {})
 		};
 
 		if (request && notModified(request, etag, info.mtimeMs)) return new Response(null, { status: 304, headers });
+
+		const encoding = compressible && request && request.method === 'GET' && !request.headers.has('range') ? encodingFor(request.headers.get('accept-encoding')) : null;
+		const copy = encoding ? await compressedCopy(file, info, encoding) : null;
+		if (copy && encoding) {
+			const size = (await stat(copy)).size;
+			return new Response(Readable.toWeb(createReadStream(copy)) as ReadableStream, { headers: { ...headers, 'content-encoding': encoding, 'content-length': String(size) } });
+		}
 
 		return new Response(Readable.toWeb(createReadStream(file)) as ReadableStream, { headers: { ...headers, 'content-length': String(info.size) } });
 	} catch {
