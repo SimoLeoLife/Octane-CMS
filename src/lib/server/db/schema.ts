@@ -197,6 +197,7 @@ export interface OctaneCmsBpSeasonsTable {
 	published: number;
 	/** When the top player prizes were handed out (once, after the season ended). */
 	prizes_awarded_at: Date | null;
+	discord_announced_at: Date | null;
 	created_at: Date | null;
 	updated_at: Date | null;
 }

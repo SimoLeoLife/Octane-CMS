@@ -32,9 +32,9 @@ export interface AnnouncedEvent {
 	ends_at: Date | null;
 }
 
-const IMAGE = /^(https?:\/\/|\/(?!\/))[^\s"'<>()\\]*$/;
-const absolute = (path: string) => (path.startsWith('/') ? `${env.origin}${path}` : path);
-const stamp = (date: Date, style: 'F' | 'R' | 't') => `<t:${Math.floor(date.getTime() / 1000)}:${style}>`;
+export const IMAGE = /^(https?:\/\/|\/(?!\/))[^\s"'<>()\\]*$/;
+export const absolute = (path: string) => (path.startsWith('/') ? `${env.origin}${path}` : path);
+export const stamp = (date: Date, style: 'F' | 'R' | 't') => `<t:${Math.floor(date.getTime() / 1000)}:${style}>`;
 
 /** The webhook's message (JSON body) for an event. */
 export const discordMessage = (event: AnnouncedEvent, kind: 'new' | 'start', options: { hotel: string; locale: string; mention: string }) => {
@@ -72,13 +72,13 @@ export const discordMessage = (event: AnnouncedEvent, kind: 'new' | 'start', opt
 };
 
 /** Sends one message; false when Discord did not take it (it is tried again a minute later). */
-const post = async (webhook: string, body: unknown): Promise<boolean> => {
+export const post = async (webhook: string, body: unknown): Promise<boolean> => {
 	try {
 		const response = await fetch(`${webhook}?wait=true`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(10_000) });
-		if (!response.ok) console.warn(`[octane-cms] Discord did not take an event announcement: HTTP ${response.status}`);
+		if (!response.ok) console.warn(`[octane-cms] Discord did not take an announcement: HTTP ${response.status}`);
 		return response.ok;
 	} catch (error) {
-		console.warn('[octane-cms] Discord could not be reached for an event announcement:', (error as Error).message);
+		console.warn('[octane-cms] Discord could not be reached for an announcement:', (error as Error).message);
 		return false;
 	}
 };

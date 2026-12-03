@@ -794,6 +794,18 @@ export const MIGRATIONS: Migration[] = [
 				created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (prize_id, user_id), INDEX octane_cms_bp_awards_status (status, season_id), INDEX octane_cms_bp_awards_user (user_id, season_id)`);
 			await addColumn(db, 'octane_cms_bp_seasons', 'prizes_awarded_at', 'DATETIME NULL');
 		}
+	},
+	{
+		id: 45,
+		name: 'battle pass alerts',
+		up: async (db) => {
+			// When a season's start was posted to Discord; seasons that already started get none.
+			await addColumn(db, 'octane_cms_bp_seasons', 'discord_announced_at', 'DATETIME NULL');
+			await run(db, 'UPDATE octane_cms_bp_seasons SET discord_announced_at = NOW() WHERE starts_at <= NOW()');
+			await sql`INSERT IGNORE INTO website_settings (\`key\`, \`value\`, \`comment\`) VALUES
+				('discord_battlepass_on_start', '1', '1 = post a new battle pass season to Discord when it starts (the events webhook)'),
+				('battlepass_tier_alerts', '1', '1 = alert a player in the hotel when they reach a new battle pass tier')`.execute(db);
+		}
 	}
 ];
 

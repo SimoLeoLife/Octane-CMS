@@ -2,10 +2,13 @@ import { sql } from 'kysely';
 import { CURRENCY_ICONS, FLAG_METRICS, levelOf, MISSION_METRICS, periodBounds, periodKey, REWARD_TYPES, rewardName, type MissionMetric, type MissionPeriod, type RewardType, type TierCurve } from '#lib/battlePass.ts';
 import { giveCurrency, spendOffline, SpendError, currencyTypeOf } from './currency';
 import { db } from './database';
+import { absolute, isDiscordWebhook, post, stamp } from './discordEvents';
 import { env } from './env';
 import { translate } from './i18n/translate';
 import { adjustCurrencyNow, alertUser, RconInsufficientFundsError, rconReachable, sendCommand } from './rcon';
 import { settings } from './settings';
+import { themeValues } from './themeSettings';
+import { themeName } from '#lib/theme.ts';
 
 /**
  * The battle pass (housekeeping: Battle pass): seasons with tiers, a free and a Gold reward per tier, missions that
@@ -171,9 +174,29 @@ export const playerPass = async (seasonId: number, userId: number): Promise<Play
 /** Adds XP (staff can take some with a negative amount) and notes where it came from. */
 export const addXp = async (seasonId: number, userId: number, xp: number, source: string): Promise<void> => {
 	if (xp === 0) return;
+	const before = await db().selectFrom('octane_cms_bp_players').select('xp').where('season_id', '=', seasonId).where('user_id', '=', userId).executeTakeFirst();
 	await sql`INSERT INTO octane_cms_bp_players (season_id, user_id, xp) VALUES (${seasonId}, ${userId}, ${Math.max(0, xp)})
 		ON DUPLICATE KEY UPDATE xp = GREATEST(0, CAST(xp AS SIGNED) + ${xp})`.execute(db());
 	await db().insertInto('octane_cms_bp_xp_log').values({ season_id: seasonId, user_id: userId, xp, source: source.slice(0, 120) }).execute();
+	if (xp > 0) await alertTierUp(seasonId, userId, Number(before?.xp ?? 0), Math.max(0, Number(before?.xp ?? 0) + xp)).catch(() => undefined);
+};
+
+/** The text of the in-game alert for a new tier (in the hotel's language). */
+export const tierUpText = (locale: string, season: string, tier: number, max: boolean): string =>
+	max
+		? translate(locale, 'Battle pass: you reached the last tier (:tier) of :season! Claim your rewards on the website.', { tier, season })
+		: translate(locale, 'Battle pass: you reached tier :tier in :season! Claim your rewards on the website.', { tier, season });
+
+/** Alerts the player in the hotel when XP took them to a new tier (website setting battlepass_tier_alerts). */
+const alertTierUp = async (seasonId: number, userId: number, xpBefore: number, xpAfter: number): Promise<void> => {
+	if ((await settings()).get('battlepass_tier_alerts') === '0') return;
+	const row = await db().selectFrom('octane_cms_bp_seasons').select([...seasonColumns]).where('id', '=', seasonId).executeTakeFirst();
+	if (!row) return;
+	const season = toSeason(row);
+	const from = levelOf(season.curve, xpBefore).tier;
+	const to = levelOf(season.curve, xpAfter);
+	if (to.tier <= from) return;
+	await alertUser(userId, tierUpText(env.defaultLocale, season.name, to.tier, to.max));
 };
 
 export interface Leader {
@@ -647,4 +670,76 @@ export const awardSeasonPrizes = async (now = new Date()): Promise<number> => {
 		await alertUser(userId, `🏆 ${text}`).catch(() => undefined);
 	}
 	return delivered;
+};
+
+// ---------------------------------------------------------------- Discord
+
+/** A season's start is still posted this long after it (after a restart, say). */
+const SEASON_LATE_MS = 24 * 3_600_000;
+
+/** The webhook's message (JSON body) for a season that started. */
+export const seasonMessage = (season: Season, options: { hotel: string; locale: string; mention: string }) => {
+	const t = (text: string, values?: Record<string, string | number>) => translate(options.locale, text, values);
+	const role = /^<@&(\d+)>$/.exec(options.mention)?.[1];
+	const gold = `${season.goldPrice} ${t(REWARD_TYPES[season.goldCurrency as RewardType]?.label ?? season.goldCurrency)}`;
+	return {
+		username: options.hotel.slice(0, 80) || 'Hotel',
+		content: options.mention || undefined,
+		allowed_mentions: { parse: options.mention === '@everyone' || options.mention === '@here' ? ['everyone'] : [], roles: role ? [role] : [] },
+		embeds: [
+			{
+				author: { name: t('New battle pass season') },
+				title: season.name.slice(0, 256),
+				url: `${env.origin}/battle-pass`,
+				description: season.description.slice(0, 1000) || undefined,
+				color: parseInt(season.accent.slice(1), 16),
+				fields: [
+					{ name: t('Ends'), value: `${stamp(season.endsAt, 'F')} (${stamp(season.endsAt, 'R')})`, inline: false },
+					{ name: t('Tiers'), value: String(season.curve.maxTier), inline: true },
+					{ name: t('Gold pass'), value: gold, inline: true }
+				],
+				image: season.banner ? { url: absolute(season.banner) } : undefined,
+				footer: { text: `${options.hotel} · ${t('Battle pass')}`.slice(0, 200) },
+				timestamp: season.startsAt.toISOString()
+			}
+		]
+	};
+};
+
+/**
+ * Posts a season to Discord when it starts (the events webhook; website setting discord_battlepass_on_start), once,
+ * while the battle pass is switched on in the theme. Returns how many went out.
+ */
+export const announceSeasons = async (now = new Date()): Promise<number> => {
+	const values = await settings();
+	const webhook = values.get('discord_events_webhook') ?? '';
+	if (!isDiscordWebhook(webhook) || values.get('discord_battlepass_on_start') === '0') return 0;
+	if ((await themeValues())[themeName]?.battlepass !== '1') return 0;
+	const options = { hotel: values.get('hotel_name') ?? 'Hotel', locale: env.defaultLocale, mention: values.get('discord_events_mention') ?? '' };
+
+	const rows = await db()
+		.selectFrom('octane_cms_bp_seasons')
+		.select([...seasonColumns])
+		.where('published', '=', 1)
+		.where('discord_announced_at', 'is', null)
+		.where('starts_at', '<=', now)
+		.where('starts_at', '>', new Date(now.getTime() - SEASON_LATE_MS))
+		.where('ends_at', '>', now)
+		.orderBy('starts_at')
+		.limit(2)
+		.execute();
+
+	let sent = 0;
+	for (const row of rows) {
+		// Claimed first, so two servers never post one twice; given back when Discord did not take it.
+		const claimed = await db().updateTable('octane_cms_bp_seasons').set({ discord_announced_at: now }).where('id', '=', row.id).where('discord_announced_at', 'is', null).executeTakeFirst();
+		if (Number(claimed.numUpdatedRows) === 0) continue;
+		if (await post(webhook, seasonMessage(toSeason(row), options))) {
+			sent++;
+			continue;
+		}
+		await db().updateTable('octane_cms_bp_seasons').set({ discord_announced_at: null }).where('id', '=', row.id).execute();
+		break;
+	}
+	return sent;
 };

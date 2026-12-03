@@ -1,7 +1,7 @@
 import { sql } from 'kysely';
 import { db } from './database';
 import { translate } from './i18n/translate';
-import { awardSeasonPrizes } from './battlePass';
+import { announceSeasons, awardSeasonPrizes } from './battlePass';
 import { announceEvents } from './discordEvents';
 import { alertUser } from './rcon';
 
