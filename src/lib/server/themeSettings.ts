@@ -2,12 +2,13 @@ import { db } from './database';
 import { forgetSettings, settings } from './settings';
 
 /**
- * Per-theme settings: each theme lists in its theme.json what a hotel may change (pictures, colours, texts), with a
+ * Per-theme settings: each theme lists in its theme.json what a hotel may change (pictures, colours, texts, on/off), with a
  * default; the housekeeping's Theme settings page changes them. Values are kept in website_settings as
  * `theme:<theme>:<key>`; an empty value means the theme's default.
  */
 
-export type ThemeSettingType = 'image' | 'color' | 'text';
+/** toggle: '1' (on) or '0' (off). */
+export type ThemeSettingType = 'image' | 'color' | 'text' | 'toggle';
 
 export interface ThemeSettingDefinition {
 	key: string;
@@ -28,12 +29,12 @@ const COLOR = /^#[0-9a-fA-F]{6}$/;
 /** A picture: a path on this site or an http(s) address, nothing that could break out of a CSS url() or an attribute. */
 const IMAGE = /^(\/(?!\/)|https?:\/\/)[^\s"'()<>\\]{0,500}$/;
 
-const manifests = import.meta.glob<{ name?: string; description?: string; settings?: unknown[] }>('/themes/*/theme.json', { eager: true, import: 'default' });
+const manifests = import.meta.glob<{ name?: string; description?: string; settings?: unknown[]; designs?: unknown[] }>('/themes/*/theme.json', { eager: true, import: 'default' });
 
 const readSetting = (raw: unknown): ThemeSettingDefinition | null => {
 	const value = raw as Partial<ThemeSettingDefinition> | null;
 	if (!value || typeof value.key !== 'string' || !KEY.test(value.key)) return null;
-	const type = value.type === 'image' || value.type === 'color' || value.type === 'text' ? value.type : null;
+	const type = value.type === 'image' || value.type === 'color' || value.type === 'text' || value.type === 'toggle' ? value.type : null;
 	if (!type) return null;
 	return { key: value.key, label: typeof value.label === 'string' ? value.label : value.key, type, default: typeof value.default === 'string' ? value.default : '', help: typeof value.help === 'string' ? value.help : undefined };
 };
@@ -51,9 +52,63 @@ export const themeManifests = (): ThemeManifest[] =>
 
 export const settingKey = (theme: string, key: string) => `theme:${theme}:${key}`;
 
+/** A starter design a theme brings in its theme.json ("designs"): seeded once, switched off. */
+export interface DesignSeed {
+	name: string;
+	slug: string;
+	description: string;
+	accent: string;
+	secondary: string;
+	surface: string;
+	surface_raised: string;
+	surface_deep: string;
+	background: string | null;
+	logo: string | null;
+	schedule: 'manual' | 'yearly' | 'once';
+	starts_on: string | null;
+	ends_on: string | null;
+	priority: number;
+}
+
+const DAY = /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+
+const readDesign = (raw: unknown): DesignSeed | null => {
+	const value = raw as Record<string, unknown> | null;
+	const text = (key: string) => (typeof value?.[key] === 'string' ? (value[key] as string) : '');
+	if (!value || !/^[a-z0-9_-]{2,64}$/.test(text('slug')) || !text('name')) return null;
+	const colours = ['accent', 'secondary', 'surface', 'surface_raised', 'surface_deep'];
+	if (!colours.every((key) => COLOR.test(text(key)))) return null;
+	const picture = (key: string) => (IMAGE.test(text(key)) ? text(key) : null);
+	const schedule = text('schedule') === 'manual' || text('schedule') === 'once' ? (text('schedule') as 'manual' | 'once') : 'yearly';
+	return {
+		name: text('name').slice(0, 100),
+		slug: text('slug'),
+		description: text('description').slice(0, 255),
+		accent: text('accent'),
+		secondary: text('secondary'),
+		surface: text('surface'),
+		surface_raised: text('surface_raised'),
+		surface_deep: text('surface_deep'),
+		background: picture('background'),
+		logo: picture('logo'),
+		schedule,
+		starts_on: DAY.test(text('starts_on')) ? text('starts_on') : null,
+		ends_on: DAY.test(text('ends_on')) ? text('ends_on') : null,
+		priority: Number.isInteger(value.priority) ? Math.max(-1000, Math.min(1000, value.priority as number)) : 0
+	};
+};
+
+/** The starter designs of every theme that is here, by theme name. */
+export const themeDesignSeeds = (): Record<string, DesignSeed[]> =>
+	Object.fromEntries(
+		Object.entries(manifests)
+			.map(([path, manifest]) => [path.split('/').at(-2) ?? '', (Array.isArray(manifest?.designs) ? manifest.designs : []).map(readDesign).filter((seed): seed is DesignSeed => !!seed)] as const)
+			.filter(([name, seeds]) => name && seeds.length)
+	);
+
 /** Whether a value fits its setting ('' always does: the default). */
 export const validThemeValue = (type: ThemeSettingType, value: string): boolean =>
-	value === '' || (type === 'color' ? COLOR.test(value) : type === 'image' ? IMAGE.test(value) : value.length <= 500 && !/[<>]/.test(value));
+	value === '' || (type === 'toggle' ? value === '0' || value === '1' : type === 'color' ? COLOR.test(value) : type === 'image' ? IMAGE.test(value) : value.length <= 500 && !/[<>]/.test(value));
 
 /** The settings of every theme as the pages use them: the hotel's value, else the theme's default. */
 export const themeValues = async (): Promise<Record<string, Record<string, string>>> => {

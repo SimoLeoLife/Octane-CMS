@@ -17,4 +17,4 @@
 	{/snippet}
 </PageHead>
 <Flash success={data.saved && !form ? t()('The article has been saved.') : null} />
-<ArticleForm values={form?.values ?? { title: data.article.title, slug: data.article.slug, short_story: data.article.short_story, full_story: data.article.full_story, can_comment: data.article.can_comment, tags: data.article.tags }} errors={form?.errors ?? {}} image={data.article.image} tags={data.tags} />
+<ArticleForm values={form?.values ?? { title: data.article.title, slug: data.article.slug, short_story: data.article.short_story, full_story: data.article.full_story, can_comment: data.article.can_comment, tags: data.article.tags, category_id: data.article.category_id }} errors={form?.errors ?? {}} image={data.article.image} tags={data.tags} categories={data.categories} />

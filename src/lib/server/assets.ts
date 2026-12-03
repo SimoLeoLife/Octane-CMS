@@ -14,6 +14,10 @@ const TYPES: Record<string, string> = {
 	'.css': 'text/css; charset=utf-8',
 	'.js': 'text/javascript; charset=utf-8',
 	'.json': 'application/json',
+	// The Octane client: JSONC configuration and texts, .hab clothes / furni bundles, .dat obfuscated app files.
+	'.jsonc': 'application/jsonc',
+	'.hab': 'application/octet-stream',
+	'.dat': 'application/octet-stream',
 	'.woff': 'font/woff',
 	'.woff2': 'font/woff2',
 	'.ttf': 'font/ttf',
@@ -60,8 +64,22 @@ export const assetPath = (root: string, pathname: string, prefix = '/assets/'): 
 	return file;
 };
 
-/** Serves /assets from AtomCMS' public/assets (ASSETS_DIR) and /storage from its uploads (STORAGE_DIR), uncopied. */
-export const serveAsset = async (root: string, pathname: string, prefix = '/assets/'): Promise<Response | null> => {
+/** Whether the browser's copy is still the file: If-None-Match decides when sent, else If-Modified-Since. */
+export const notModified = (request: Request, etag: string, mtimeMs: number): boolean => {
+	if (request.method !== 'GET' && request.method !== 'HEAD') return false;
+	const match = request.headers.get('if-none-match');
+	if (match !== null) return match.split(',').some((tag) => tag.trim() === etag || tag.trim() === '*' || tag.trim().replace(/^W\//, '') === etag.replace(/^W\//, ''));
+	const since = Date.parse(request.headers.get('if-modified-since') ?? '');
+	return Number.isFinite(since) && Math.floor(mtimeMs / 1000) * 1000 <= since;
+};
+
+/**
+ * Serves /assets from AtomCMS' public/assets (ASSETS_DIR) and /storage from its uploads (STORAGE_DIR), uncopied.
+ * Every file carries an ETag and Last-Modified, and a request that already has the file (If-None-Match /
+ * If-Modified-Since) gets 304 without it: the game client asks for its files and gamedata with "no-cache", and
+ * without these it would download them in full on every start.
+ */
+export const serveAsset = async (root: string, pathname: string, prefix = '/assets/', request?: Request): Promise<Response | null> => {
 	const file = assetPath(root, pathname, prefix);
 
 	if (!file) {
@@ -76,16 +94,20 @@ export const serveAsset = async (root: string, pathname: string, prefix = '/asse
 		}
 
 		const type = TYPES[extname(file).toLowerCase()];
+		const etag = `W/"${info.size.toString(36)}-${Math.floor(info.mtimeMs).toString(36)}"`;
+		const lastModified = new Date(Math.floor(info.mtimeMs / 1000) * 1000).toUTCString();
+		const headers = {
+			'content-type': type,
+			// HTML (a game client's index.html) must not be cached: it changes with each client update.
+			'cache-control': type.startsWith('text/html') ? 'no-cache' : 'public, max-age=86400',
+			etag,
+			'last-modified': lastModified,
+			'x-content-type-options': 'nosniff'
+		};
 
-		return new Response(Readable.toWeb(createReadStream(file)) as ReadableStream, {
-			headers: {
-				'content-type': type,
-				'content-length': String(info.size),
-				// HTML (a game client's index.html) must not be cached: it changes with each client update.
-				'cache-control': type.startsWith('text/html') ? 'no-cache' : 'public, max-age=86400',
-				'x-content-type-options': 'nosniff'
-			}
-		});
+		if (request && notModified(request, etag, info.mtimeMs)) return new Response(null, { status: 304, headers });
+
+		return new Response(Readable.toWeb(createReadStream(file)) as ReadableStream, { headers: { ...headers, 'content-length': String(info.size) } });
 	} catch {
 		return null;
 	}

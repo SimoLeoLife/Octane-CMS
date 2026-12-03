@@ -9,6 +9,8 @@ export interface ArticleInput {
 	body: string;
 	canComment: boolean;
 	image: string | null;
+	/** An existing category, or null for none. */
+	categoryId: number | null;
 }
 
 export const slugify = (title: string): string =>
@@ -43,7 +45,7 @@ export const articleList = async () =>
 	).map((row) => ({ id: row.id, slug: row.slug, title: row.title, author: row.username, createdAt: row.created_at?.toISOString() ?? null, deleted: row.deleted_at !== null }));
 
 export const articleForEdit = (id: number) =>
-	db().selectFrom('website_articles').select(['id', 'slug', 'title', 'short_story', 'full_story', 'image', 'can_comment', 'deleted_at']).where('id', '=', id).executeTakeFirst();
+	db().selectFrom('website_articles').select(['id', 'slug', 'title', 'short_story', 'full_story', 'image', 'can_comment', 'category_id', 'deleted_at']).where('id', '=', id).executeTakeFirst();
 
 const slugTaken = async (slug: string, exceptId?: number) => {
 	let query = db().selectFrom('website_articles').select('id').where('slug', '=', slug);
@@ -59,7 +61,7 @@ export const saveArticle = async (authorId: number, input: ArticleInput, id?: nu
 	if (Object.keys(errors).length > 0) return { errors };
 
 	const stamp = new Date();
-	const values = { title: input.title, slug: input.slug, short_story: input.shortStory, full_story: cleanHtml(input.body), can_comment: input.canComment ? 1 : 0, updated_at: stamp };
+	const values = { title: input.title, slug: input.slug, short_story: input.shortStory, full_story: cleanHtml(input.body), can_comment: input.canComment ? 1 : 0, category_id: input.categoryId, updated_at: stamp };
 
 	if (id === undefined) {
 		const result = await db()

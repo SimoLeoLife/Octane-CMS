@@ -24,6 +24,13 @@
 			"type": "image",
 			"default": "/assets/images/background-dark.jpg",
 			"help": "The same in the dark mode."
+		},
+		{
+			"key": "changelog",
+			"label": "Changelog",
+			"type": "toggle",
+			"default": "0",
+			"help": "The /changelog page with the releases kept in the housekeeping (Community → Changelog). Off: the page is not there and its menu link is hidden."
 		}
 	]
 }

@@ -1,15 +1,20 @@
 import { error, fail, redirect } from '@sveltejs/kit';
-import { addComment, articleBySlug, articleComments, articleReactions, CommunityError, deleteComment, otherArticles, REACTIONS, relatedArticles, toggleReaction } from '#lib/server/community.ts';
+import { addComment, articleBySlug, countArticleView, articleComments, articleReactions, CommunityError, deleteComment, otherArticles, REACTIONS, relatedArticles, toggleReaction } from '#lib/server/community.ts';
+import { clientIp } from '#lib/server/auth/login.ts';
 import { translate } from '#lib/server/i18n/translate.ts';
-import { hit } from '#lib/server/ratelimit.ts';
+import { hit, ipBucket } from '#lib/server/ratelimit.ts';
 import type { Actions, PageServerLoad, RequestEvent } from './$types';
 
-export const load: PageServerLoad = async ({ params, locals }) => {
+export const load: PageServerLoad = async (event) => {
+	const { params, locals } = event;
 	const article = await articleBySlug(params.slug);
 
 	if (!article) error(404, 'Article not found');
 
 	const viewer = locals.user ? { id: locals.user.id, rank: locals.user.rank } : null;
+	// One read per player (or address) per article every six hours.
+	void countArticleView(article.id, viewer ? `user:${viewer.id}` : `ip:${ipBucket(clientIp(event))}`);
+
 	const [others, related, comments, reactions] = await Promise.all([
 		otherArticles(article.slug),
 		relatedArticles(article.id, article.tags.map((tag) => tag.id)),

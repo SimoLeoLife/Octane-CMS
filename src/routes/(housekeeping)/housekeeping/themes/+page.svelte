@@ -27,6 +27,13 @@
 	{/snippet}
 </PageHead>
 
+<Panel title={t()('Site designs')}>
+	<div class="flex flex-wrap items-center justify-between gap-3">
+		<p class="hk-help">{t()('Seasons and events a theme can wear: colours, background, logo and when they apply.')}</p>
+		<a href="/housekeeping/themes/designs" class="hk-btn hk-btn-primary">{t()('Manage designs')}</a>
+	</div>
+</Panel>
+
 {#if data.theme}
 	<form method="POST" enctype="multipart/form-data" use:enhance={keep}>
 		<input type="hidden" name="theme" value={data.theme.name} />
@@ -48,7 +55,9 @@
 						{#if setting.default}<span class="hk-help block">{t()('Default')}: <span class="hk-mono">{setting.default}</span></span>{/if}
 					</label>
 					<div class="flex flex-col gap-2">
-						{#if setting.type === 'image'}
+						{#if setting.type === 'toggle'}
+							<label class="hk-check-row"><input id={`v-${setting.key}`} type="checkbox" name={`value:${setting.key}`} value="1" checked={(value || setting.default) === '1'} class="hk-check" />{t()('On')}</label>
+						{:else if setting.type === 'image'}
 							{#if preview(value, setting.default)}
 								<img src={preview(value, setting.default)} alt="" class="max-h-28 w-fit max-w-full rounded border border-gray-300 bg-[repeating-conic-gradient(#ddd_0_25%,#fff_0_50%)] bg-[length:16px_16px] object-contain" />
 							{/if}
@@ -62,7 +71,7 @@
 						{:else}
 							<input id={`v-${setting.key}`} name={`value:${setting.key}`} {value} placeholder={setting.default} class="hk-input" aria-invalid={errors[setting.key] ? 'true' : undefined} />
 						{/if}
-						{#if value}<label class="hk-check-row"><input type="checkbox" name={`reset:${setting.key}`} class="hk-check" />{t()('Use the default again')}</label>{/if}
+						{#if value && setting.type !== 'toggle'}<label class="hk-check-row"><input type="checkbox" name={`reset:${setting.key}`} class="hk-check" />{t()('Use the default again')}</label>{/if}
 						{#if errors[setting.key]}<p class="hk-error">{errors[setting.key]}</p>{/if}
 					</div>
 				</div>

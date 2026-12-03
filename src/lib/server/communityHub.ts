@@ -58,3 +58,36 @@ export const topAchievers = async () => {
 	topCache = { at: Date.now(), rows: rows.map((row) => ({ username: row.username, look: row.look, online: row.online === '1', score: Number(row.achievement_score) })) };
 	return topCache.rows;
 };
+
+/**
+ * The hotel in numbers for a front page (players, rooms, rooms with players in them, photos) and its newest players;
+ * kept a minute. A table the emulator does not have counts as 0.
+ */
+export const hotelOverview = () =>
+	memo('hotel-overview', 60_000, async () => {
+		const count = (query: Promise<{ n: number | string }[]>) => query.then((rows) => Number(rows[0]?.n ?? 0)).catch(() => 0);
+		const [players, rooms, activeRooms, photos, newest, newThisWeek] = await Promise.all([
+			count(sql<{ n: number }>`SELECT COUNT(*) AS n FROM users`.execute(db()).then((result) => result.rows)),
+			count(sql<{ n: number }>`SELECT COUNT(*) AS n FROM rooms`.execute(db()).then((result) => result.rows)),
+			count(sql<{ n: number }>`SELECT COUNT(*) AS n FROM rooms WHERE users > 0 AND state <> 'invisible'`.execute(db()).then((result) => result.rows)),
+			count(sql<{ n: number }>`SELECT COUNT(*) AS n FROM camera_web WHERE visible = 1`.execute(db()).then((result) => result.rows)),
+			db()
+				.selectFrom('users')
+				.select(['username', 'look', 'account_created'])
+				.orderBy('id', 'desc')
+				.limit(5)
+				.execute()
+				.catch(() => []),
+			count(sql<{ n: number }>`SELECT COUNT(*) AS n FROM users WHERE account_created >= UNIX_TIMESTAMP() - 7 * 86400`.execute(db()).then((result) => result.rows))
+		]);
+		return {
+			players,
+			rooms,
+			activeRooms,
+			photos,
+			/** Players who joined in the last seven days. */
+			newThisWeek,
+			/** The latest players to check in, newest first (account_created: seconds). */
+			newestPlayers: newest.map((row) => ({ username: row.username, look: row.look, joinedAt: Number(row.account_created) || 0 }))
+		};
+	});

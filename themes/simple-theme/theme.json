@@ -38,6 +38,13 @@
 			"type": "color",
 			"default": "#6eadc8",
 			"help": "Shown where the background picture does not reach."
+		},
+		{
+			"key": "changelog",
+			"label": "Changelog",
+			"type": "toggle",
+			"default": "0",
+			"help": "The /changelog page with the releases kept in the housekeeping (Community → Changelog). Off: the page is not there and its menu link is hidden."
 		}
 	]
 }

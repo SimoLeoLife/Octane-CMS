@@ -12,4 +12,4 @@
 <PageHead title={t()('Write an article')}>
 	{#snippet actions()}<a href="/housekeeping/articles" class="hk-btn"><Icon name="back" />{t()('News')}</a>{/snippet}
 </PageHead>
-<ArticleForm values={form?.values ?? { title: '', slug: '', short_story: '', full_story: '', can_comment: true, tags: [] }} errors={form?.errors ?? {}} tags={data.tags} />
+<ArticleForm values={form?.values ?? { title: '', slug: '', short_story: '', full_story: '', can_comment: true, tags: [], category_id: null }} errors={form?.errors ?? {}} tags={data.tags} categories={data.categories} />

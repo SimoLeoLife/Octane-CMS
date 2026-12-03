@@ -28,7 +28,7 @@ export const themeName: string = typeof __OCTANE_CMS_THEME__ === 'string' ? __OC
 import type { actions as forgotActions, load as forgotLoad } from '../routes/(site)/forgot-password/+page.server';
 import type { actions as resetActions } from '../routes/(site)/reset-password/[token]/+page.server';
 import type { load as bannedLoad } from '../routes/(site)/banned/+page.server';
-import type { load as maintenanceLoad } from '../routes/(bare)/maintenance/+page.server';
+import type { actions as maintenanceActions, load as maintenanceLoad } from '../routes/(bare)/maintenance/+page.server';
 import type { actions as twoFactorSettingsActions, load as twoFactorSettingsLoad } from '../routes/(site)/user/settings/two-factor/+page.server';
 
 export type ForgotPasswordData = LayoutData & Loaded<typeof forgotLoad>;
@@ -36,6 +36,7 @@ export type ForgotPasswordForm = ActionResult<typeof forgotActions.default> | nu
 export type ResetPasswordForm = ActionResult<typeof resetActions.default> | null;
 export type BannedData = LayoutData & Loaded<typeof bannedLoad>;
 export type MaintenanceData = LayoutData & Loaded<typeof maintenanceLoad>;
+export type MaintenanceForm = ActionResult<typeof maintenanceActions.login> | ActionResult<typeof maintenanceActions.redeem> | null;
 export type TwoFactorSettingsData = LayoutData & Loaded<typeof twoFactorSettingsLoad>;
 export type TwoFactorSettingsForm =
 	| ActionResult<typeof twoFactorSettingsActions.enable>
@@ -148,6 +149,10 @@ import type { load as vacanciesLoad } from '../routes/(site)/community/vacancies
 
 export type CommunityData = LayoutData & Loaded<typeof communityLoad>;
 export type TagsData = LayoutData & Loaded<typeof tagsLoad>;
+
+import type { load as changelogLoad } from '../routes/(site)/changelog/+page.server';
+
+export type ChangelogData = LayoutData & Loaded<typeof changelogLoad>;
 export type TagsForm = ActionResult<typeof tagsActions.add> | ActionResult<typeof tagsActions.remove> | ActionResult<typeof tagsActions.fight> | null;
 export type VacanciesData = LayoutData & Loaded<typeof vacanciesLoad>;
 

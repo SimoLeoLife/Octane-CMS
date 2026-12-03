@@ -9,9 +9,16 @@
 		full_story: string;
 		can_comment: boolean;
 		tags: number[];
+		category_id: number | null;
 	}
 
-	let { values, errors = {}, image = null, tags = [] }: { values: Values; errors?: Record<string, string>; image?: string | null; tags?: { id: number; name: string; color: string }[] } = $props();
+	let {
+		values,
+		errors = {},
+		image = null,
+		tags = [],
+		categories = []
+	}: { values: Values; errors?: Record<string, string>; image?: string | null; tags?: { id: number; name: string; color: string }[]; categories?: { value: string; label: string }[] } = $props();
 	const t = useTranslator();
 	let preview = $state(false);
 	/** The body as the published article shows it (cleaned on the server), or null while it loads. */
@@ -63,6 +70,13 @@
 		{#if image}<img src={`/storage/${image}`} alt="" class="h-24 w-fit rounded object-cover" />{/if}
 		<input type="file" name="image" accept="image/png,image/jpeg,image/gif,image/webp" class="hk-input" />
 		{#if errors.image}<span class="hk-error">{errors.image}</span>{/if}
+	</label>
+	<label class="hk-field">
+		<span class="hk-label">{t()('Category')} <a href="/housekeeping/community/article-categories" class="hk-help font-normal">{t()('Manage categories')}</a></span>
+		<select name="category_id" class="hk-input">
+			<option value="" selected={!values.category_id}>{t()('No category')}</option>
+			{#each categories as category (category.value)}<option value={category.value} selected={String(values.category_id) === category.value}>{category.label}</option>{/each}
+		</select>
 	</label>
 	{#if tags.length}
 		<fieldset class="hk-field">
