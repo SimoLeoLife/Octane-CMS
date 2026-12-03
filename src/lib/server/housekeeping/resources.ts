@@ -56,6 +56,8 @@ export interface Resource {
 	onDelete?: (id: number) => Promise<void>;
 	/** A "generate" button on the list: makes `max` or fewer new rows at once, `field` filled by `make` (unique codes). */
 	generator?: { field: string; make: () => string; max: number };
+	/** A "duplicate" button on the list: a copy of the row is made and opened for editing. */
+	duplicable?: boolean;
 }
 
 const ranks = async () => (await db().selectFrom('permissions').select(['id', 'rank_name']).orderBy('id').execute()).map((rank) => ({ value: String(rank.id), label: `${rank.id} - ${rank.rank_name}` }));
@@ -499,17 +501,18 @@ export const RESOURCES: Resource[] = [
 		singular: 'reward',
 		orderBy: 'tier',
 		timestamps: true,
+		duplicable: true,
 		list: ['season_id', 'tier', 'track', 'type', 'value', 'amount', 'label', 'featured'],
 		fields: [
 			{ name: 'season_id', label: 'Season', type: 'select', required: true, options: bpSeasons },
 			{ name: 'tier', label: 'Tier', type: 'number', required: true, min: 1, max: 200 },
 			{ name: 'track', label: 'Track', type: 'select', required: true, options: async () => [{ value: 'free', label: 'Free' }, { value: 'gold', label: 'Gold' }] },
 			{ name: 'type', label: 'Reward', type: 'select', required: true, options: choices(REWARD_TYPES) },
-			{ name: 'value', label: 'Badge code / furni id / clothing id', type: 'text', max: 100, help: 'Badge: the badge code (ADM). Furni: the items_base id; it arrives as a gift. Clothing: the clothing id. Empty for currencies and Habbo Club.' },
+			{ name: 'value', label: 'Value', type: 'text', max: 100, help: 'Badge: the badge code (ADM). Furni: the items_base id; it arrives as a gift. Clothing: the clothing id. Empty for currencies and Habbo Club.' },
 			{ name: 'amount', label: 'Amount', type: 'number', required: true, min: 1, max: 100000000, help: 'Currencies: how much. Habbo Club: days. Furni: how many. Badges and clothing: 1.' },
-			{ name: 'label', label: 'Name shown', type: 'text', max: 80, help: 'Empty: "500 Credits", "Badge" and so on.' },
+			{ name: 'label', label: 'Name', type: 'text', max: 80, help: 'The name players see. Empty: "500 Credits", "Badge" and so on.' },
 			{ name: 'image', label: 'Image', type: 'image', max: 255, ...PATH_OR_URL, help: 'Empty: the currency icon, the badge or the furni icon.' },
-			{ name: 'featured', label: 'Featured (shines on the track)', type: 'checkbox' }
+			{ name: 'featured', label: 'Featured', type: 'checkbox', help: 'Shines on the track, to draw the eye to the best rewards.' }
 		],
 		check: checkReward,
 		onDelete: async (id) => {
@@ -524,15 +527,16 @@ export const RESOURCES: Resource[] = [
 		singular: 'top player prize',
 		orderBy: 'rank_from',
 		timestamps: true,
+		duplicable: true,
 		list: ['season_id', 'rank_from', 'rank_to', 'type', 'value', 'amount', 'label'],
 		fields: [
 			{ name: 'season_id', label: 'Season', type: 'select', required: true, options: bpSeasons },
 			{ name: 'rank_from', label: 'From rank', type: 'number', required: true, min: 1, max: 1000, help: 'The best player is rank 1 (most XP; on a tie, who started first).' },
 			{ name: 'rank_to', label: 'To rank', type: 'number', required: true, min: 1, max: 1000, help: 'The same as "From rank" for one place; 4 to 10 gives every player from 4th to 10th this prize.' },
 			{ name: 'type', label: 'Prize', type: 'select', required: true, options: choices(REWARD_TYPES) },
-			{ name: 'value', label: 'Badge code / furni id / clothing id', type: 'text', max: 100, help: 'Badge: the badge code (ADM). Furni: the items_base id; it arrives as a gift. Clothing: the clothing id. Empty for currencies and Habbo Club.' },
+			{ name: 'value', label: 'Value', type: 'text', max: 100, help: 'Badge: the badge code (ADM). Furni: the items_base id; it arrives as a gift. Clothing: the clothing id. Empty for currencies and Habbo Club.' },
 			{ name: 'amount', label: 'Amount', type: 'number', required: true, min: 1, max: 100000000, help: 'Currencies: how much. Habbo Club: days. Furni: how many. Badges and clothing: 1.' },
-			{ name: 'label', label: 'Name shown', type: 'text', max: 80, help: 'Empty: "500 Credits", "Badge" and so on.' },
+			{ name: 'label', label: 'Name', type: 'text', max: 80, help: 'The name players see. Empty: "500 Credits", "Badge" and so on.' },
 			{ name: 'image', label: 'Image', type: 'image', max: 255, ...PATH_OR_URL, help: 'Empty: the currency icon, the badge or the furni icon.' }
 		],
 		check: (values): Record<string, string> => (Number(values.rank_to) < Number(values.rank_from) ? { rank_to: 'At least "From rank".' } : checkReward(values)),
@@ -549,6 +553,7 @@ export const RESOURCES: Resource[] = [
 		singular: 'mission',
 		orderBy: 'position',
 		timestamps: true,
+		duplicable: true,
 		list: ['title', 'season_id', 'period', 'metric', 'target', 'xp', 'gold_only', 'enabled'],
 		fields: [
 			{ name: 'title', label: 'Title', type: 'text', required: true, max: 80, help: 'Like "Give 3 respects".' },

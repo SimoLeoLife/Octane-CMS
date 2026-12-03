@@ -22,7 +22,7 @@
 	}
 
 	interface Props {
-		data: { resource: { key: string; title: string; singular: string; section: string }; fields: Field[]; row: Record<string, Cell> | null; initial?: Record<string, Cell> | null; saved: boolean };
+		data: { resource: { key: string; title: string; singular: string; section: string }; fields: Field[]; row: Record<string, Cell> | null; initial?: Record<string, Cell> | null; saved: boolean; copied?: boolean };
 		form: { errors?: Record<string, string>; submitted?: Record<string, Cell> } | null;
 	}
 
@@ -44,7 +44,7 @@
 <PageHead title={`${data.row ? t()('Edit') : t()('Add')}: ${t()(data.resource.singular)}`}>
 	{#snippet actions()}<a href={base} class="hk-btn"><Icon name="back" />{t()(data.resource.title)}</a>{/snippet}
 </PageHead>
-<Flash success={data.saved && !form ? t()('Saved.') : null} error={errors.form ?? null} />
+<Flash success={form ? null : data.copied ? t()('This is the copy: change what you need and save.') : data.saved ? t()('Saved.') : null} error={errors.form ?? null} />
 
 <form method="POST" enctype="multipart/form-data" use:enhance={() => async ({ update }) => update({ reset: false })}>
 	<Panel title={t()(data.resource.singular).replace(/^./, (c) => c.toUpperCase())}>

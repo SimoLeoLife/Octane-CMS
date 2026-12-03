@@ -17,6 +17,7 @@
 			rows: Record<string, Cell>[];
 			locale: string;
 			generate?: number | null;
+			duplicate?: boolean;
 		};
 		form: { success?: string; error?: string; generated?: string[] } | null;
 	}
@@ -77,6 +78,12 @@
 							{/each}
 							<td class="hk-actions">
 								<a href={`${base}/${row.id}`} class="hk-btn hk-btn-ghost hk-btn-sm">{t()('Edit')}</a>
+								{#if data.duplicate}
+									<form method="POST" action="?/duplicate" class="inline" use:enhance>
+										<input type="hidden" name="id" value={row.id} />
+										<button class="hk-btn hk-btn-ghost hk-btn-sm" title={t()('Make a copy and edit it')}>{t()('Duplicate')}</button>
+									</form>
+								{/if}
 								<form method="POST" action="?/delete" class="inline" use:enhance={({ cancel }) => { if (!confirm(t()('Remove this?'))) cancel(); }}>
 									<input type="hidden" name="id" value={row.id} />
 									<button class="hk-btn hk-btn-ghost hk-btn-sm hk-danger-text">{t()('Remove')}</button>
