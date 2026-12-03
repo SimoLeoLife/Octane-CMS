@@ -121,3 +121,9 @@ time with `THEME=<name>`. See [docs/THEMES.md](docs/THEMES.md).
 ## Status
 
 See [docs/PORT_PLAN.md](docs/PORT_PLAN.md).
+
+## Community
+
+[![Discord](https://img.shields.io/badge/Discord-Join%20our%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/ErmjWMjZYG)
+
+Need help, want to contribute, or just want to chat?
