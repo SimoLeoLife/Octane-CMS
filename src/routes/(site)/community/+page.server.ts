@@ -1,12 +1,15 @@
 import { openPositions } from '#lib/server/applications.ts';
 import { articlePage, photoPage } from '#lib/server/community.ts';
 import { busyRooms, hotelOverview, searchCommunity, topAchievers } from '#lib/server/communityHub.ts';
+import { upcomingEvents } from '#lib/server/events.ts';
 import { onlineFriends } from '#lib/server/me.ts';
+import { themeValues } from '#lib/server/themeSettings.ts';
+import { themeName } from '#lib/theme.ts';
 import { popularTags } from '#lib/server/userTags.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
-	const [search, news, rooms, top, tags, friends, rank, team, overview, photos] = await Promise.all([
+	const [search, news, rooms, top, tags, friends, rank, team, overview, photos, events] = await Promise.all([
 		searchCommunity(url.searchParams.get('q') ?? ''),
 		articlePage(1, '', 4),
 		busyRooms(5),
@@ -16,8 +19,10 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		locals.user ? openPositions('rank', null) : Promise.resolve([]),
 		locals.user ? openPositions('team', null) : Promise.resolve([]),
 		hotelOverview(),
-		photoPage(1, 4)
+		photoPage(1, 4),
+		// The next events, while the theme has the event calendar on (housekeeping: Theme settings).
+		themeValues().then((values) => (values[themeName]?.events === '1' ? upcomingEvents(3) : null))
 	]);
 
-	return { search, query: (url.searchParams.get('q') ?? '').slice(0, 50), news: news.articles, rooms, top, tags, friends, vacancies: rank.length + team.length, overview, photos: photos.photos };
+	return { search, query: (url.searchParams.get('q') ?? '').slice(0, 50), news: news.articles, rooms, top, tags, friends, vacancies: rank.length + team.length, overview, photos: photos.photos, events };
 };

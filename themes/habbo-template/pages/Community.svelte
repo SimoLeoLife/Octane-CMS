@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { formatDate } from '#lib/datetime.ts';
+	import { formatClock, formatDate } from '#lib/datetime.ts';
 	import { useTranslator } from '#lib/i18n.ts';
 	import type { CommunityData } from '#lib/theme.ts';
 
@@ -109,6 +109,24 @@
 	</div>
 
 	<aside class="flex flex-col gap-6">
+		{#if data.events}
+			<!-- The next events (housekeeping: Community → Events), while the event calendar is on. -->
+			<section class="hb-box">
+				<h3 class="hb-condensed">{t()('Coming up')}</h3>
+				<div class="hb-box-body hb-com-events">
+					{#each data.events as event (event.id)}
+						<a href={`/community/events?month=${event.startsAt.slice(0, 7)}#event-${event.id}`}>
+							<span class="hb-com-event-date"><b>{formatDate(event.startsAt, data.locale, { day: 'numeric' })}</b><small>{formatDate(event.startsAt, data.locale, { month: 'short' })}</small></span>
+							<span><strong>{event.title}</strong><small>{formatClock(event.startsAt, data.locale)}{#if event.host}{' · '}{event.host}{/if}</small></span>
+						</a>
+					{:else}
+						<p>{t()('No events planned yet.')}</p>
+					{/each}
+					<p class="hb-com-link"><a href="/community/events">{t()('Event calendar')} &rsaquo;</a></p>
+				</div>
+			</section>
+		{/if}
+
 		{#if data.user}
 			<section class="hb-box">
 				<h3 class="hb-condensed">{t()('Online Friends')}</h3>
@@ -166,3 +184,42 @@
 		{/if}
 	</aside>
 </div>
+
+<style>
+	.hb-com-events {
+		display: grid;
+		gap: 10px;
+	}
+
+	.hb-com-events > a {
+		display: grid;
+		grid-template-columns: 46px minmax(0, 1fr);
+		gap: 10px;
+		align-items: center;
+		color: inherit;
+		text-decoration: none;
+	}
+
+	.hb-com-events strong,
+	.hb-com-events small {
+		display: block;
+	}
+
+	.hb-com-events small {
+		opacity: 0.8;
+	}
+
+	.hb-com-event-date {
+		display: grid;
+		place-items: center;
+		height: 46px;
+		border-radius: 6px;
+		background: rgba(255, 255, 255, 0.12);
+		line-height: 1;
+		text-transform: uppercase;
+	}
+
+	.hb-com-event-date b {
+		font-size: 18px;
+	}
+</style>
