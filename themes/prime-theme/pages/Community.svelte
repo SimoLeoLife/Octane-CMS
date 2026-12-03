@@ -1,6 +1,4 @@
 <script lang="ts">
-	import { formatClock } from '#lib/datetime.ts';
-	import { eventCategory } from '#lib/events.ts';
 	import { useTranslator } from '#lib/i18n.ts';
 	import type { CommunityData } from '#lib/theme.ts';
 	import { formatDate, formatNumber } from '../components/prime';
@@ -228,36 +226,6 @@
 				</div>
 				<a href="/game/nitro">{t('Join')}</a>
 			</div>
-
-			{#if data.events}
-				<!-- The next events (housekeeping: Community → Events), while the event calendar is on. -->
-				<div class="hp-unity-panel-block hp-unity-panel-block--news">
-					<div class="hp-unity-panel-block__head">
-						<span>{t('Event calendar')}</span>
-						<a href="/community/events">{t('All dates')}</a>
-					</div>
-					<div class="hp-unity-news-list hp-unity-news-list--compact">
-						{#each data.events as event (event.id)}
-							<a href={`/community/events?month=${event.startsAt.slice(0, 7)}#event-${event.id}`} class="hp-unity-news-item">
-								<span class="hp-unity-news-item__date">
-									<strong>{dayOfMonth(event.startsAt)}</strong>
-									<small>{month(event.startsAt)}</small>
-								</span>
-								<span>
-									<small>{eventCategory(event.category, t).label} · {formatClock(event.startsAt, data.locale)}</small>
-									<strong>{limit(event.title, 46)}</strong>
-								</span>
-								<i>→</i>
-							</a>
-						{:else}
-							<div class="hp-unity-panel-empty hp-unity-panel-empty--compact">
-								<strong>{t('No events planned yet.')}</strong>
-								<p>{t('New events appear here as soon as the team plans them.')}</p>
-							</div>
-						{/each}
-					</div>
-				</div>
-			{/if}
 
 			<div class="hp-unity-panel-block">
 				<div class="hp-unity-panel-block__head">
