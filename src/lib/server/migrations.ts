@@ -739,6 +739,45 @@ export const MIGRATIONS: Migration[] = [
 				('discord_events_on_start', '1', '1 = post an event to Discord when it starts'),
 				('discord_events_mention', '', 'Put before every announcement, e.g. @everyone, @here or <@&role id>; empty = no mention')`.execute(db);
 		}
+	},
+	{
+		id: 43,
+		name: 'battle pass',
+		up: async (db) => {
+			const stamps = 'created_at TIMESTAMP NULL DEFAULT NULL, updated_at TIMESTAMP NULL DEFAULT NULL';
+			// A season: its tiers (XP curve), the Gold pass price and its look.
+			await create(db, 'octane_cms_bp_seasons', `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, name VARCHAR(80) NOT NULL, description VARCHAR(500) NULL,
+				starts_at DATETIME NOT NULL, ends_at DATETIME NOT NULL, tier_xp INT UNSIGNED NOT NULL DEFAULT 100, tier_growth INT UNSIGNED NOT NULL DEFAULT 10,
+				max_tier INT UNSIGNED NOT NULL DEFAULT 30, gold_price INT UNSIGNED NOT NULL DEFAULT 250, gold_currency VARCHAR(20) NOT NULL DEFAULT 'diamonds',
+				banner VARCHAR(255) NULL, accent VARCHAR(7) NOT NULL DEFAULT '#f5b800', published TINYINT(1) NOT NULL DEFAULT 0, ${stamps},
+				INDEX octane_cms_bp_seasons_time (published, starts_at, ends_at)`);
+			// What a tier gives, on the free or the Gold track.
+			await create(db, 'octane_cms_bp_rewards', `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, season_id INT UNSIGNED NOT NULL, tier INT UNSIGNED NOT NULL,
+				track VARCHAR(10) NOT NULL DEFAULT 'free', type VARCHAR(20) NOT NULL, value VARCHAR(100) NULL, amount INT UNSIGNED NOT NULL DEFAULT 1,
+				label VARCHAR(80) NULL, image VARCHAR(255) NULL, featured TINYINT(1) NOT NULL DEFAULT 0, ${stamps},
+				INDEX octane_cms_bp_rewards_season (season_id, tier)`);
+			// Missions: what to do (a metric and a target) for how much XP, per day, week or season.
+			await create(db, 'octane_cms_bp_missions', `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, season_id INT UNSIGNED NULL, title VARCHAR(80) NOT NULL,
+				description VARCHAR(255) NULL, period VARCHAR(10) NOT NULL DEFAULT 'daily', metric VARCHAR(30) NOT NULL, target INT UNSIGNED NOT NULL DEFAULT 1,
+				xp INT UNSIGNED NOT NULL DEFAULT 50, gold_only TINYINT(1) NOT NULL DEFAULT 0, enabled TINYINT(1) NOT NULL DEFAULT 1, position INT NOT NULL DEFAULT 0, ${stamps}`);
+			// A player in a season: XP and whether they have the Gold pass.
+			await create(db, 'octane_cms_bp_players', `season_id INT UNSIGNED NOT NULL, user_id INT UNSIGNED NOT NULL, xp INT UNSIGNED NOT NULL DEFAULT 0,
+				gold TINYINT(1) NOT NULL DEFAULT 0, gold_at DATETIME NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+				PRIMARY KEY (season_id, user_id), INDEX octane_cms_bp_players_xp (season_id, xp)`);
+			// A mission in one period for one player: the counter when it started, and when its XP was claimed.
+			await create(db, 'octane_cms_bp_mission_runs', `mission_id INT UNSIGNED NOT NULL, user_id INT UNSIGNED NOT NULL, period_key VARCHAR(12) NOT NULL,
+				baseline BIGINT NOT NULL DEFAULT 0, claimed_at DATETIME NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+				PRIMARY KEY (mission_id, user_id, period_key), INDEX octane_cms_bp_runs_user (user_id, period_key)`);
+			// Rewards a player claimed (once each).
+			await create(db, 'octane_cms_bp_claims', `reward_id INT UNSIGNED NOT NULL, user_id INT UNSIGNED NOT NULL, season_id INT UNSIGNED NOT NULL,
+				status VARCHAR(12) NOT NULL DEFAULT 'delivering', claimed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+				PRIMARY KEY (reward_id, user_id), INDEX octane_cms_bp_claims_user (season_id, user_id)`);
+			// Where XP came from (missions, staff), for the housekeeping.
+			await create(db, 'octane_cms_bp_xp_log', `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, season_id INT UNSIGNED NOT NULL, user_id INT UNSIGNED NOT NULL,
+				xp INT NOT NULL, source VARCHAR(120) NOT NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX octane_cms_bp_xp_user (season_id, user_id)`);
+			await sql`INSERT IGNORE INTO website_permissions (permission, min_rank, description, created_at, updated_at)
+				VALUES ('housekeeping_battlepass', '6', 'Lowest rank that manages the battle pass (seasons, rewards, missions, players)', NOW(), NOW())`.execute(db);
+		}
 	}
 ];
 

@@ -180,6 +180,95 @@ export interface OctaneCmsEventsTable {
 	updated_at: Date | null;
 }
 
+export interface OctaneCmsBpSeasonsTable {
+	id: Generated<number>;
+	name: string;
+	description: string | null;
+	starts_at: Date;
+	ends_at: Date;
+	tier_xp: number;
+	tier_growth: number;
+	max_tier: number;
+	gold_price: number;
+	/** diamonds, credits, duckets or points */
+	gold_currency: string;
+	banner: string | null;
+	accent: string;
+	published: number;
+	created_at: Date | null;
+	updated_at: Date | null;
+}
+
+export interface OctaneCmsBpRewardsTable {
+	id: Generated<number>;
+	season_id: number;
+	tier: number;
+	/** free or gold */
+	track: string;
+	/** credits, duckets, diamonds, points, badge, furni, clothing, hc_days */
+	type: string;
+	value: string | null;
+	amount: number;
+	label: string | null;
+	image: string | null;
+	featured: number;
+	created_at: Date | null;
+	updated_at: Date | null;
+}
+
+export interface OctaneCmsBpMissionsTable {
+	id: Generated<number>;
+	season_id: number | null;
+	title: string;
+	description: string | null;
+	/** daily, weekly or season */
+	period: string;
+	metric: string;
+	target: number;
+	xp: number;
+	gold_only: number;
+	enabled: number;
+	position: number;
+	created_at: Date | null;
+	updated_at: Date | null;
+}
+
+export interface OctaneCmsBpPlayersTable {
+	season_id: number;
+	user_id: number;
+	xp: Generated<number>;
+	gold: Generated<number>;
+	gold_at: Date | null;
+	created_at: Generated<Date>;
+}
+
+export interface OctaneCmsBpMissionRunsTable {
+	mission_id: number;
+	user_id: number;
+	period_key: string;
+	baseline: number;
+	claimed_at: Date | null;
+	created_at: Generated<Date>;
+}
+
+export interface OctaneCmsBpClaimsTable {
+	reward_id: number;
+	user_id: number;
+	season_id: number;
+	/** delivering, then delivered */
+	status: Generated<string>;
+	claimed_at: Generated<Date>;
+}
+
+export interface OctaneCmsBpXpLogTable {
+	id: Generated<number>;
+	season_id: number;
+	user_id: number;
+	xp: number;
+	source: string;
+	created_at: Generated<Date>;
+}
+
 export interface OctaneCmsEventRemindersTable {
 	event_id: number;
 	user_id: number;
@@ -733,6 +822,13 @@ export interface Database {
 	octane_cms_user_designs: WebsiteUserDesignsTable;
 	octane_cms_events: OctaneCmsEventsTable;
 	octane_cms_event_reminders: OctaneCmsEventRemindersTable;
+	octane_cms_bp_seasons: OctaneCmsBpSeasonsTable;
+	octane_cms_bp_rewards: OctaneCmsBpRewardsTable;
+	octane_cms_bp_missions: OctaneCmsBpMissionsTable;
+	octane_cms_bp_players: OctaneCmsBpPlayersTable;
+	octane_cms_bp_mission_runs: OctaneCmsBpMissionRunsTable;
+	octane_cms_bp_claims: OctaneCmsBpClaimsTable;
+	octane_cms_bp_xp_log: OctaneCmsBpXpLogTable;
 	octane_cms_changelog_releases: WebsiteChangelogReleasesTable;
 	octane_cms_changelog_entries: WebsiteChangelogEntriesTable;
 	octane_cms_article_categories: WebsiteArticleCategoriesTable;

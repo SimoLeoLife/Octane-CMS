@@ -18,6 +18,7 @@ export const SECTIONS = {
 	payments: 'housekeeping_payments',
 	shop: 'housekeeping_shop',
 	homes: 'housekeeping_homes',
+	battlepass: 'housekeeping_battlepass',
 	badges: 'housekeeping_badges',
 	logo: 'generate_logo',
 	tickets: 'manage_website_tickets',

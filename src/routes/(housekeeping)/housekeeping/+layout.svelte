@@ -49,6 +49,7 @@
 			items: [
 				{ section: 'shop', label: 'Shop', icon: 'shop' },
 				{ section: 'homes', label: 'Home shop', icon: 'homes' },
+				{ section: 'battlepass', label: 'Battle pass', icon: 'ticket' },
 				{ section: 'payments', label: 'Player payments', icon: 'payments' }
 			]
 		},

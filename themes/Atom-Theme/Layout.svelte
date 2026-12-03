@@ -5,7 +5,7 @@
 	import Modal from '#theme/components/Modal.svelte';
 	import NavLink from '#theme/components/NavLink.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
-	import { changelogOn, eventsOn, type LayoutData } from '#lib/theme.ts';
+	import { battlePassOn, changelogOn, eventsOn, type LayoutData } from '#lib/theme.ts';
 	import type { Snippet } from 'svelte';
 
 	/** The frame around every page: top bar, header, navigation, footer. */
@@ -48,6 +48,7 @@
 	/** The theme in use (simple-theme draws this menu too) has the changelog on. */
 	const changelog = $derived(changelogOn(data.themeSettings));
 	const events = $derived(eventsOn(data.themeSettings));
+	const battlePass = $derived(battlePassOn(data.themeSettings));
 	const header = $derived(look.header_image || data.site.header);
 
 	const languageHref = (code: string) => {
@@ -164,6 +165,11 @@
 						{#if events}<NavLink href="/community/events">{t('Event calendar')}</NavLink>{/if}
 						{#if changelog}<NavLink href="/changelog">{t('Changelog')}</NavLink>{/if}
 					</Dropdown>
+					{#if battlePass}
+						<a href="/battle-pass" class={['nav-item dark:text-gray-200', path.startsWith('/battle-pass') && 'md:border-b-4! md:border-b-[#eeb425]!']}>
+							<span class="mr-1 hidden lg:inline-flex" aria-hidden="true">🎟️</span>{t('Battle pass')}
+						</a>
+					{/if}
 					<a href="/leaderboard" class={['nav-item dark:text-gray-200', path.startsWith('/leaderboard') && 'md:border-b-4! md:border-b-[#eeb425]!']}>
 						<i class="navigation-icon leaderboards mr-1 hidden lg:inline-flex"></i>{t('Leaderboards')}
 					</a>

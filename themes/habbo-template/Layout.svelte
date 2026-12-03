@@ -10,7 +10,7 @@
 	import HeroLogin from '#theme/components/HeroLogin.svelte';
 	import NavIcon from '#theme/components/NavIcon.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
-	import { changelogOn, eventsOn, type LayoutData } from '#lib/theme.ts';
+	import { battlePassOn, changelogOn, eventsOn, type LayoutData } from '#lib/theme.ts';
 	import type { Snippet } from 'svelte';
 
 	/**
@@ -32,12 +32,14 @@
 	/** This theme's settings (housekeeping: Theme settings). */
 	const look = $derived(data.themeSettings['habbo-template'] ?? {});
 
-	type Item = { href: string; label: string; icon: 'home' | 'community' | 'news' | 'shop' | 'trophy' | 'gem' | 'help' | 'chat' | 'cards'; match: string };
+	type Item = { href: string; label: string; icon: 'home' | 'community' | 'news' | 'shop' | 'trophy' | 'gem' | 'help' | 'chat' | 'cards' | 'ticket'; match: string };
 	const items = $derived<Item[]>(
 		data.user
 			? [
 					{ href: '/user/me', label: 'Home', icon: 'home', match: '/user' },
 					{ href: '/community', label: 'Community', icon: 'community', match: '/community' },
+					// Only while the battle pass is switched on (housekeeping: Theme settings).
+					...(battlePassOn(data.themeSettings) ? [{ href: '/battle-pass', label: 'Battle pass', icon: 'ticket', match: '/battle-pass' } as Item] : []),
 					{ href: '/shop', label: 'Shop', icon: 'shop', match: '/shop' },
 					{ href: '/leaderboard', label: 'Leaderboards', icon: 'trophy', match: '/leaderboard' },
 					{ href: '/values', label: 'Rare values', icon: 'gem', match: '/values' },

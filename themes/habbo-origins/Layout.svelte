@@ -6,7 +6,7 @@
 	import { page } from '$app/state';
 	import Captcha from '#lib/components/Captcha.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
-	import { changelogOn, eventsOn, type LayoutData } from '#lib/theme.ts';
+	import { battlePassOn, changelogOn, eventsOn, type LayoutData } from '#lib/theme.ts';
 	import type { Snippet } from 'svelte';
 
 	/**
@@ -30,6 +30,7 @@
 		// Only while the changelog is switched on (housekeeping: Theme settings).
 		...(eventsOn(data.themeSettings) ? [{ href: '/community/events', label: 'Events', match: '/community/events' }] : []),
 		...(changelogOn(data.themeSettings) ? [{ href: '/changelog', label: 'Changelog', match: '/changelog' }] : []),
+		...(battlePassOn(data.themeSettings) && data.user ? [{ href: '/battle-pass', label: 'Battle pass', match: '/battle-pass' }] : []),
 		{ href: '/shop', label: 'Shop', match: '/shop' },
 		{ href: '/leaderboard', label: 'Leaderboards', match: '/leaderboard' },
 		{ href: data.user ? '/help-center' : '/help-center/rules', label: 'Help center', match: '/help-center' }
