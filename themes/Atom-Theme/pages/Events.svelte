@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { formatClock, intlOptions } from '#lib/datetime.ts';
 	import ContentCard from '#theme/components/ContentCard.svelte';
+	import EventCalendar from '../components/EventCalendar.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
 	import { eventCategory } from '#lib/events.ts';
 	import type { EventsData } from '#lib/theme.ts';
@@ -16,6 +17,19 @@
 	// Written-out dates in the visitor's language; times in the hotel's time format (Website settings).
 	const date = (iso: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(data.locale, intlOptions(options)).format(new Date(iso));
 	const time = (iso: string) => formatClock(iso, data.locale);
+	/** The day chosen in the calendar ("YYYY-MM-DD"): the list then shows only the events running on it. */
+	let selected = $state<string | null>(null);
+	const dayOf = (iso: string) => {
+		const d = new Date(iso);
+		return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+	};
+	const onDay = (event: (typeof data.events)[number], key: string) => dayOf(event.startsAt) <= key && key <= dayOf(event.endsAt ?? event.startsAt);
+	const shown = $derived(selected ? data.events.filter((event: (typeof data.events)[number]) => onDay(event, selected!)) : data.events);
+	// A new month starts with the whole month again.
+	$effect(() => {
+		void data.month.key;
+		selected = null;
+	});
 	const monthTitle = $derived(new Intl.DateTimeFormat(data.locale, { month: 'long', year: 'numeric' }).format(new Date(data.month.year, data.month.month - 1, 1)));
 </script>
 
@@ -23,12 +37,15 @@
 
 <div class="col-span-12 flex flex-col gap-4 lg:col-span-8">
 	<ContentCard icon="chat-icon" title={t('Event calendar')} subtitle={monthTitle}>
-		<nav class="flex items-center justify-between text-sm font-semibold" aria-label={t('Event calendar')}>
-			<a href={`/community/events?month=${data.month.previous}`} class="!text-inherit">← {t('Previous month')}</a>
-			<a href={`/community/events?month=${data.month.next}`} class="!text-inherit">{t('Next month')} →</a>
-		</nav>
+		<EventCalendar year={data.month.year} month={data.month.month} events={data.events} locale={data.locale} previous={data.month.previous} next={data.month.next} {t} bind:selected />
+		{#if selected}
+			<p class="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold">
+				<span>{date(`${selected}T12:00:00`, { weekday: 'long', day: 'numeric', month: 'long' })}</span>
+				<button type="button" class="underline" onclick={() => (selected = null)}>{t('Show the whole month')}</button>
+			</p>
+		{/if}
 		<ul class="flex flex-col gap-2">
-			{#each data.events as event (event.id)}
+			{#each shown as event (event.id)}
 				{@const kind = eventCategory(event.category, t)}
 				<li id={`event-${event.id}`} class="flex flex-wrap items-center gap-3 rounded border border-current/20 p-3" style:border-left={`4px solid ${kind.color}`}>
 					{#if event.image}<img src={event.image} alt="" class="h-16 w-24 rounded object-cover" />{/if}
@@ -36,7 +53,7 @@
 						<span class="text-xs font-semibold uppercase opacity-70">{kind.icon} {kind.label}</span>
 						<strong class="block">{event.title}</strong>
 						<span class="block text-sm opacity-85">
-							{date(event.startsAt, { weekday: 'long', day: 'numeric', month: 'long' })} · {time(event.startsAt)}{#if event.endsAt}{' – '}{time(event.endsAt)}{/if}{#if event.host} · {t('Hosted by :name', { name: event.host })}{/if}
+							{date(event.startsAt, { weekday: 'long', day: 'numeric', month: 'long' })} · {time(event.startsAt)}{#if event.endsAt}{' – '}{time(event.endsAt)}{/if}{#if event.host}{' · '}{t('Hosted by :name', { name: event.host })}{/if}
 						</span>
 						{#if event.description}<span class="mt-1 block text-sm opacity-85">{event.description}</span>{/if}
 					</span>
