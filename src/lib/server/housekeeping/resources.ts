@@ -82,7 +82,7 @@ const checkReward = (values: Values): Record<string, string> => {
 	if ((type === 'furni' || type === 'clothing') && !/^\d{1,10}$/.test(value)) return { value: 'A number (the id).' };
 	if (!['badge', 'furni', 'clothing'].includes(type) && value !== '') return { value: 'Leave this empty for this reward.' };
 	if ((type === 'badge' || type === 'clothing') && Number(values.amount) !== 1) return { amount: 'Badges and clothing are given once: 1.' };
-	if (type === 'furni' && Number(values.amount) > 50) return { amount: 'At most 50 furni at once.' };
+	if (type === 'furni' && Number(values.amount) > 25) return { amount: 'At most 25 furni at once.' };
 	return {};
 };
 

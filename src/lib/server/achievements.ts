@@ -106,7 +106,11 @@ export interface AchievementPlayer {
 }
 
 /** The player whose achievements are shown (by name), with their achievement score and place on the leaderboard. */
-export const achievementPlayer = async (username: string): Promise<AchievementPlayer | null> => {
+export const achievementPlayer = (username: string): Promise<AchievementPlayer | null> =>
+	// Kept a minute: the leaderboard place is a count over every player.
+	memo(`achievements:player:${username.slice(0, 50).toLowerCase()}`, 60_000, () => findPlayer(username));
+
+const findPlayer = async (username: string): Promise<AchievementPlayer | null> => {
 	const row = await db()
 		.selectFrom('users as u')
 		.leftJoin('users_settings as s', 's.user_id', 'u.id')
@@ -156,7 +160,6 @@ export interface ScoreEntry {
 	username: string;
 	look: string;
 	score: number;
-	online: boolean;
 }
 
 /** The best achievement scores (kept a minute). */
@@ -167,13 +170,13 @@ export const scoreLeaderboard = async (limit = 10): Promise<ScoreEntry[]> => {
 			await db()
 				.selectFrom('users_settings as s')
 				.innerJoin('users as u', 'u.id', 's.user_id')
-				.select(['u.username', 'u.look', 'u.online', 's.achievement_score'])
+				.select(['u.username', 'u.look', 's.achievement_score'])
 				.where('u.rank', '<', minStaff)
 				.where('s.achievement_score', '>', 0)
 				.orderBy('s.achievement_score', 'desc')
 				.orderBy('u.id')
 				.limit(limit)
 				.execute()
-		).map((row) => ({ username: row.username, look: row.look ?? '', score: Number(row.achievement_score), online: String(row.online) === '1' }))
+		).map((row) => ({ username: row.username, look: row.look ?? '', score: Number(row.achievement_score) }))
 	);
 };

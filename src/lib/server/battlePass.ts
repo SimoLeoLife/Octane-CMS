@@ -2,6 +2,7 @@ import { sql } from 'kysely';
 import { CURRENCY_ICONS, FLAG_METRICS, levelOf, MISSION_METRICS, periodBounds, periodKey, REWARD_TYPES, rewardName, type MissionMetric, type MissionPeriod, type RewardType, type TierCurve } from '#lib/battlePass.ts';
 import { giveCurrency, spendOffline, SpendError, currencyTypeOf } from './currency';
 import { db } from './database';
+import { memo } from './memo';
 import { absolute, isDiscordWebhook, post, stamp } from './discordEvents';
 import { env } from './env';
 import { translate } from './i18n/translate';
@@ -206,7 +207,9 @@ export interface Leader {
 	gold: boolean;
 }
 
+/** The season's best players (kept 30 seconds: every page load shows it). */
 export const leaderboard = async (seasonId: number, limit = 10): Promise<Leader[]> =>
+	memo(`bp:leaders:${seasonId}:${limit}`, 30_000, async () =>
 	(
 		await db()
 			.selectFrom('octane_cms_bp_players as p')
@@ -218,12 +221,17 @@ export const leaderboard = async (seasonId: number, limit = 10): Promise<Leader[
 			.orderBy('p.created_at')
 			.limit(limit)
 			.execute()
-	).map((row) => ({ username: row.username, look: row.look, xp: Number(row.xp), gold: row.gold === 1 }));
+	).map((row) => ({ username: row.username, look: row.look, xp: Number(row.xp), gold: row.gold === 1 }))
+	);
 
 // ---------------------------------------------------------------- missions
 
 /** The counters behind the missions for one player, read in one go (a missing emulator table counts as 0). */
-const readMetrics = async (userId: number, wanted: Set<MissionMetric>): Promise<Partial<Record<MissionMetric, number>>> => {
+const readMetrics = (userId: number, wanted: Set<MissionMetric>): Promise<Partial<Record<MissionMetric, number>>> =>
+	// Kept a few seconds per player: reloading the page (or the Me page and the game together) counts only once.
+	memo(`bp:metrics:${userId}:${[...wanted].sort().join(',')}`, 10_000, () => countMetrics(userId, wanted));
+
+const countMetrics = async (userId: number, wanted: Set<MissionMetric>): Promise<Partial<Record<MissionMetric, number>>> => {
 	const one = <T>(query: Promise<T | undefined>, pick: (row: T) => number) => query.then((row) => (row ? pick(row) : 0)).catch(() => 0);
 	const count = (text: ReturnType<typeof sql<{ n: number }>>) => text.execute(db()).then((result) => Number(result.rows[0]?.n ?? 0)).catch(() => 0);
 	const result: Partial<Record<MissionMetric, number>> = {};
@@ -478,8 +486,25 @@ const setGold = (seasonId: number, userId: number, now: Date, executor = db()) =
 	sql`INSERT INTO octane_cms_bp_players (season_id, user_id, gold, gold_at) VALUES (${seasonId}, ${userId}, 1, ${now})
 		ON DUPLICATE KEY UPDATE gold = 1, gold_at = COALESCE(gold_at, VALUES(gold_at))`.execute(executor);
 
-/** Buys the Gold pass for this season with the season's currency (live through RCON, else from an offline player). */
-export const buyGold = async (userId: number, now = new Date()): Promise<void> => {
+/**
+ * Buys the Gold pass for this season with the season's currency (live through RCON, else from an offline player).
+ * One purchase per player at a time (a database lock, so also across servers): two clicks at once never pay twice.
+ */
+export const buyGold = async (userId: number, now = new Date()): Promise<void> =>
+	db()
+		.connection()
+		.execute(async (connection) => {
+			const lock = `octane_cms_bp_gold_${userId}`;
+			const got = await sql<{ locked: number | null }>`SELECT GET_LOCK(${lock}, 0) AS locked`.execute(connection);
+			if (Number(got.rows[0]?.locked) !== 1) throw new BattlePassError('Your purchase is already being handled. Wait a moment.');
+			try {
+				await buyGoldNow(userId, now);
+			} finally {
+				await sql`SELECT RELEASE_LOCK(${lock})`.execute(connection);
+			}
+		});
+
+const buyGoldNow = async (userId: number, now: Date): Promise<void> => {
 	const current = await currentSeason(now);
 	if (!current || current.ended) throw new BattlePassError('The season has ended.');
 	const { season } = current;
