@@ -249,7 +249,7 @@
 
 			<div class="flex flex-wrap gap-2">
 				{#each tools as [value, label, icon] (value)}
-					<button type="button" class={[button, tool === value && 'bg-[#eeb425]! text-white!']} aria-pressed={tool === value} onclick={() => (tool = value)}>{t()(label).replace(/:$/, '')} <span aria-hidden="true">{icon}</span></button>
+					<button type="button" class={[button, tool === value && 'bg-[var(--atom-accent,#eeb425)]! text-white!']} aria-pressed={tool === value} onclick={() => (tool = value)}>{t()(label).replace(/:$/, '')} <span aria-hidden="true">{icon}</span></button>
 				{/each}
 				<button type="button" class={button} disabled={!canUndo} onclick={undo}>{t()('Undo')} <span aria-hidden="true">↶</span></button>
 				<button type="button" class={button} onclick={() => fileInput?.click()}>{t()('Import Picture:').replace(/:$/, '')} <span aria-hidden="true">📁</span></button>
@@ -293,7 +293,7 @@
 					<p class="font-semibold dark:text-gray-100">{t()('Palette')}</p>
 					<div class="flex flex-wrap gap-2">
 						{#each PALETTE as swatch (swatch)}
-							<button type="button" class={['badge-swatch', color === swatch && 'ring-2 ring-[#eeb425]']} style:background-color={swatch} aria-label={swatch} onclick={() => useColour(swatch)}></button>
+							<button type="button" class={['badge-swatch', color === swatch && 'ring-2 ring-[var(--atom-accent,#eeb425)]']} style:background-color={swatch} aria-label={swatch} onclick={() => useColour(swatch)}></button>
 						{/each}
 					</div>
 				</div>
@@ -301,7 +301,7 @@
 
 			<div class="flex flex-col gap-3 md:flex-row">
 				<button type="button" onclick={clear} class="w-full rounded border-2 border-red-500 bg-red-600 p-2 font-semibold text-white hover:bg-red-700">{t()('Clear All')}</button>
-				<button type="button" onclick={download} class="w-full rounded border-2 border-yellow-400 bg-[#eeb425] p-2 font-semibold text-white hover:bg-[#d49f1c]">{t()('Download')}</button>
+				<button type="button" onclick={download} class="w-full rounded border-2 border-yellow-400 bg-[var(--atom-accent,#eeb425)] p-2 font-semibold text-white hover:bg-[var(--atom-accent-dark,#d49f1c)]">{t()('Download')}</button>
 			</div>
 		</div>
 	</ContentCard>
@@ -319,11 +319,11 @@
 				</div>
 				<label class="font-semibold dark:text-gray-100">
 					{t()('Badge Name:')}
-					<input bind:value={name} maxlength={data.nameMax} class="mt-1 w-full rounded border-4 border-gray-200 focus:border-[#eeb425] focus:ring-0 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200" />
+					<input bind:value={name} maxlength={data.nameMax} class="mt-1 w-full rounded border-4 border-gray-200 focus:border-[var(--atom-accent,#eeb425)] focus:ring-0 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200" />
 				</label>
 				<label class="font-semibold dark:text-gray-100">
 					{t()('Badge Description:')}
-					<input bind:value={description} maxlength={data.descriptionMax} class="mt-1 w-full rounded border-4 border-gray-200 focus:border-[#eeb425] focus:ring-0 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200" />
+					<input bind:value={description} maxlength={data.descriptionMax} class="mt-1 w-full rounded border-4 border-gray-200 focus:border-[var(--atom-accent,#eeb425)] focus:ring-0 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200" />
 				</label>
 				{#if message}<Notice success={message.error ? null : message.text} error={message.error ? message.text : null} />{:else if form && 'error' in form}<Notice error={form.error} />{/if}
 				<button type="button" disabled={!valid || busy} onclick={buy} class="w-full rounded border-2 border-green-500 bg-green-600 p-2 font-semibold text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50">

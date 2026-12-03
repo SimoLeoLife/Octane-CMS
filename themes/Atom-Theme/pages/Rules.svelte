@@ -25,7 +25,7 @@
 			</div>
 			<ol class="flex flex-col gap-2">
 				{#each category.rules as rule (rule.id)}
-					<li class="flex gap-3"><span class="font-semibold text-[#eeb425]">{rule.paragraph}</span><span class="whitespace-pre-line">{rule.rule}</span></li>
+					<li class="flex gap-3"><span class="font-semibold text-[var(--atom-accent,#eeb425)]">{rule.paragraph}</span><span class="whitespace-pre-line">{rule.rule}</span></li>
 				{/each}
 			</ol>
 		</section>

@@ -47,7 +47,7 @@
 		<p class="text-xs text-gray-600 italic dark:text-gray-300">{owner.motto}</p>
 		{#if widgets.tags?.length}
 			<div class="flex flex-wrap gap-1">
-				{#each widgets.tags as tag (tag)}<a href={`/community/tags?tag=${encodeURIComponent(tag)}`} class="rounded-full bg-gray-100 px-2 text-[11px] hover:bg-[#eeb425] hover:text-white dark:bg-gray-700">{tag}</a>{/each}
+				{#each widgets.tags as tag (tag)}<a href={`/community/tags?tag=${encodeURIComponent(tag)}`} class="rounded-full bg-gray-100 px-2 text-[11px] hover:bg-[var(--atom-accent,#eeb425)] hover:text-white dark:bg-gray-700">{tag}</a>{/each}
 			</div>
 		{/if}
 	</div>

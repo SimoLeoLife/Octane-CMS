@@ -79,7 +79,7 @@
 					</div>
 					<div class="flex gap-x-2">
 						{#each data.looks[gender] as figure (figure)}
-							<label class={['cursor-pointer rounded border-4', look === figure ? 'border-[#eeb425]' : 'border-transparent']}>
+							<label class={['cursor-pointer rounded border-4', look === figure ? 'border-[var(--atom-accent,#eeb425)]' : 'border-transparent']}>
 								<input type="radio" name="look" value={figure} bind:group={look} class="sr-only" />
 								<img src={`${data.site.avatarImager}${figure}&direction=2&head_direction=3&gesture=sml`} alt={t()('Look')} class="h-[110px]" />
 							</label>

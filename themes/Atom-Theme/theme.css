@@ -23,7 +23,7 @@
 
 @layer components {
     .nav-item {
-        @apply flex h-auto md:h-[60px] items-center text-[14px] font-semibold uppercase text-gray-700 transition duration-200 ease-in-out md:border-b-4! md:border-transparent! md:hover:border-b-[#eeb425]!;
+        @apply flex h-auto md:h-[60px] items-center text-[14px] font-semibold uppercase text-gray-700 transition duration-200 ease-in-out md:border-b-4! md:border-transparent! md:hover:border-b-[var(--atom-accent,#eeb425)]!;
     }
 
     .dropdown-item {
@@ -218,6 +218,17 @@ html.dark .camera-icon {
 
 .app.dark .site-bg {
     background: var(--atom-site-bg-dark, url("/assets/images/background-dark.jpg")) no-repeat fixed right bottom;
+}
+
+/* A live site design with a picture: the app area fills the window down to the footer and wears it (light and dark). */
+#app.atom-design-bg {
+    flex: 1 0 auto;
+    background: var(--atom-design-bg) center top / cover no-repeat fixed;
+}
+
+.atom-design-bg .site-bg,
+.app.dark .atom-design-bg .site-bg {
+    background: none;
 }
 
 .app.dark .swal2-popup {

@@ -83,12 +83,12 @@
 					{#if data.user && future(event)}
 						<form method="POST" action="?/remind" use:enhance={remind}>
 							<input type="hidden" name="event" value={event.id} />
-							<button type="submit" class={['rounded border-2 px-3 py-2 text-sm font-semibold', reminded.has(event.id) ? 'border-[#eeb425] bg-[#eeb425] !text-gray-900' : 'border-current/40']} aria-pressed={reminded.has(event.id)}>
+							<button type="submit" class={['rounded border-2 px-3 py-2 text-sm font-semibold', reminded.has(event.id) ? 'border-[var(--atom-accent,#eeb425)] bg-[var(--atom-accent,#eeb425)] !text-gray-900' : 'border-current/40']} aria-pressed={reminded.has(event.id)}>
 								{reminded.has(event.id) ? `🔔 ${t('Reminder on')}` : `🔔 ${t('Remind me')}`}
 							</button>
 						</form>
 					{/if}
-					{#if event.roomId}<a href={`/game/nitro?room=${event.roomId}`} target="hotel-client" class="rounded bg-[#eeb425] px-3 py-2 text-sm font-semibold !text-gray-900">{t('Enter room')}</a>{/if}
+					{#if event.roomId}<a href={`/game/nitro?room=${event.roomId}`} target="hotel-client" class="rounded bg-[var(--atom-accent,#eeb425)] px-3 py-2 text-sm font-semibold !text-gray-900">{t('Enter room')}</a>{/if}
 				</li>
 			{:else}
 				<li class="opacity-85">{t('No events planned this month')}</li>
@@ -124,7 +124,7 @@
 								<strong class="block truncate">{room.title}</strong>
 								<span class="block truncate text-xs opacity-70">{room.roomName}{#if room.owner}{' · '}{room.owner}{/if}</span>
 							</span>
-							<span class="shrink-0 rounded bg-[#eeb425] px-2 py-1 text-xs font-bold text-gray-900">{room.users} 👤</span>
+							<span class="shrink-0 rounded bg-[var(--atom-accent,#eeb425)] px-2 py-1 text-xs font-bold text-gray-900">{room.users} 👤</span>
 						</a>
 					</li>
 				{/each}
@@ -140,7 +140,7 @@
 			<div class="grid grid-cols-7 gap-1">
 				{#each Array.from({ length: campaign.days }, (_, index) => index + 1) as day (day)}
 					<span
-						class={['grid h-8 place-items-center rounded border text-xs font-semibold', campaign.opened.includes(day) ? 'border-[#eeb425] bg-[#eeb425] text-gray-900' : 'border-current/25', day > campaign.today && 'opacity-40', day === campaign.today && 'ring-2 ring-[#eeb425]']}
+						class={['grid h-8 place-items-center rounded border text-xs font-semibold', campaign.opened.includes(day) ? 'border-[var(--atom-accent,#eeb425)] bg-[var(--atom-accent,#eeb425)] text-gray-900' : 'border-current/25', day > campaign.today && 'opacity-40', day === campaign.today && 'ring-2 ring-[var(--atom-accent,#eeb425)]']}
 						>{campaign.opened.includes(day) ? '✓' : day}</span
 					>
 				{/each}

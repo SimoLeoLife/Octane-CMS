@@ -13,7 +13,7 @@
 	const loginError = $derived(form && 'loginError' in form ? form.loginError : null);
 	const betaError = $derived(form && 'betaError' in form ? form.betaError : null);
 	const hasCaptcha = $derived(!!(data.captcha.turnstile || data.captcha.recaptcha));
-	const field = 'w-full rounded border-0 bg-[#111827] px-3 py-2 text-gray-100 placeholder:text-gray-500 focus:ring-2 focus:ring-[#eeb425]';
+	const field = 'w-full rounded border-0 bg-[#111827] px-3 py-2 text-gray-100 placeholder:text-gray-500 focus:ring-2 focus:ring-[var(--atom-accent,#eeb425)]';
 </script>
 
 <svelte:head><title>{data.site.hotelName} - {t()('Maintenance')}</title></svelte:head>
@@ -51,7 +51,7 @@
 				{/if}
 				{#if hasCaptcha}<Captcha config={data.captcha} locale={data.locale} />{/if}
 				{#if loginError}<p class="text-sm text-red-400" role="alert">{loginError}</p>{/if}
-				<button class="w-fit rounded bg-[#eeb425] px-6 py-2 font-semibold text-white hover:bg-[#d49f1c]">{t()('Log in')}</button>
+				<button class="w-fit rounded bg-[var(--atom-accent,#eeb425)] px-6 py-2 font-semibold text-white hover:bg-[var(--atom-accent-dark,#d49f1c)]">{t()('Log in')}</button>
 			</form>
 		{:else}
 			{#if data.betaAccess}
@@ -60,7 +60,7 @@
 					<p class="text-sm text-gray-300">{t()('Your account has no access during maintenance yet. Enter your beta code to get in.')}</p>
 					<input class={field} name="beta_code" autocomplete="off" placeholder={t()('Beta code')} required />
 					{#if betaError}<p class="text-sm text-red-400" role="alert">{betaError}</p>{/if}
-					<button class="w-fit rounded bg-[#eeb425] px-6 py-2 font-semibold text-white hover:bg-[#d49f1c]">{t()('Use beta code')}</button>
+					<button class="w-fit rounded bg-[var(--atom-accent,#eeb425)] px-6 py-2 font-semibold text-white hover:bg-[var(--atom-accent-dark,#d49f1c)]">{t()('Use beta code')}</button>
 				</form>
 			{/if}
 			<form method="POST" action="/logout" class="mt-4"><button class="text-sm text-gray-400 underline hover:text-gray-200">{t()('Log out')}</button></form>

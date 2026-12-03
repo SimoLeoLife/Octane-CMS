@@ -66,7 +66,14 @@
 	<title>{data.site.hotelName}</title>
 </svelte:head>
 
-<div id="app" class="bg-gray-100 dark:bg-gray-900">
+<div
+	id="app"
+	class={['bg-gray-100 dark:bg-gray-900', design && 'atom-design', design?.background && 'atom-design-bg']}
+	style:--atom-accent={design?.accent}
+	style:--atom-accent-dark={design ? `color-mix(in srgb, ${design.accent} 82%, black)` : undefined}
+	style:--atom-design-bg={design?.background ? `url(${JSON.stringify(design.background)})` : undefined}
+	data-design={design?.slug}
+>
 	{#if data.user && data.wallet}
 		<div class="min-h-[60px] max-w-7xl px-4 md:mx-auto md:flex md:items-center md:justify-between">
 			<div class="flex gap-x-6">
@@ -149,7 +156,7 @@
 						{#if data.logoGenerator}<NavLink href="/housekeeping/logo">{t('Logo generator')}</NavLink>{/if}
 					</Dropdown>
 				{:else}
-					<a href="/" class={['nav-item dark:text-gray-200', path === '/' && 'md:border-b-4! md:border-b-[#eeb425]!']}>
+					<a href="/" class={['nav-item dark:text-gray-200', path === '/' && 'md:border-b-4! md:border-b-[var(--atom-accent,#eeb425)]!']}>
 						<i class="navigation-icon home mr-1 hidden lg:inline-flex"></i>{t('Home')}
 					</a>
 				{/if}
@@ -171,17 +178,17 @@
 						{#if changelog}<NavLink href="/changelog">{t('Changelog')}</NavLink>{/if}
 					</Dropdown>
 					{#if battlePass}
-						<a href="/battle-pass" class={['nav-item dark:text-gray-200', path.startsWith('/battle-pass') && 'md:border-b-4! md:border-b-[#eeb425]!']}>
+						<a href="/battle-pass" class={['nav-item dark:text-gray-200', path.startsWith('/battle-pass') && 'md:border-b-4! md:border-b-[var(--atom-accent,#eeb425)]!']}>
 							<span class="mr-1 hidden lg:inline-flex" aria-hidden="true">🎟️</span>{t('Battle pass')}
 						</a>
 					{/if}
-					<a href="/leaderboard" class={['nav-item dark:text-gray-200', path.startsWith('/leaderboard') && 'md:border-b-4! md:border-b-[#eeb425]!']}>
+					<a href="/leaderboard" class={['nav-item dark:text-gray-200', path.startsWith('/leaderboard') && 'md:border-b-4! md:border-b-[var(--atom-accent,#eeb425)]!']}>
 						<i class="navigation-icon leaderboards mr-1 hidden lg:inline-flex"></i>{t('Leaderboards')}
 					</a>
-					<a href="/values" class={['nav-item dark:text-gray-200', path.startsWith('/values') && 'md:border-b-4! md:border-b-[#eeb425]!']}>
+					<a href="/values" class={['nav-item dark:text-gray-200', path.startsWith('/values') && 'md:border-b-4! md:border-b-[var(--atom-accent,#eeb425)]!']}>
 						<i class="navigation-icon leaderboards mr-1 hidden lg:inline-flex"></i>{t('Rare values')}
 					</a>
-					<a href="/shop" class={['nav-item dark:text-gray-200', path.startsWith('/shop') && 'md:border-b-4! md:border-b-[#eeb425]!']}>
+					<a href="/shop" class={['nav-item dark:text-gray-200', path.startsWith('/shop') && 'md:border-b-4! md:border-b-[var(--atom-accent,#eeb425)]!']}>
 						<i class="navigation-icon shop mr-1 hidden lg:inline-flex"></i>{t('Shop')}
 					</a>
 				{/if}

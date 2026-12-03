@@ -70,7 +70,7 @@
 			{#each shown as [name, reaction] (name)}
 				<form method="POST" action="?/react" use:enhance={() => async ({ update }) => update({ reset: false })}>
 					<input type="hidden" name="reaction" value={name} />
-					<button disabled={!data.user} title={reaction.users.join(', ')} class={['flex items-center gap-1 rounded-full border px-2 py-1 text-sm', reaction.mine ? 'border-[#eeb425] bg-yellow-50 dark:bg-gray-700' : 'border-gray-200 dark:border-gray-700']}>
+					<button disabled={!data.user} title={reaction.users.join(', ')} class={['flex items-center gap-1 rounded-full border px-2 py-1 text-sm', reaction.mine ? 'border-[var(--atom-accent,#eeb425)] bg-yellow-50 dark:bg-gray-700' : 'border-gray-200 dark:border-gray-700']}>
 						<img src={`/assets/images/icons/reactions/${name}.png`} alt={name} class="h-5 w-5" />{reaction.count}
 					</button>
 				</form>
@@ -119,7 +119,7 @@
 			<form method="POST" action="?/comment" use:enhance class="flex flex-col gap-2">
 				<label for="comment" class="font-semibold">{t()('Write a comment')}</label>
 				<textarea id="comment" name="comment" minlength="2" maxlength="255" required class="rounded border-4 border-gray-200 dark:border-gray-700 dark:bg-gray-800"></textarea>
-				<button class="self-end rounded bg-[#eeb425] px-6 py-2 font-semibold text-white hover:bg-[#d49f1c]">{t()('Post comment')}</button>
+				<button class="self-end rounded bg-[var(--atom-accent,#eeb425)] px-6 py-2 font-semibold text-white hover:bg-[var(--atom-accent-dark,#d49f1c)]">{t()('Post comment')}</button>
 			</form>
 		{:else if !article.canComment}
 			<p class="text-sm text-gray-500">{t()('This article has been locked from receiving comments')}</p>

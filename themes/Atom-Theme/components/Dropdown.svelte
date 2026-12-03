@@ -25,9 +25,9 @@
 <div
 	bind:this={root}
 	class={[
-		'relative z-5 text-[14px] font-semibold text-black transition duration-200 ease-in-out md:h-[60px] md:border-b-4! md:border-transparent! md:hover:border-b-[#eeb425]! dark:text-gray-200',
+		'relative z-5 text-[14px] font-semibold text-black transition duration-200 ease-in-out md:h-[60px] md:border-b-4! md:border-transparent! md:hover:border-b-[var(--atom-accent,#eeb425)]! dark:text-gray-200',
 		classes,
-		active && 'md:border-b-[#eeb425]!'
+		active && 'md:border-b-[var(--atom-accent,#eeb425)]!'
 	]}
 >
 	<button type="button" class={['flex h-full items-center md:gap-2', uppercase && 'uppercase']} aria-expanded={open} aria-controls={id} onclick={() => (open = !open)}>

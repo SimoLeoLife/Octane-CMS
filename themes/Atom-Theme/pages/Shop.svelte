@@ -20,7 +20,7 @@
 		<form method="POST" action="?/voucher" use:enhance class="flex flex-col gap-2">
 			<label for="code" class="text-sm font-semibold dark:text-gray-300">{t()('Redeem a voucher')}</label>
 			<input id="code" name="code" required maxlength="255" autocomplete="off" class="rounded border-4 border-gray-200 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200" />
-			<button class="rounded bg-[#eeb425] px-4 py-2 font-semibold text-white hover:bg-[#d49f1c]">{t()('Redeem')}</button>
+			<button class="rounded bg-[var(--atom-accent,#eeb425)] px-4 py-2 font-semibold text-white hover:bg-[var(--atom-accent-dark,#d49f1c)]">{t()('Redeem')}</button>
 		</form>
 	</ContentCard>
 
@@ -40,9 +40,9 @@
 
 	{#if data.categories.length}
 		<nav class="flex flex-col gap-1 rounded-lg bg-white p-2 shadow-sm dark:bg-gray-800" aria-label={t()('Categories')}>
-			<a href="/shop" class={['rounded px-3 py-2 font-semibold dark:text-gray-200', !data.category ? 'bg-[#eeb425] text-white' : 'hover:bg-gray-100 dark:hover:bg-gray-700']}>{t()('All packages')}</a>
+			<a href="/shop" class={['rounded px-3 py-2 font-semibold dark:text-gray-200', !data.category ? 'bg-[var(--atom-accent,#eeb425)] text-white' : 'hover:bg-gray-100 dark:hover:bg-gray-700']}>{t()('All packages')}</a>
 			{#each data.categories as category (category.id)}
-				<a href={`/shop/${category.slug}`} class={['flex items-center gap-2 rounded px-3 py-2 font-semibold dark:text-gray-200', data.category === category.slug ? 'bg-[#eeb425] text-white' : 'hover:bg-gray-100 dark:hover:bg-gray-700']}>
+				<a href={`/shop/${category.slug}`} class={['flex items-center gap-2 rounded px-3 py-2 font-semibold dark:text-gray-200', data.category === category.slug ? 'bg-[var(--atom-accent,#eeb425)] text-white' : 'hover:bg-gray-100 dark:hover:bg-gray-700']}>
 					{#if category.icon}<img src={category.icon} alt="" class="h-5" />{/if}{category.name}
 				</a>
 			{/each}
@@ -69,7 +69,7 @@
 					{#if item.image}<img src={item.image} alt="" class="h-14 w-14 object-contain" />{/if}
 					<div>
 						<h2 class="font-semibold">{item.name}</h2>
-						<p class="text-lg font-bold text-[#d49f1c]">{data.prices[item.id]}</p>
+						<p class="text-lg font-bold text-[var(--atom-accent-dark,#d49f1c)]">{data.prices[item.id]}</p>
 					</div>
 				</div>
 				{#if item.description}<p class="text-sm whitespace-pre-line text-gray-600 dark:text-gray-400">{item.description}</p>{/if}

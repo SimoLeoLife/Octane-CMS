@@ -24,7 +24,7 @@
 	<ContentCard icon="rare-icon" title={data.title ?? t()('Rare values')} subtitle={t()('Get an overview of all of the rares on :hotel', { hotel: data.site.hotelName })}>
 		<form method="GET" action="/values" class="flex gap-2">
 			<input name="search" value={data.search} placeholder={t()('Search for a rare')} aria-label={t()('Search for rares')} class="w-full rounded border-4 border-gray-200 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200" />
-			<button class="rounded bg-[#eeb425] px-4 font-semibold text-white">{t()('Search')}</button>
+			<button class="rounded bg-[var(--atom-accent,#eeb425)] px-4 font-semibold text-white">{t()('Search')}</button>
 		</form>
 		{#if data.search && data.categories.length === 0}<p class="text-gray-500">{t()('It seems like there were no rares matching your search input')}</p>{/if}
 	</ContentCard>

@@ -51,7 +51,7 @@
 	</div>
 
 	<div class="flex flex-col gap-3 rounded border bg-white p-1 shadow-sm lg:flex-row lg:items-center lg:justify-between dark:border-gray-900 dark:bg-gray-800">
-		<div class="relative flex items-center justify-center rounded bg-[#e9b124] px-2 py-2 text-sm font-semibold lg:self-stretch">
+		<div class="relative flex items-center justify-center rounded bg-[var(--atom-accent-dark,#e9b124)] px-2 py-2 text-sm font-semibold lg:self-stretch">
 			<img src="/assets/images/icons/online-friends.png" alt="" class="mr-2 mb-1 inline-flex max-h-6 max-w-6" />
 			<span class="relative text-white">{t()('Online Friends')}</span>
 		</div>
@@ -113,11 +113,11 @@
 	{#if data.nextEvent !== undefined}
 		{@const event = data.nextEvent}
 		<section class="rounded-lg bg-white p-3 shadow dark:bg-gray-900 dark:text-gray-200">
-			<p class="mb-2 text-xs font-bold tracking-wide text-[#c8920b] uppercase">{event && new Date(event.startsAt).getTime() <= Date.now() ? t()('Happening now') : t()('Next event')}</p>
+			<p class="mb-2 text-xs font-bold tracking-wide text-[var(--atom-accent-dark,#c8920b)] uppercase">{event && new Date(event.startsAt).getTime() <= Date.now() ? t()('Happening now') : t()('Next event')}</p>
 			{#if event}
 				{#if event.image}<img src={event.image} alt="" class="mb-2 h-24 w-full rounded object-cover" />{/if}
 				<a href={`/community/events?month=${event.startsAt.slice(0, 7)}#event-${event.id}`} class="flex items-center gap-3 !text-inherit">
-					<span class="grid h-12 w-12 shrink-0 place-items-center rounded bg-[#eeb425] leading-none font-bold text-gray-900">
+					<span class="grid h-12 w-12 shrink-0 place-items-center rounded bg-[var(--atom-accent,#eeb425)] leading-none font-bold text-gray-900">
 						<span class="text-lg">{formatDate(event.startsAt, data.locale, { day: 'numeric' })}</span>
 						<span class="text-[10px] uppercase">{formatDate(event.startsAt, data.locale, { month: 'short' })}</span>
 					</span>
@@ -130,7 +130,7 @@
 					{#if new Date(event.startsAt).getTime() > Date.now()}
 						<form method="POST" action="/community/events?/remind" use:enhance={stay}>
 							<input type="hidden" name="event" value={event.id} />
-							<button class={['w-full rounded px-2 py-1.5 text-sm font-semibold', event.reminded ? 'bg-[#eeb425] text-gray-900' : 'bg-gray-200 text-gray-800 dark:bg-gray-700 dark:text-gray-100']} aria-pressed={event.reminded}>🔔 {event.reminded ? t()('Reminder on') : t()('Remind me')}</button>
+							<button class={['w-full rounded px-2 py-1.5 text-sm font-semibold', event.reminded ? 'bg-[var(--atom-accent,#eeb425)] text-gray-900' : 'bg-gray-200 text-gray-800 dark:bg-gray-700 dark:text-gray-100']} aria-pressed={event.reminded}>🔔 {event.reminded ? t()('Reminder on') : t()('Remind me')}</button>
 						</form>
 					{/if}
 					{#if event.roomId}<a href={`/game/nitro?room=${event.roomId}`} target="hotel-client" class="rounded bg-green-600 px-2 py-1.5 text-center text-sm font-semibold !text-white hover:bg-green-700">{t()('Enter room')}</a>{/if}
@@ -138,7 +138,7 @@
 			{:else}
 				<p class="text-sm text-gray-500 dark:text-gray-400">{t()('No events planned yet.')}</p>
 			{/if}
-			<a href="/community/events" class="mt-2 block text-right text-sm font-semibold !text-[#c8920b]">{t()('Event calendar')} →</a>
+			<a href="/community/events" class="mt-2 block text-right text-sm font-semibold !text-[var(--atom-accent-dark,#c8920b)]">{t()('Event calendar')} →</a>
 		</section>
 	{/if}
 
@@ -148,7 +148,7 @@
 			{#if data.articles.length > 1}
 				<div class="mt-2 flex justify-center gap-1">
 					{#each data.articles as article, index (article.id)}
-						<button type="button" class={['h-2 w-2 rounded-full', index === slide ? 'bg-[#eeb425]' : 'bg-gray-300']} aria-label={article.title} onclick={() => (slide = index)}></button>
+						<button type="button" class={['h-2 w-2 rounded-full', index === slide ? 'bg-[var(--atom-accent,#eeb425)]' : 'bg-gray-300']} aria-label={article.title} onclick={() => (slide = index)}></button>
 					{/each}
 				</div>
 			{/if}
