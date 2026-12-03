@@ -2,6 +2,7 @@ import { error } from '@sveltejs/kit';
 import { endOtherSessions } from '#lib/server/auth/session.ts';
 import { db } from '#lib/server/database.ts';
 import { translate } from '#lib/server/i18n/translate.ts';
+import { hit } from '#lib/server/ratelimit.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 /** The player's signed-in devices (Octane CMS sessions), newest activity first. */
@@ -28,6 +29,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 export const actions: Actions = {
 	endOthers: async (event) => {
 		const user = event.locals.user ?? error(401);
+		if (!hit(`end-sessions:${user.id}`, 5, 60_000)) error(429, translate(event.locals.locale, 'Too many attempts. Please wait a minute and try again.'));
 
 		await endOtherSessions(user.id, event.locals.sessionId ?? undefined);
 

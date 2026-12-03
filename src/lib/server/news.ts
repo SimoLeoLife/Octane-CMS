@@ -1,6 +1,7 @@
 import { sql } from 'kysely';
 import { db } from './database';
 import { translate } from './i18n/translate';
+import { memo } from './memo';
 
 /**
  * The hotel news as the Octane client's login screen reads it (login.news.url: `{ news: [...] }`), from the site's
@@ -22,15 +23,16 @@ const plain = (html: string) =>
 
 export const NEWS_LIMIT = 5;
 
+/** The latest articles, read at most once every 30 seconds: /api/news is public, so a flood must not reach the database. */
 export const hotelNews = async (locale: string, limit = NEWS_LIMIT): Promise<NewsItem[]> => {
-	const rows = await db()
+	const rows = await memo(`hotel-news:${limit}`, 30_000, () => db()
 		.selectFrom('website_articles')
 		.select(['id', 'slug', 'title', 'image', 'short_story'])
 		.where('deleted_at', 'is', null)
 		.orderBy(sql`created_at`, 'desc')
 		.orderBy('id', 'desc')
 		.limit(limit)
-		.execute();
+		.execute());
 
 	return rows.map((row) => ({
 		id: Number(row.id),
