@@ -60,7 +60,7 @@
 	<title>{data.site.hotelName}</title>
 </svelte:head>
 
-<div class="ho" style:--ho-page={design?.surfaceDeep ?? look.background_colour} style:--ho-orange={design?.secondary ?? look.container_colour} style:--ho-accent={design?.accent ?? look.accent_colour} data-design={design?.slug}>
+<div class={['ho', design?.background && 'ho-has-design-bg']} style:--ho-design-bg={design?.background ? `url("${design.background}")` : undefined} style:--ho-page={design?.surfaceDeep ?? look.background_colour} style:--ho-orange={design?.secondary ?? look.container_colour} style:--ho-accent={design?.accent ?? look.accent_colour} data-design={design?.slug}>
 	<!-- The Origins top bar: the login (or the player's buttons) and Play, over the whole width. -->
 	<header class="ho-topbar">
 		<div class="ho-wrap ho-topbar-inner">
