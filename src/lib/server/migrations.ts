@@ -723,6 +723,22 @@ export const MIGRATIONS: Migration[] = [
 				sent_at DATETIME NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (event_id, user_id), INDEX octane_cms_event_reminders_user (user_id),
 				INDEX octane_cms_event_reminders_due (sent_at, event_id)`);
 		}
+	},
+	{
+		id: 42,
+		name: 'event announcements on discord',
+		up: async (db) => {
+			// When an event was posted to Discord: as new (once published) and as starting (at its start).
+			await addColumn(db, 'octane_cms_events', 'discord_announced_at', 'DATETIME NULL');
+			await addColumn(db, 'octane_cms_events', 'discord_started_at', 'DATETIME NULL');
+			// Events planned before this have no announcement: only those still to come get one.
+			await run(db, 'UPDATE octane_cms_events SET discord_announced_at = NOW(), discord_started_at = NOW() WHERE starts_at <= NOW()');
+			await sql`INSERT IGNORE INTO website_settings (\`key\`, \`value\`, \`comment\`) VALUES
+				('discord_events_webhook', '', 'Discord webhook (https://discord.com/api/webhooks/...) where events are announced; empty = off'),
+				('discord_events_on_publish', '1', '1 = post an event to Discord when it is published'),
+				('discord_events_on_start', '1', '1 = post an event to Discord when it starts'),
+				('discord_events_mention', '', 'Put before every announcement, e.g. @everyone, @here or <@&role id>; empty = no mention')`.execute(db);
+		}
 	}
 ];
 

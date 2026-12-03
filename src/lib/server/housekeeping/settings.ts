@@ -3,6 +3,7 @@ import { db } from '../database';
 import { forgetSettings } from '../settings';
 import { phpRegex } from '../auth/registration';
 import { DATE_FORMATS, TIME_FORMATS } from '#lib/datetime.ts';
+import { isDiscordWebhook } from '../discordEvents';
 
 /**
  * Checks for the settings whose value decides where tickets, RCON commands or images go: a wrong value there could
@@ -18,11 +19,13 @@ const RULES: Record<string, (value: string) => string | null> = {
 	cms_header: (value) => (value === '' || /^(https?:\/\/|\/)[^\s"'<>()]*$/.test(value) ? null : 'A URL or a path on this site.'),
 	cms_me_backdrop: (value) => (value === '' || /^(https?:\/\/|\/)[^\s"'<>()]*$/.test(value) ? null : 'A URL or a path on this site.'),
 	room_thumbnail_url: (value) => (value === '' || (/^(https?:\/\/|\/)[^\s"'<>()]*$/.test(value) && value.includes('%thumbnail%')) ? null : 'A URL or a path on this site with %thumbnail% where the room id goes.'),
-	discord_invitation_link: (value) => (value === '' || /^https:\/\/[^\s"'<>]*$/.test(value) ? null : 'An https:// link.')
+	discord_invitation_link: (value) => (value === '' || /^https:\/\/[^\s"'<>]*$/.test(value) ? null : 'An https:// link.'),
+	discord_events_webhook: (value) => (value === '' || isDiscordWebhook(value) ? null : 'A Discord webhook: https://discord.com/api/webhooks/...'),
+	discord_events_mention: (value) => (value === '' || /^(@everyone|@here|<@&\d{1,25}>)$/.test(value) ? null : '@everyone, @here or <@&role id>.')
 };
 
 const NUMBERS = /^(start_credits|referrals_needed|referral_reward_amount|min_staff_rank|min_rank_to_see_hidden_staff|min_maintenance_login_rank|max_accounts_per_ip|hotel_home_room|max_comment_per_article|cache_timer|rcon_port)$/;
-const FLAGS = /^(maintenance_enabled|google_recaptcha_enabled|cloudflare_turnstile_enabled|force_staff_2fa|website_wordfilter_enabled|requires_beta_code|disable_registration|enable_caching|leaderboard_show_staff|maintenance_beta_access)$/;
+const FLAGS = /^(maintenance_enabled|google_recaptcha_enabled|cloudflare_turnstile_enabled|force_staff_2fa|website_wordfilter_enabled|requires_beta_code|disable_registration|enable_caching|leaderboard_show_staff|maintenance_beta_access|discord_events_on_publish|discord_events_on_start)$/;
 
 /** Settings with a fixed set of values (shown as a list to pick from): value → label. */
 const CHOICES: Record<string, Record<string, string>> = {
@@ -55,7 +58,7 @@ export const allPermissions = () => db().selectFrom('website_permissions').selec
  * only the hotel's owner (top rank) changes them, so a settings manager cannot make ranks for sale out of staff
  * ranks or send the RCON secret to a server of their own.
  */
-export const OWNER_SETTINGS = new Set(['min_staff_rank', 'min_rank_to_see_hidden_staff', 'min_maintenance_login_rank', 'force_staff_2fa', 'rcon_ip', 'rcon_port', 'nitro_path', 'avatar_imager']);
+export const OWNER_SETTINGS = new Set(['min_staff_rank', 'min_rank_to_see_hidden_staff', 'min_maintenance_login_rank', 'force_staff_2fa', 'rcon_ip', 'rcon_port', 'nitro_path', 'avatar_imager', 'discord_events_webhook']);
 
 /** Saves the changed values; returns what changed (old -> new) and the refused ones with their reason. */
 export const saveSettings = async (values: Map<string, string>, owner = false) => {

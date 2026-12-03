@@ -173,6 +173,9 @@ export interface OctaneCmsEventsTable {
 	starts_at: Date;
 	ends_at: Date | null;
 	published: number;
+	/** When it was posted to Discord as new / as starting (Website settings → discord_events_*). */
+	discord_announced_at: Date | null;
+	discord_started_at: Date | null;
 	created_at: Date | null;
 	updated_at: Date | null;
 }

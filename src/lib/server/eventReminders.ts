@@ -1,6 +1,7 @@
 import { sql } from 'kysely';
 import { db } from './database';
 import { translate } from './i18n/translate';
+import { announceEvents } from './discordEvents';
 import { alertUser } from './rcon';
 
 /**
@@ -75,7 +76,7 @@ export const pruneReminders = async (now = new Date()): Promise<void> => {
 
 let timer: ReturnType<typeof setInterval> | null = null;
 
-/** Checks for due reminders every minute (started once, from the server's init). */
+/** Checks every minute for due reminders and Discord announcements (started once, from the server's init). */
 export const startReminderTimer = (): void => {
 	if (timer) return;
 	let ticks = 0;
@@ -83,6 +84,7 @@ export const startReminderTimer = (): void => {
 		sendDueReminders()
 			.then(() => (++ticks % 60 === 0 ? pruneReminders() : undefined))
 			.catch((error) => console.error('[octane-cms] event reminders failed:', (error as Error).message));
+		announceEvents().catch((error) => console.error('[octane-cms] Discord event announcements failed:', (error as Error).message));
 	}, 60_000);
 	timer.unref?.();
 };
