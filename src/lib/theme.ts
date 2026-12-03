@@ -25,6 +25,9 @@ export type TwoFactorForm = ActionResult<typeof twoFactorActions.default> | null
 declare const __OCTANE_CMS_THEME__: string;
 export const themeName: string = typeof __OCTANE_CMS_THEME__ === 'string' ? __OCTANE_CMS_THEME__ : 'habbo-template';
 
+/** Whether the theme in use has the changelog switched on (housekeeping: Theme settings → Changelog). */
+export const changelogOn = (themeSettings: Record<string, Record<string, string>> | undefined): boolean => themeSettings?.[themeName]?.changelog === '1';
+
 import type { actions as forgotActions, load as forgotLoad } from '../routes/(site)/forgot-password/+page.server';
 import type { actions as resetActions } from '../routes/(site)/reset-password/[token]/+page.server';
 import type { load as bannedLoad } from '../routes/(site)/banned/+page.server';

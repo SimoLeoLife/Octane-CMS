@@ -16,7 +16,8 @@
 		const query = params.toString();
 		return `/changelog${query ? `?${query}` : ''}`;
 	};
-	const chip = (active: boolean) => ['rounded-full px-3 py-1 text-sm', active ? 'bg-[#eeb425] font-semibold text-white' : 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200'];
+	// The text takes the card's colour (white cards in Atom-Theme, dark ones in other themes): only shades of it here.
+	const chip = (active: boolean) => ['rounded-full border px-3 py-1 text-sm', active ? 'border-[#eeb425] bg-[#eeb425] font-semibold !text-gray-900' : 'border-current/25 !text-inherit hover:border-[#eeb425]'];
 </script>
 
 <svelte:head><title>{t('Changelog')} - {data.site.hotelName}</title></svelte:head>
@@ -28,14 +29,14 @@
 			<button class="rounded bg-[#eeb425] px-4 font-semibold text-white">{t('Search')}</button>
 		</form>
 		{#if data.overview.areas.length}
-			<p class="text-sm font-semibold dark:text-gray-200">{t('Areas')}</p>
+			<p class="text-sm font-semibold">{t('Areas')}</p>
 			<div class="flex flex-wrap gap-2">
 				<a href={link({ category: null })} class={chip(!data.area)}>{t('All')}</a>
 				{#each data.overview.areas as area (area.slug)}<a href={link({ category: area.slug })} class={chip(data.area === area.slug)}>{area.name} ({area.count})</a>{/each}
 			</div>
 		{/if}
 		{#if data.overview.types.length}
-			<p class="text-sm font-semibold dark:text-gray-200">{t('Kinds of change')}</p>
+			<p class="text-sm font-semibold">{t('Kinds of change')}</p>
 			<div class="flex flex-wrap gap-2">
 				<a href={link({ type: null })} class={chip(!data.type)}>{t('All')}</a>
 				{#each data.overview.types as kind (kind.type)}<a href={link({ type: kind.type })} class={chip(data.type === kind.type)}>{changeType(kind.type, t).icon} {changeType(kind.type, t).label} ({kind.count})</a>{/each}
@@ -47,24 +48,24 @@
 <div class="col-span-12 flex flex-col gap-4 lg:col-span-8">
 	{#each data.releases as release (release.id)}
 		<ContentCard icon="chat-icon" title={`${release.version} — ${release.title}`} subtitle={`${release.area} · ${releaseStatus(release.status, t).label} · ${release.releasedOn}`}>
-			{#if release.summary}<p class="text-sm dark:text-gray-300">{release.summary}</p>{/if}
+			{#if release.summary}<p class="text-sm opacity-90">{release.summary}</p>{/if}
 			<ul class="flex flex-col gap-2">
 				{#each release.entries as entry, index (index)}
 					{@const meta = changeType(entry.type, t)}
-					<li class="flex gap-2 rounded border border-gray-200 p-2 dark:border-gray-700">
+					<li class="flex gap-2 rounded border border-current/20 p-2">
 						<span class="font-bold text-[#eeb425]" aria-hidden="true">{meta.icon}</span>
-						<span><span class="text-xs uppercase text-gray-500">{meta.label}</span><strong class="block dark:text-gray-200">{entry.title}</strong>{#if entry.body}<span class="text-sm text-gray-600 dark:text-gray-400">{entry.body}</span>{/if}</span>
+						<span><span class="text-xs font-semibold uppercase opacity-70">{meta.label}</span><strong class="block">{entry.title}</strong>{#if entry.body}<span class="block text-sm opacity-85">{entry.body}</span>{/if}</span>
 					</li>
 				{/each}
 			</ul>
 		</ContentCard>
 	{:else}
-		<ContentCard icon="chat-icon" title={t('Changelog')}><p class="dark:text-gray-300">{t('No releases yet.')}</p></ContentCard>
+		<ContentCard icon="chat-icon" title={t('Changelog')}><p>{t('No releases yet.')}</p></ContentCard>
 	{/each}
 	{#if data.pages > 1}
 		<nav class="flex items-center justify-between" aria-label={t('Changelog pages')}>
 			{#if data.page > 1}<a href={link({ page: data.page - 1 })} class="font-semibold">← {t('Newer')}</a>{:else}<span></span>{/if}
-			<span class="text-sm text-gray-500">{t('Page :page of :pages', { page: data.page, pages: data.pages })}</span>
+			<span class="text-sm opacity-70">{t('Page :page of :pages', { page: data.page, pages: data.pages })}</span>
 			{#if data.page < data.pages}<a href={link({ page: data.page + 1 })} class="font-semibold">{t('Older')} →</a>{:else}<span></span>{/if}
 		</nav>
 	{/if}
