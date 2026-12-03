@@ -179,7 +179,7 @@
 		</section>
 	{:else}
 		<!-- The season: name, time left, tier and XP, the Gold pass -->
-		<section class="bp-box bp-hero" style:background-image={season.banner ? `linear-gradient(90deg, rgba(10,30,60,.92) 0%, rgba(10,30,60,.65) 55%, rgba(10,30,60,.35) 100%), url("${season.banner}")` : undefined}>
+		<section class={['bp-box bp-hero', season.banner && 'has-banner']} style:background-image={season.banner ? `linear-gradient(90deg, rgba(10,30,60,.92) 0%, rgba(10,30,60,.65) 55%, rgba(10,30,60,.35) 100%), url("${season.banner}")` : undefined}>
 			<div class="bp-hero-season">
 				<span class="bp-kicker">🎟️ {t('Battle pass')}</span>
 				<h1>{season.name}</h1>
@@ -267,7 +267,7 @@
 									title={lane.rewards.map(nameOf).join(', ')}
 								>
 									{#if lane.rewards.length}
-										<div class="bp-items">
+										<div class={['bp-items', lane.rewards.length > 1 && 'is-pair']}>
 											{#each lane.rewards.slice(0, 2) as reward (reward.id)}
 												<div class="bp-item">
 													<span class="bp-icon">
@@ -585,6 +585,12 @@
 			56px 56px,
 			cover;
 		background-position: center;
+	}
+	/* The season's banner: one picture covering the box (darkened at the left for the text), never tiled. */
+	.bp-hero.has-banner {
+		background-size: cover, cover;
+		background-position: center, center;
+		background-repeat: no-repeat, no-repeat;
 	}
 	.bp-kicker {
 		font-size: 12px;
@@ -984,19 +990,34 @@
 	.bp-icon {
 		display: grid;
 		place-items: center;
-		width: 46px;
-		height: 46px;
-		font-size: 24px;
-		background: radial-gradient(circle, #fff 40%, #eef3f6);
+		width: 56px;
+		height: 56px;
+		padding: 7px;
+		box-sizing: border-box;
+		overflow: hidden;
+		font-size: 26px;
+		background: radial-gradient(circle, #fff 60%, #eef3f6);
 		border-radius: 50%;
+		box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.06);
 	}
 	.is-gold .bp-icon {
-		background: radial-gradient(circle, #fff 40%, #fff0bf);
+		background: radial-gradient(circle, #fff 60%, #fff0bf);
 	}
+	.bp-items.is-pair .bp-icon {
+		width: 46px;
+		height: 46px;
+		padding: 5px;
+	}
+	/* Any picture (a small currency icon or a tall furni) sits whole and centred inside the circle, never upscaled. */
 	.bp-icon img {
-		max-width: 40px;
-		max-height: 40px;
+		display: block;
+		width: auto;
+		height: auto;
+		max-width: 100%;
+		max-height: 100%;
+		object-fit: contain;
 		image-rendering: pixelated;
+		filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.15));
 	}
 	.bp-name {
 		display: -webkit-box;
