@@ -1239,6 +1239,8 @@
     "Event calendar": "Calendrier des événements",
     "Previous month": "Mois précédent",
     "Show the whole month": "Afficher tout le mois",
+    "Nothing was saved. Fix these settings and save again:": "Rien n'a été enregistré. Corrigez ces paramètres et enregistrez à nouveau :",
+    "Only the highest rank can change this setting.": "Seul le rang le plus élevé peut modifier ce paramètre.",
     "The emulator uses the new keys now.": "L'émulateur utilise maintenant les nouvelles clés.",
     "The emulator could not be reached: it uses the new keys after its next restart or :update_config.": "L'émulateur est injoignable : il utilisera les nouvelles clés après son prochain redémarrage ou :update_config.",
     "Shared with the emulator: :key in emulator_settings.": "Partagé avec l'émulateur : :key dans emulator_settings.",

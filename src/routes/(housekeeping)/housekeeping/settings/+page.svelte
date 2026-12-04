@@ -38,7 +38,7 @@
 </PageHead>
 
 <form method="POST" action="?/settings" use:enhance={keep}>
-	<Flash success={form?.action === 'settings' && 'success' in form ? form.success : null} error={form?.action === 'settings' && Object.keys(errors).length ? t()('Some values were not saved; see below.') : null} />
+	<Flash success={form?.action === 'settings' && 'success' in form ? form.success : null} error={form?.action === 'settings' && Object.keys(errors).length ? `${t()('Nothing was saved. Fix these settings and save again:')} ${Object.entries(errors).map(([key, reason]) => `${key}: ${reason}`).join(' · ')}` : null} />
 	<Panel title={t()('Settings')} flush>
 		{#each grouped as group (group.title)}
 			<p class={['hk-settings-group', !group.settings.some((setting) => matches(setting.key, setting.comment)) && 'hidden']}>{t()(group.title)}</p>

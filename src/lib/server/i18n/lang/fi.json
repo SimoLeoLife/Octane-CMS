@@ -1239,6 +1239,8 @@
     "Event calendar": "Tapahtumakalenteri",
     "Previous month": "Edellinen kuukausi",
     "Show the whole month": "Näytä koko kuukausi",
+    "Nothing was saved. Fix these settings and save again:": "Mitään ei tallennettu. Korjaa nämä asetukset ja tallenna uudelleen:",
+    "Only the highest rank can change this setting.": "Vain korkein arvo voi muuttaa tätä asetusta.",
     "The emulator uses the new keys now.": "Emulaattori käyttää nyt uusia avaimia.",
     "The emulator could not be reached: it uses the new keys after its next restart or :update_config.": "Emulaattoria ei tavoitettu: se käyttää uusia avaimia seuraavan uudelleenkäynnistyksen tai :update_config-komennon jälkeen.",
     "Shared with the emulator: :key in emulator_settings.": "Jaettu emulaattorin kanssa: :key taulussa emulator_settings.",

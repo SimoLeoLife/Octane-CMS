@@ -90,7 +90,9 @@ export const SECRET_SETTINGS = new Set(['cloudflare_turnstile_secret_key', 'goog
 
 /** Saves the changed values; returns what changed (old -> new) and the refused ones with their reason. */
 export const saveSettings = async (values: Map<string, string>, owner = false) => {
-	const current = new Map((await allSettings()).map((row) => [row.key, row.value ?? '']));
+	// Compared without spaces or line breaks at either end: a value stored as "key \n" is not a change when the form
+	// sends it back as "key" (it would then be checked, and refused for a rank that may not change it).
+	const current = new Map((await allSettings()).map((row) => [row.key, (row.value ?? '').trim()]));
 	const changed: { key: string; from: string; to: string }[] = [];
 	const errors: Record<string, string> = {};
 

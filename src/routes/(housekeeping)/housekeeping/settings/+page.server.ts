@@ -37,7 +37,10 @@ export const actions: Actions = {
 
 		const result = await saveSettings(values, await isTopRank(event.locals.user!.rank));
 
-		if (Object.keys(result.errors).length > 0) return fail(422, { action: 'settings', errors: result.errors });
+		// Each refused setting with its reason, in the staff member's language (shown at the top and under the field).
+		if (Object.keys(result.errors).length > 0) {
+			return fail(422, { action: 'settings', errors: Object.fromEntries(Object.entries(result.errors).map(([key, reason]) => [key, translate(event.locals.locale, reason)])) });
+		}
 
 		// The log never holds a secret: only that it was set or removed.
 		const shown = (key: string, value: string) => (SECRET_SETTINGS.has(key) ? (value ? '(secret)' : '') : value);
