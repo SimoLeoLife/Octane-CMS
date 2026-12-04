@@ -1,19 +1,39 @@
 import { env } from './env';
+import { settings } from './settings';
+import { emulatorShared } from './sharedSettings';
 
 export interface CaptchaConfig {
 	turnstile: string | null;
 	recaptcha: string | null;
 }
 
+interface CaptchaKeys {
+	turnstile: { site: string; secret: string } | null;
+	recaptcha: { site: string; secret: string } | null;
+}
+
 /**
- * The bot checks the forms show (registration, applications): Cloudflare Turnstile and/or Google reCAPTCHA, each on as
- * soon as both its keys are in .env (TURNSTILE_SITE_KEY + TURNSTILE_SECRET_KEY, GOOGLE_RECAPTCHA_SITE_KEY +
- * GOOGLE_RECAPTCHA_SECRET_KEY); without them there is none. A site key alone is not enough: the answer could not be checked.
+ * The bot checks the forms show (login, registration, applications): Cloudflare Turnstile and/or Google reCAPTCHA,
+ * each on when its switch is on (housekeeping: cloudflare_turnstile_enabled, google_recaptcha_enabled) and both its
+ * keys are there: from the housekeeping (Turnstile's are the emulator's login.turnstile.* when it has them, so the
+ * website and the game's login use one pair), else from .env. A site key alone is not enough: the answer could not be
+ * checked.
  */
-export const captchaConfig = async (): Promise<CaptchaConfig> => ({
-	turnstile: env.turnstileSiteKey && env.turnstileSecretKey ? env.turnstileSiteKey : null,
-	recaptcha: env.recaptchaSiteKey && env.recaptchaSecretKey ? env.recaptchaSiteKey : null
-});
+const captchaKeys = async (): Promise<CaptchaKeys> => {
+	const [values, shared] = await Promise.all([settings(), emulatorShared()]);
+	const pick = (setting: string, fallback: string) => (values.get(setting) ?? '').trim() || (shared.get(setting) ?? '').trim() || fallback;
+	const pair = (enabled: string, site: string, secret: string) => (values.get(enabled) === '1' && site && secret ? { site, secret } : null);
+	return {
+		turnstile: pair('cloudflare_turnstile_enabled', pick('cloudflare_turnstile_site_key', env.turnstileSiteKey), pick('cloudflare_turnstile_secret_key', env.turnstileSecretKey)),
+		recaptcha: pair('google_recaptcha_enabled', pick('google_recaptcha_site_key', env.recaptchaSiteKey), pick('google_recaptcha_secret_key', env.recaptchaSecretKey))
+	};
+};
+
+/** What the pages get: the site keys only (the secret keys never leave the server). */
+export const captchaConfig = async (): Promise<CaptchaConfig> => {
+	const keys = await captchaKeys();
+	return { turnstile: keys.turnstile?.site ?? null, recaptcha: keys.recaptcha?.site ?? null };
+};
 
 const verify = async (url: string, secret: string, response: string, ip: string): Promise<boolean> => {
 	if (!response || response.length > 4096) return false;
@@ -34,17 +54,10 @@ const verify = async (url: string, secret: string, response: string, ip: string)
 
 /** Checks every captcha that is on; any one that fails (or cannot be reached) refuses the form. */
 export const verifyCaptchas = async (form: FormData, ip: string): Promise<boolean> => {
-	const config = await captchaConfig();
+	const keys = await captchaKeys();
 
-	if (config.turnstile) {
-		if (!env.turnstileSecretKey) return false;
-		if (!(await verify('https://challenges.cloudflare.com/turnstile/v0/siteverify', env.turnstileSecretKey, String(form.get('cf-turnstile-response') ?? ''), ip))) return false;
-	}
-
-	if (config.recaptcha) {
-		if (!env.recaptchaSecretKey) return false;
-		if (!(await verify('https://www.google.com/recaptcha/api/siteverify', env.recaptchaSecretKey, String(form.get('g-recaptcha-response') ?? ''), ip))) return false;
-	}
+	if (keys.turnstile && !(await verify('https://challenges.cloudflare.com/turnstile/v0/siteverify', keys.turnstile.secret, String(form.get('cf-turnstile-response') ?? ''), ip))) return false;
+	if (keys.recaptcha && !(await verify('https://www.google.com/recaptcha/api/siteverify', keys.recaptcha.secret, String(form.get('g-recaptcha-response') ?? ''), ip))) return false;
 
 	return true;
 };

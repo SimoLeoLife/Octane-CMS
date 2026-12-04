@@ -44,7 +44,7 @@
 			<p class={['hk-settings-group', !group.settings.some((setting) => matches(setting.key, setting.comment)) && 'hidden']}>{t()(group.title)}</p>
 			{#each group.settings as setting (setting.key)}
 				<div class={['hk-settings-row', !matches(setting.key, setting.comment) && 'hidden']}>
-					<label for={`s-${setting.key}`}><span class="hk-settings-key">{setting.key}</span><span class="hk-help block">{setting.comment}</span></label>
+					<label for={`s-${setting.key}`}><span class="hk-settings-key">{setting.key}</span><span class="hk-help block">{setting.comment}</span>{#if setting.emulator}<span class="hk-help block">{t()('Shared with the emulator: :key in emulator_settings.', { key: setting.emulator })}</span>{/if}</label>
 					<div>
 						{#if setting.flag}
 							<input type="hidden" name="flags" value={setting.key} />
@@ -53,6 +53,9 @@
 							<select id={`s-${setting.key}`} name={`setting:${setting.key}`} class="hk-input" aria-invalid={errors[setting.key] ? 'true' : undefined}>
 								{#each setting.choices as choice (choice.value)}<option value={choice.value} selected={setting.value === choice.value}>{t()(choice.label)}</option>{/each}
 							</select>
+						{:else if setting.secret}
+							<input id={`s-${setting.key}`} type="password" name={`setting:${setting.key}`} value="" autocomplete="new-password" placeholder={setting.saved ? t()('Saved. Leave empty to keep it.') : t()('Not set')} class="hk-input hk-mono" aria-invalid={errors[setting.key] ? 'true' : undefined} />
+							{#if setting.saved}<label class="hk-check-row mt-1"><input type="checkbox" name="clear" value={setting.key} class="hk-check" />{t()('Remove the saved key')}</label>{/if}
 						{:else if setting.multiline}
 							<textarea id={`s-${setting.key}`} name={`setting:${setting.key}`} value={setting.value} rows="5" class="hk-input hk-mono" aria-invalid={errors[setting.key] ? 'true' : undefined}></textarea>
 						{:else}

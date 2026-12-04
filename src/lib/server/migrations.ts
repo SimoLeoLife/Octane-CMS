@@ -2,6 +2,11 @@ import { sql, type Kysely } from 'kysely';
 import type { Database } from './db/schema';
 import defaultHomeItems from './homes/defaultItems.json';
 import { themeDesignSeeds } from './themeSettings';
+import { env } from './env';
+
+/** What the captcha switches say in the housekeeping. */
+const TURNSTILE_SWITCH = '1 = Cloudflare Turnstile on the login, register and application forms (needs both its keys, here or in .env)';
+const RECAPTCHA_SWITCH = '1 = Google reCAPTCHA on the login, register and application forms (needs both its keys, here or in .env)';
 
 /**
  * Octane CMS's own database setup. Every change is a numbered migration that runs once, in order, at startup
@@ -119,8 +124,12 @@ export const DEFAULT_SETTINGS: [key: string, value: string, comment: string][] =
 	['maintenance_message', "We're working very hard on making the hotel even better. We will be back soon!", 'The maintenance message'],
 	['username_regex', '/^[a-zA-Z0-9_.-]+$/u', 'Allowed usernames (PHP-style regex)'],
 	['max_accounts_per_ip', '2', 'Accounts that may be registered per address'],
-	['google_recaptcha_enabled', '0', 'Not used by Octane-CMS: reCAPTCHA is on when GOOGLE_RECAPTCHA_SITE_KEY and GOOGLE_RECAPTCHA_SECRET_KEY are in .env'],
-	['cloudflare_turnstile_enabled', '0', 'Not used by Octane-CMS: Turnstile is on when TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY are in .env'],
+	['google_recaptcha_enabled', '0', RECAPTCHA_SWITCH],
+	['google_recaptcha_site_key', '', 'Google reCAPTCHA (v2 checkbox) site key; empty: GOOGLE_RECAPTCHA_SITE_KEY from .env'],
+	['google_recaptcha_secret_key', '', 'Google reCAPTCHA secret key (never shown again once saved); empty: GOOGLE_RECAPTCHA_SECRET_KEY from .env'],
+	['cloudflare_turnstile_enabled', '0', TURNSTILE_SWITCH],
+	['cloudflare_turnstile_site_key', '', 'Cloudflare Turnstile site key; empty: TURNSTILE_SITE_KEY from .env'],
+	['cloudflare_turnstile_secret_key', '', 'Cloudflare Turnstile secret key (never shown again once saved); empty: TURNSTILE_SECRET_KEY from .env'],
 	['cms_logo', '/assets/images/octane-cms-logo.png', 'Logo'],
 	['cms_header', '/assets/images/kasja_mepage_header.png', 'Header image'],
 	['cms_me_backdrop', '/assets/images/kasja_mepage_image.png', 'Backdrop of the me page'],
@@ -805,6 +814,23 @@ export const MIGRATIONS: Migration[] = [
 			await sql`INSERT IGNORE INTO website_settings (\`key\`, \`value\`, \`comment\`) VALUES
 				('discord_battlepass_on_start', '1', '1 = post a new battle pass season to Discord when it starts (the events webhook)'),
 				('battlepass_tier_alerts', '1', '1 = alert a player in the hotel when they reach a new battle pass tier')`.execute(db);
+		}
+	},
+	{
+		id: 46,
+		name: 'captcha keys in housekeeping',
+		// The keys can be set in the housekeeping now, and the switches decide again. A hotel whose captcha already
+		// runs on .env keys gets its switch turned on, so nothing goes off by this update.
+		up: async (db) => {
+			await sql`INSERT IGNORE INTO website_settings (\`key\`, \`value\`, \`comment\`) VALUES
+				('cloudflare_turnstile_site_key', '', 'Cloudflare Turnstile site key; empty: TURNSTILE_SITE_KEY from .env'),
+				('cloudflare_turnstile_secret_key', '', 'Cloudflare Turnstile secret key (never shown again once saved); empty: TURNSTILE_SECRET_KEY from .env'),
+				('google_recaptcha_site_key', '', 'Google reCAPTCHA (v2 checkbox) site key; empty: GOOGLE_RECAPTCHA_SITE_KEY from .env'),
+				('google_recaptcha_secret_key', '', 'Google reCAPTCHA secret key (never shown again once saved); empty: GOOGLE_RECAPTCHA_SECRET_KEY from .env')`.execute(db);
+			await sql`UPDATE website_settings SET \`comment\` = ${TURNSTILE_SWITCH} WHERE \`key\` = 'cloudflare_turnstile_enabled'`.execute(db);
+			await sql`UPDATE website_settings SET \`comment\` = ${RECAPTCHA_SWITCH} WHERE \`key\` = 'google_recaptcha_enabled'`.execute(db);
+			if (env.turnstileSiteKey && env.turnstileSecretKey) await sql`UPDATE website_settings SET \`value\` = '1' WHERE \`key\` = 'cloudflare_turnstile_enabled'`.execute(db);
+			if (env.recaptchaSiteKey && env.recaptchaSecretKey) await sql`UPDATE website_settings SET \`value\` = '1' WHERE \`key\` = 'google_recaptcha_enabled'`.execute(db);
 		}
 	}
 ];
