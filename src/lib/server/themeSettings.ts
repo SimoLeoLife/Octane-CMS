@@ -1,4 +1,5 @@
 import { db } from './database';
+import { themeName } from '#lib/theme.ts';
 import { forgetSettings, settings } from './settings';
 
 /**
@@ -29,7 +30,7 @@ const COLOR = /^#[0-9a-fA-F]{6}$/;
 /** A picture: a path on this site or an http(s) address, nothing that could break out of a CSS url() or an attribute. */
 const IMAGE = /^(\/(?!\/)|https?:\/\/)[^\s"'()<>\\]{0,500}$/;
 
-const manifests = import.meta.glob<{ name?: string; description?: string; settings?: unknown[]; designs?: unknown[]; designEffects?: unknown[] }>('/themes/*/theme.json', { eager: true, import: 'default' });
+const manifests = import.meta.glob<{ name?: string; description?: string; settings?: unknown[]; designs?: unknown[]; designEffects?: unknown[]; playerHome?: unknown }>('/themes/*/theme.json', { eager: true, import: 'default' });
 
 const readSetting = (raw: unknown): ThemeSettingDefinition | null => {
 	const value = raw as Partial<ThemeSettingDefinition> | null;
@@ -49,6 +50,19 @@ export const themeManifests = (): ThemeManifest[] =>
 		}))
 		.filter((theme) => theme.name)
 		.sort((a, b) => a.name.localeCompare(b.name));
+
+/** A path on this site (no //host, no query tricks): what a theme may name as the logged-in player's start page. */
+const HOME_PATH = /^\/(?!\/)[A-Za-z0-9/_-]{0,100}$/;
+
+/**
+ * Where a logged-in player lands (after logging in, signing up, or opening the front page): the theme's "playerHome"
+ * in its theme.json, else the dashboard. simple-theme names the game client, as the Octane client's own login screen
+ * goes straight into the hotel.
+ */
+export const playerHome = (theme = themeName): string => {
+	const entry = Object.entries(manifests).find(([path]) => path.split('/').at(-2) === theme)?.[1];
+	return typeof entry?.playerHome === 'string' && HOME_PATH.test(entry.playerHome) ? entry.playerHome : '/user/me';
+};
 
 export const settingKey = (theme: string, key: string) => `theme:${theme}:${key}`;
 

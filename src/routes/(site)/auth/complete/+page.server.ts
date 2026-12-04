@@ -9,6 +9,7 @@ import { translate } from '#lib/server/i18n/translate.ts';
 import { hit, ipBucket } from '#lib/server/ratelimit.ts';
 import { setting } from '#lib/server/settings.ts';
 import type { Actions, PageServerLoad } from './$types';
+import { playerHome } from '#lib/server/themeSettings.ts';
 
 /** What went wrong with a social sign-in; only these fixed texts are ever shown. */
 const NOTICES = {
@@ -22,7 +23,7 @@ const NOTICES = {
 const suggestName = (name: string | null) => (name ?? '').normalize('NFKD').replace(/[^A-Za-z0-9]/g, '').slice(0, 15);
 
 export const load: PageServerLoad = async ({ locals, cookies, url }) => {
-	if (locals.user) redirect(303, '/user/me');
+	if (locals.user) redirect(303, playerHome());
 
 	const notice = url.searchParams.get('notice') ?? '';
 	const pending = pendingSignup(cookies);
@@ -97,6 +98,6 @@ export const actions: Actions = {
 		await link(userId, { provider: pending.provider, subject: pending.subject, email: pending.email, emailVerified: true, name: pending.name });
 		clearSignup(event.cookies);
 		await completeLogin(event, userId, false);
-		redirect(303, '/user/me');
+		redirect(303, playerHome());
 	}
 };

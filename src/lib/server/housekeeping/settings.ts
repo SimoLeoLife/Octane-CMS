@@ -1,6 +1,7 @@
 import { clientPathAllowed } from '../client';
 import { db } from '../database';
 import { forgetSettings } from '../settings';
+import { emulatorShared, forgetEmulatorShared, SHARED_WITH_EMULATOR } from '../sharedSettings';
 import { phpRegex } from '../auth/registration';
 import { DATE_FORMATS, TIME_FORMATS } from '#lib/datetime.ts';
 import { isDiscordWebhook } from '../discordEvents';
@@ -9,6 +10,9 @@ import { isDiscordWebhook } from '../discordEvents';
  * Checks for the settings whose value decides where tickets, RCON commands or images go: a wrong value there could
  * send login tickets to a stranger or break the site, so it is refused instead of saved.
  */
+/** A captcha key as Cloudflare and Google hand them out (letters, digits, - _ .); empty: none. */
+const captchaKey = (value: string): string | null => (value === '' || /^[A-Za-z0-9_.-]{8,200}$/.test(value) ? null : 'The key exactly as Cloudflare or Google shows it.');
+
 const RULES: Record<string, (value: string) => string | null> = {
 	nitro_path: (value) => (clientPathAllowed(value) ? null : 'Use a path on this site (/client/nitro) or a URL on ORIGIN / NITRO_ALLOWED_ORIGINS.'),
 	rcon_ip: (value) => (/^[A-Za-z0-9.:-]{1,253}$/.test(value) ? null : 'A host name or IP address.'),
@@ -21,6 +25,10 @@ const RULES: Record<string, (value: string) => string | null> = {
 	room_thumbnail_url: (value) => (value === '' || (/^(https?:\/\/|\/)[^\s"'<>()]*$/.test(value) && value.includes('%thumbnail%')) ? null : 'A URL or a path on this site with %thumbnail% where the room id goes.'),
 	discord_invitation_link: (value) => (value === '' || /^https:\/\/[^\s"'<>]*$/.test(value) ? null : 'An https:// link.'),
 	discord_events_webhook: (value) => (value === '' || isDiscordWebhook(value) ? null : 'A Discord webhook: https://discord.com/api/webhooks/...'),
+	cloudflare_turnstile_site_key: (value) => captchaKey(value),
+	cloudflare_turnstile_secret_key: (value) => captchaKey(value),
+	google_recaptcha_site_key: (value) => captchaKey(value),
+	google_recaptcha_secret_key: (value) => captchaKey(value),
 	discord_events_mention: (value) => (value === '' || /^(@everyone|@here|<@&\d{1,25}>)$/.test(value) ? null : '@everyone, @here or <@&role id>.')
 };
 
@@ -49,7 +57,14 @@ export const isFlag = (key: string): boolean => FLAGS.test(key);
 /** Settings that hold one entry per line (shown as a text area). */
 export const isMultiline = (key: string): boolean => key === 'fansites';
 
-export const allSettings = () => db().selectFrom('website_settings').select(['key', 'value', 'comment']).orderBy('key').execute();
+/**
+ * The website settings as the housekeeping edits them; a setting the emulator keeps too (SHARED_WITH_EMULATOR) shows
+ * the emulator's value when it has that key, and `emulator` names that key.
+ */
+export const allSettings = async () => {
+	const [rows, shared] = await Promise.all([db().selectFrom('website_settings').select(['key', 'value', 'comment']).orderBy('key').execute(), emulatorShared()]);
+	return rows.map((row) => (shared.has(row.key) ? { ...row, value: shared.get(row.key) ?? '', emulator: SHARED_WITH_EMULATOR[row.key] } : { ...row, emulator: null as string | null }));
+};
 
 export const allPermissions = () => db().selectFrom('website_permissions').select(['permission', 'min_rank', 'description']).orderBy('permission').execute();
 
@@ -58,11 +73,26 @@ export const allPermissions = () => db().selectFrom('website_permissions').selec
  * only the hotel's owner (top rank) changes them, so a settings manager cannot make ranks for sale out of staff
  * ranks or send the RCON secret to a server of their own.
  */
-export const OWNER_SETTINGS = new Set(['min_staff_rank', 'min_rank_to_see_hidden_staff', 'min_maintenance_login_rank', 'force_staff_2fa', 'rcon_ip', 'rcon_port', 'nitro_path', 'avatar_imager', 'discord_events_webhook']);
+export const OWNER_SETTINGS = new Set([
+	'min_staff_rank', 'min_rank_to_see_hidden_staff', 'min_maintenance_login_rank', 'force_staff_2fa', 'rcon_ip', 'rcon_port', 'nitro_path', 'avatar_imager', 'discord_events_webhook',
+	// Switching the bot check off, or pointing it at keys of one's own, opens the sign-up and login forms to scripts.
+	'cloudflare_turnstile_enabled', 'cloudflare_turnstile_site_key', 'cloudflare_turnstile_secret_key', 'google_recaptcha_enabled', 'google_recaptcha_site_key', 'google_recaptcha_secret_key'
+]);
+
+/**
+ * Settings that hold a secret: never sent back to the housekeeping page (it only says whether one is saved), never
+ * written in the log, and a field left empty keeps the saved one.
+ */
+/** What the "remove" box of a secret sends: the saved secret is removed (here and in emulator_settings). */
+export const CLEAR = '\u0000clear';
+
+export const SECRET_SETTINGS = new Set(['cloudflare_turnstile_secret_key', 'google_recaptcha_secret_key']);
 
 /** Saves the changed values; returns what changed (old -> new) and the refused ones with their reason. */
 export const saveSettings = async (values: Map<string, string>, owner = false) => {
-	const current = new Map((await allSettings()).map((row) => [row.key, row.value ?? '']));
+	// Compared without spaces or line breaks at either end: a value stored as "key \n" is not a change when the form
+	// sends it back as "key" (it would then be checked, and refused for a rank that may not change it).
+	const current = new Map((await allSettings()).map((row) => [row.key, (row.value ?? '').trim()]));
 	const changed: { key: string; from: string; to: string }[] = [];
 	const errors: Record<string, string> = {};
 
@@ -70,10 +100,17 @@ export const saveSettings = async (values: Map<string, string>, owner = false) =
 		if (!current.has(key)) continue;
 
 		const value = raw.trim();
-		if (value === current.get(key)) continue;
+		// An empty secret field keeps the saved secret; removing it is its own choice (the "remove" box: CLEAR).
+		if (SECRET_SETTINGS.has(key) && value === '') continue;
+		if (value === current.get(key) || (SECRET_SETTINGS.has(key) && value === CLEAR && !current.get(key))) continue;
 
 		if (OWNER_SETTINGS.has(key) && !owner) {
 			errors[key] = 'Only the highest rank can change this setting.';
+			continue;
+		}
+
+		if (SECRET_SETTINGS.has(key) && value === CLEAR) {
+			changed.push({ key, from: current.get(key) ?? '', to: '' });
 			continue;
 		}
 
@@ -86,12 +123,23 @@ export const saveSettings = async (values: Map<string, string>, owner = false) =
 		changed.push({ key, from: current.get(key) ?? '', to: value });
 	}
 
+	// A setting the emulator keeps too goes to its emulator_settings and to the website's copy, so the two never
+	// disagree; the caller then asks the emulator to reload its settings.
+	const shared = await emulatorShared();
+	let emulatorChanged = false;
 	if (Object.keys(errors).length === 0) {
-		for (const { key, to } of changed) await db().updateTable('website_settings').set({ value: to }).where('key', '=', key).execute();
+		for (const { key, to } of changed) {
+			await db().updateTable('website_settings').set({ value: to }).where('key', '=', key).execute();
+			if (shared.has(key)) {
+				await db().updateTable('emulator_settings').set({ value: to }).where('key', '=', SHARED_WITH_EMULATOR[key]).execute();
+				emulatorChanged = true;
+			}
+		}
 		forgetSettings();
+		forgetEmulatorShared();
 	}
 
-	return { changed: Object.keys(errors).length === 0 ? changed : [], errors };
+	return { changed: Object.keys(errors).length === 0 ? changed : [], errors, emulatorChanged: Object.keys(errors).length === 0 && emulatorChanged };
 };
 
 /**

@@ -1,5 +1,6 @@
 import { sql } from 'kysely';
 import { db } from './database';
+import { memo } from './memo';
 import { settings } from './settings';
 
 export interface OnlineFriend {
@@ -109,12 +110,14 @@ export const meOverview = async (userId: number): Promise<MeOverview> => {
 		count(db().selectFrom('messenger_friendships').select((eb) => eb.fn.countAll<number>().as('n')).where('user_one_id', '=', userId).executeTakeFirst()),
 		count(sql<{ n: number }>`SELECT COUNT(*) AS n FROM rooms WHERE owner_id = ${userId}`.execute(db()).then((result) => result.rows[0])),
 		count(db().selectFrom('users_badges').select((eb) => eb.fn.countAll<number>().as('n')).where('user_id', '=', userId).executeTakeFirst()),
-		sql<{ id: number; name: string; users: number; owner_name: string; look: string | null }>`
-			SELECT r.id, r.name, r.users, r.owner_name, u.look FROM rooms r LEFT JOIN users u ON u.id = r.owner_id
-			WHERE r.state <> 'invisible' ORDER BY r.users DESC, r.score DESC, r.id LIMIT 2`
-			.execute(db())
-			.then((result) => result.rows)
-			.catch(() => []),
+		// The same two rooms for every player, and the query sorts the whole rooms table: read at most twice a minute.
+		memo('me-featured-rooms', 30_000, () =>
+			sql<{ id: number; name: string; users: number; owner_name: string; look: string | null }>`
+				SELECT r.id, r.name, r.users, r.owner_name, u.look FROM rooms r LEFT JOIN users u ON u.id = r.owner_id
+				WHERE r.state <> 'invisible' ORDER BY r.users DESC, r.score DESC, r.id LIMIT 2`
+				.execute(db())
+				.then((result) => result.rows)
+		).catch(() => []),
 		sql<{ ticket_id: number; title: string; content: string; created_at: Date | null }>`
 			SELECT r.ticket_id, t.title, r.content, r.created_at FROM website_help_center_ticket_replies r
 			INNER JOIN website_help_center_tickets t ON t.id = r.ticket_id

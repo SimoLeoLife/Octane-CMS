@@ -8,6 +8,7 @@ import { translate } from '#lib/server/i18n/translate.ts';
 import { hit, hitsOf, ipBucket } from '#lib/server/ratelimit.ts';
 import { setting } from '#lib/server/settings.ts';
 import type { Actions, PageServerLoad } from './$types';
+import { playerHome } from '#lib/server/themeSettings.ts';
 
 export const load: PageServerLoad = async () => {
 	const tasks = await db()
@@ -94,6 +95,6 @@ export const actions: Actions = {
 			return fail(422, { action: 'redeem', betaError: t('This beta code is not valid or is already in use.') });
 		}
 
-		redirect(303, '/user/me');
+		redirect(303, playerHome());
 	}
 };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { designFor, inWindow, isLive } from './designs';
+import { designFor, IMAGE, inWindow, isLive } from './designs';
 
 describe('site design dates', () => {
 	it('applies inside a yearly window, including one past New Year', () => {
@@ -67,5 +67,16 @@ describe('who sees the live design', () => {
 	it('asks with the name and description when the design has no message', () => {
 		const plain = { ...design, offerTitle: '', offerText: '' };
 		expect(designFor(plain, { mode: 'ask', offerKey: null, answer: null }).offer).toMatchObject({ offerTitle: 'Winter', offerText: 'Snow' });
+	});
+});
+
+describe('IMAGE', () => {
+	it('takes a full address or a path on this site', () => {
+		expect(IMAGE.test('https://example.com/a.png')).toBe(true);
+		expect(IMAGE.test('/storage/themes/a.png')).toBe(true);
+	});
+
+	it('refuses another site without a scheme, scripts and anything that could leave url("...")', () => {
+		for (const bad of ['//evil.example/a.png', 'javascript:alert(1)', 'data:image/png;base64,AA', '/a.png")', "/a'.png", '/a b.png', '/a\\.png', '/a<b>.png']) expect(IMAGE.test(bad)).toBe(false);
 	});
 });

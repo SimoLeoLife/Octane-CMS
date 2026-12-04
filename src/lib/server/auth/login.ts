@@ -5,6 +5,7 @@ import { hit, hitsOf, ipBucket } from '../ratelimit';
 import { sign, unsign } from '../signed';
 import { checkPassword, hashPassword } from './password';
 import { startSession } from './session';
+import { playerHome } from '../themeSettings';
 
 export const TWO_FACTOR_COOKIE = 'octane_cms_two_factor';
 /** How long a password-checked login may wait for its two-factor code. */
@@ -100,7 +101,7 @@ export const login = async (event: RequestEvent, username: string, password: str
 
 	await completeLogin(event, user.id, false);
 
-	return { ok: true, redirect: '/user/me' };
+	return { ok: true, redirect: playerHome() };
 };
 
 /** A page of this site to go back to after logging in ("/shop"), or null for anything else (other sites, "//host"). */

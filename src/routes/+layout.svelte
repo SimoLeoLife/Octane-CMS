@@ -4,6 +4,7 @@
 	import '@fontsource/poppins/600.css';
 	import '@fontsource/poppins/700.css';
 	import '#theme/theme.css';
+	import { beforeNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import ClientPreload from '#lib/components/ClientPreload.svelte';
 	import CookieConsent from '#lib/components/CookieConsent.svelte';
@@ -21,6 +22,17 @@
 	const t = $derived(translator(data.messages));
 	provideTranslator(() => t);
 	/** The game and the housekeeping have no cookie banner (the game is full screen, the housekeeping is staff only). */
+	/**
+	 * The game page loads the client with scripts in its head, so it must be a full page load: a redirect after a form
+	 * (logging in with a theme whose players start in the hotel) or any other in-site step there becomes one.
+	 */
+	beforeNavigate(({ to, type, cancel }) => {
+		if (type === 'leave' || type === 'popstate' || !to?.url || to.url.origin !== location.origin) return;
+		if (/^\/game(\/|$)/.test(to.url.pathname) && !/^\/game(\/|$)/.test(page.url.pathname)) {
+			cancel();
+			location.assign(to.url.href);
+		}
+	});
 	const banner = $derived(!/^\/(game|housekeeping)(\/|$)/.test(page.url.pathname));
 </script>
 
