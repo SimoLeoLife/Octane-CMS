@@ -4,6 +4,7 @@ import { setting } from '../settings';
 import { sign, unsign } from '../signed';
 import { completeLogin, isSecure, setPendingTwoFactor } from './login';
 import { authorizeUrl, link, linkedUser, newSignIn, touchLink, type Provider, type SignInState, type SocialProfile } from './social';
+import { playerHome } from '../themeSettings';
 
 /**
  * The browser side of a social sign-in: the state cookie between leaving for the provider and coming back, what
@@ -95,7 +96,7 @@ export const afterSignIn = async (event: RequestEvent, signIn: StoredState, prof
 		}
 
 		await completeLogin(event, player.id, false);
-		return '/user/me';
+		return playerHome();
 	}
 
 	// Signed in already: this is not a new player. Connecting happens in the settings, on purpose.

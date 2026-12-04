@@ -4,6 +4,7 @@ import { activeAccountBan, activeIpBan } from './bans';
 import { decideAccess, type AccessDecision } from './guards';
 import { isTruthy, settings } from './settings';
 import { db } from './database';
+import { playerHome } from './themeSettings';
 
 /** Ban verdicts are kept a minute, as AtomCMS' BannedMiddleware does, so pages do not query bans every time. */
 const VERDICT_MS = 60_000;
@@ -56,6 +57,7 @@ export const accessFor = async (event: RequestEvent): Promise<AccessDecision> =>
 	const ip = clientIp(event);
 
 	return decideAccess({
+		home: playerHome(),
 		path,
 		method: event.request.method,
 		user: user

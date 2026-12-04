@@ -11,6 +11,8 @@ export interface AccessFacts {
 	maintenance: { enabled: boolean; minRank: number; betaAccess?: boolean };
 	banned: { ip: boolean; account: boolean };
 	staffTwoFactor: { required: boolean; minRank: number };
+	/** Where a logged-in player lands (the theme's start page); the dashboard when not given. */
+	home?: string;
 }
 
 export type AccessDecision = { kind: 'allow' } | { kind: 'redirect'; to: string } | { kind: 'deny'; status: number; reason: string };
@@ -45,7 +47,7 @@ export const decideAccess = (facts: AccessFacts): AccessDecision => {
 	}
 
 	if (path === '/maintenance' && (!facts.maintenance.enabled || staffPasses)) {
-		return { kind: 'redirect', to: user ? '/user/me' : '/' };
+		return { kind: 'redirect', to: user ? (facts.home ?? '/user/me') : '/' };
 	}
 
 	// Bans: the help center stays open so a banned player can still ask about it.
@@ -53,7 +55,7 @@ export const decideAccess = (facts: AccessFacts): AccessDecision => {
 
 	if (!under(path, '/help-center') && path !== '/maintenance') {
 		if (banned && path !== '/banned') return block(facts, '/banned', 403, 'This account or address is banned.');
-		if (!banned && path === '/banned') return { kind: 'redirect', to: user ? '/user/me' : '/' };
+		if (!banned && path === '/banned') return { kind: 'redirect', to: user ? (facts.home ?? '/user/me') : '/' };
 	}
 
 	// Staff must set up two-factor before anything else when the hotel asks for it.

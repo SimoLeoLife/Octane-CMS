@@ -4,10 +4,11 @@ import { latestArticles } from '#lib/server/articles.ts';
 import { photoPage } from '#lib/server/community.ts';
 import { busyRooms, hotelOverview } from '#lib/server/communityHub.ts';
 import type { PageServerLoad } from './$types';
+import { playerHome } from '#lib/server/themeSettings.ts';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	if (locals.user) {
-		redirect(303, '/user/me');
+		redirect(303, playerHome());
 	}
 
 	// Seven: a featured article and six more (a theme may show fewer).
