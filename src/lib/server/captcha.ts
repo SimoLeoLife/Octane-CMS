@@ -1,4 +1,3 @@
-import { env } from './env';
 import { settings } from './settings';
 import { emulatorShared } from './sharedSettings';
 
@@ -15,17 +14,17 @@ interface CaptchaKeys {
 /**
  * The bot checks the forms show (login, registration, applications): Cloudflare Turnstile and/or Google reCAPTCHA,
  * each on when its switch is on (housekeeping: cloudflare_turnstile_enabled, google_recaptcha_enabled) and both its
- * keys are there: from the housekeeping (Turnstile's are the emulator's login.turnstile.* when it has them, so the
- * website and the game's login use one pair), else from .env. A site key alone is not enough: the answer could not be
- * checked.
+ * keys are set in the housekeeping (Website settings). Turnstile's are the emulator's login.turnstile.* when it has
+ * them, so the website and the game's login use one pair; website_settings keeps a copy. A site key alone is not
+ * enough: the answer could not be checked.
  */
 const captchaKeys = async (): Promise<CaptchaKeys> => {
 	const [values, shared] = await Promise.all([settings(), emulatorShared()]);
-	const pick = (setting: string, fallback: string) => (values.get(setting) ?? '').trim() || (shared.get(setting) ?? '').trim() || fallback;
+	const pick = (setting: string) => (shared.get(setting) ?? '').trim() || (values.get(setting) ?? '').trim();
 	const pair = (enabled: string, site: string, secret: string) => (values.get(enabled) === '1' && site && secret ? { site, secret } : null);
 	return {
-		turnstile: pair('cloudflare_turnstile_enabled', pick('cloudflare_turnstile_site_key', env.turnstileSiteKey), pick('cloudflare_turnstile_secret_key', env.turnstileSecretKey)),
-		recaptcha: pair('google_recaptcha_enabled', pick('google_recaptcha_site_key', env.recaptchaSiteKey), pick('google_recaptcha_secret_key', env.recaptchaSecretKey))
+		turnstile: pair('cloudflare_turnstile_enabled', pick('cloudflare_turnstile_site_key'), pick('cloudflare_turnstile_secret_key')),
+		recaptcha: pair('google_recaptcha_enabled', pick('google_recaptcha_site_key'), pick('google_recaptcha_secret_key'))
 	};
 };
 

@@ -10,7 +10,7 @@ import { isDiscordWebhook } from '../discordEvents';
  * Checks for the settings whose value decides where tickets, RCON commands or images go: a wrong value there could
  * send login tickets to a stranger or break the site, so it is refused instead of saved.
  */
-/** A captcha key as Cloudflare and Google hand them out (letters, digits, - _ .); empty: the .env one. */
+/** A captcha key as Cloudflare and Google hand them out (letters, digits, - _ .); empty: none. */
 const captchaKey = (value: string): string | null => (value === '' || /^[A-Za-z0-9_.-]{8,200}$/.test(value) ? null : 'The key exactly as Cloudflare or Google shows it.');
 
 const RULES: Record<string, (value: string) => string | null> = {
@@ -83,7 +83,7 @@ export const OWNER_SETTINGS = new Set([
  * Settings that hold a secret: never sent back to the housekeeping page (it only says whether one is saved), never
  * written in the log, and a field left empty keeps the saved one.
  */
-/** What the "remove" box of a secret sends: the saved secret is removed (the .env one counts again). */
+/** What the "remove" box of a secret sends: the saved secret is removed (here and in emulator_settings). */
 export const CLEAR = '\u0000clear';
 
 export const SECRET_SETTINGS = new Set(['cloudflare_turnstile_secret_key', 'google_recaptcha_secret_key']);
@@ -123,18 +123,16 @@ export const saveSettings = async (values: Map<string, string>, owner = false) =
 		changed.push({ key, from: current.get(key) ?? '', to: value });
 	}
 
-	// A setting the emulator keeps too goes to its emulator_settings (and the website's copy stays empty, so the two
-	// never disagree); the caller then asks the emulator to reload its settings.
+	// A setting the emulator keeps too goes to its emulator_settings and to the website's copy, so the two never
+	// disagree; the caller then asks the emulator to reload its settings.
 	const shared = await emulatorShared();
 	let emulatorChanged = false;
 	if (Object.keys(errors).length === 0) {
 		for (const { key, to } of changed) {
+			await db().updateTable('website_settings').set({ value: to }).where('key', '=', key).execute();
 			if (shared.has(key)) {
 				await db().updateTable('emulator_settings').set({ value: to }).where('key', '=', SHARED_WITH_EMULATOR[key]).execute();
-				await db().updateTable('website_settings').set({ value: '' }).where('key', '=', key).execute();
 				emulatorChanged = true;
-			} else {
-				await db().updateTable('website_settings').set({ value: to }).where('key', '=', key).execute();
 			}
 		}
 		forgetSettings();

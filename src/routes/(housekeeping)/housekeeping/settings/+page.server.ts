@@ -32,7 +32,7 @@ export const actions: Actions = {
 
 		// An unticked flag sends nothing: count it as 0.
 		for (const key of form.getAll('flags').map(String)) if (!values.has(key)) values.set(key, '0');
-		// A ticked "remove" box takes the saved secret away (the .env one counts again).
+		// A ticked "remove" box takes the saved secret away (here and in emulator_settings).
 		for (const key of form.getAll('clear').map(String)) if (SECRET_SETTINGS.has(key)) values.set(key, CLEAR);
 
 		const result = await saveSettings(values, await isTopRank(event.locals.user!.rank));

@@ -1,5 +1,6 @@
 import { db } from './database';
 import { forget, memo } from './memo';
+import { forgetSettings } from './settings';
 
 /**
  * Website settings the game server needs too: kept in the emulator's emulator_settings when it has that key (Polaris:
@@ -26,3 +27,38 @@ export const emulatorShared = (): Promise<Map<string, string>> =>
 	});
 
 export const forgetEmulatorShared = (): void => forget('emulator-shared-settings');
+
+/**
+ * At startup: a shared setting that is empty on one side gets the other side's value (emulator_settings ->
+ * website_settings, and the other way round), so the CMS and the game server start with the same keys. A value set on
+ * both sides is left alone; the emulator's counts (see captcha.ts). Returns the website keys that were filled in.
+ */
+export const mirrorSharedSettings = async (): Promise<string[]> => {
+	const emulator = await emulatorShared();
+	if (emulator.size === 0) return [];
+
+	const website = new Map(
+		(await db().selectFrom('website_settings').select(['key', 'value']).where('key', 'in', [...emulator.keys()]).execute()).map((row) => [row.key, (row.value ?? '').trim()])
+	);
+	const filled: string[] = [];
+
+	for (const [key, raw] of emulator) {
+		const fromEmulator = raw.trim();
+		const fromWebsite = website.get(key);
+		if (fromWebsite === undefined) continue;
+
+		if (!fromWebsite && fromEmulator) {
+			await db().updateTable('website_settings').set({ value: fromEmulator }).where('key', '=', key).execute();
+			filled.push(key);
+		} else if (fromWebsite && !fromEmulator) {
+			await db().updateTable('emulator_settings').set({ value: fromWebsite }).where('key', '=', SHARED_WITH_EMULATOR[key]).execute();
+			filled.push(SHARED_WITH_EMULATOR[key]);
+		}
+	}
+
+	if (filled.length > 0) {
+		forgetEmulatorShared();
+		forgetSettings();
+	}
+	return filled;
+};
