@@ -1,6 +1,7 @@
 import { error, fail } from '@sveltejs/kit';
 import { reminderIds, toggleReminder } from '#lib/server/eventReminders.ts';
 import { translate } from '#lib/server/i18n/translate.ts';
+import { hit } from '#lib/server/ratelimit.ts';
 import { monthEvents, monthOf, roomEvents, runningCampaign, upcomingEvents } from '#lib/server/events.ts';
 import { themeValues } from '#lib/server/themeSettings.ts';
 import { themeName } from '#lib/theme.ts';
@@ -33,6 +34,7 @@ export const actions: Actions = {
 	remind: async ({ request, locals }) => {
 		const t = (text: string) => translate(locals.locale, text);
 		if (!locals.user) return fail(401, { error: t('Log in to get a reminder.') });
+		if (!hit(`event-remind:${locals.user.id}`, 30, 60_000)) return fail(429, { error: t('Too many attempts. Please wait a minute and try again.') });
 		if ((await themeValues())[themeName]?.events !== '1') return fail(404, { error: t('Not found') });
 
 		const id = Number((await request.formData()).get('event'));

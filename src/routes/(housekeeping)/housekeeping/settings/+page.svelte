@@ -28,7 +28,14 @@
 			.map((title) => ({ title, settings: data.settings.filter((setting) => groupOf(setting.key) === title) }))
 			.filter((group) => group.settings.length > 0)
 	);
-	const keep = () => async ({ update }: { update: (options?: { reset?: boolean }) => Promise<void> }) => update({ reset: false });
+	/** Keeps what was typed; when something is refused, shows the first refused field (or the message at the top of a long page). */
+	const keep = () => async ({ update, result }: { update: (options?: { reset?: boolean }) => Promise<void>; result: { type: string } }) => {
+		await update({ reset: false });
+		if (result.type !== 'failure') return;
+		const field = document.querySelector<HTMLElement>('[aria-invalid="true"]');
+		(field ?? document.querySelector<HTMLElement>('.hk-alert-error'))?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+		field?.focus({ preventScroll: true });
+	};
 </script>
 
 <PageHead title={t()('Website settings')} subtitle={t()('Hotel name, images, registration, maintenance and the permissions of each rank.')}>
@@ -38,21 +45,26 @@
 </PageHead>
 
 <form method="POST" action="?/settings" use:enhance={keep}>
-	<Flash success={form?.action === 'settings' && 'success' in form ? form.success : null} error={form?.action === 'settings' && Object.keys(errors).length ? t()('Some values were not saved; see below.') : null} />
+	<Flash success={form?.action === 'settings' && 'success' in form ? form.success : null} error={form?.action === 'settings' && Object.keys(errors).length ? `${t()('Nothing was saved. Fix these settings and save again:')} ${Object.entries(errors).map(([key, reason]) => `${key}: ${reason}`).join(' · ')}` : null} />
 	<Panel title={t()('Settings')} flush>
 		{#each grouped as group (group.title)}
 			<p class={['hk-settings-group', !group.settings.some((setting) => matches(setting.key, setting.comment)) && 'hidden']}>{t()(group.title)}</p>
 			{#each group.settings as setting (setting.key)}
 				<div class={['hk-settings-row', !matches(setting.key, setting.comment) && 'hidden']}>
-					<label for={`s-${setting.key}`}><span class="hk-settings-key">{setting.key}</span><span class="hk-help block">{setting.comment}</span></label>
+					<label for={`s-${setting.key}`}><span class="hk-settings-key">{setting.key}</span><span class="hk-help block">{setting.comment}</span>{#if setting.emulator}<span class="hk-help block">{t()('Shared with the emulator: :key in emulator_settings.', { key: setting.emulator })}</span>{/if}</label>
 					<div>
 						{#if setting.flag}
 							<input type="hidden" name="flags" value={setting.key} />
-							<label class="hk-check-row"><input id={`s-${setting.key}`} type="checkbox" name={`setting:${setting.key}`} value="1" checked={setting.value === '1'} class="hk-check" />{t()('On')}</label>
+							<label class="hk-check-row"><input id={`s-${setting.key}`} type="checkbox" name={`setting:${setting.key}`} value="1" checked={setting.value === '1'} class="hk-check" aria-invalid={errors[setting.key] ? 'true' : undefined} />{t()('On')}</label>
 						{:else if setting.choices}
 							<select id={`s-${setting.key}`} name={`setting:${setting.key}`} class="hk-input" aria-invalid={errors[setting.key] ? 'true' : undefined}>
 								{#each setting.choices as choice (choice.value)}<option value={choice.value} selected={setting.value === choice.value}>{t()(choice.label)}</option>{/each}
 							</select>
+						{:else if setting.secret}
+							<!-- Not type="password": Chrome takes a form with password fields for a login and fills in the staff member's own
+							username and password there (refused as keys). The text is hidden with CSS instead. -->
+							<input id={`s-${setting.key}`} type="text" name={`setting:${setting.key}`} value="" autocomplete="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder={setting.saved ? t()('Saved. Leave empty to keep it.') : t()('Not set')} class="hk-input hk-mono hk-secret" aria-invalid={errors[setting.key] ? 'true' : undefined} />
+							{#if setting.saved}<label class="hk-check-row mt-1"><input type="checkbox" name="clear" value={setting.key} class="hk-check" />{t()('Remove the saved key')}</label>{/if}
 						{:else if setting.multiline}
 							<textarea id={`s-${setting.key}`} name={`setting:${setting.key}`} value={setting.value} rows="5" class="hk-input hk-mono" aria-invalid={errors[setting.key] ? 'true' : undefined}></textarea>
 						{:else}
@@ -82,3 +94,10 @@
 		{#snippet footer()}<button class="hk-btn hk-btn-primary">{t()('Save permissions')}</button>{/snippet}
 	</Panel>
 </form>
+
+<style>
+	/* A secret key shows as dots without being a password field (see above). */
+	.hk-secret {
+		-webkit-text-security: disc;
+	}
+</style>

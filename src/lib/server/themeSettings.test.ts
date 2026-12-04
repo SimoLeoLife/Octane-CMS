@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { themeManifests, validThemeValue } from './themeSettings';
+import { playerHome, themeManifests, validThemeValue } from './themeSettings';
 
 describe('theme settings', () => {
 	it('reads every theme and its settings from theme.json', () => {
@@ -26,5 +26,13 @@ describe('theme settings', () => {
 		const changelog = Object.fromEntries(themeManifests().map((theme) => [theme.name, theme.settings.find((setting) => setting.key === 'changelog')?.default]));
 		expect(changelog).toMatchObject({ 'Atom-Theme': '0', 'habbo-origins': '0', 'habbo-template': '0', 'simple-theme': '0' });
 		if ('prime-theme' in changelog) expect(changelog['prime-theme']).toBe('1');
+	});
+});
+
+describe('playerHome', () => {
+	it("is the theme's start page, else the dashboard", () => {
+		expect(playerHome('simple-theme')).toBe('/game/nitro');
+		expect(playerHome('Atom-Theme')).toBe('/user/me');
+		expect(playerHome('no-such-theme')).toBe('/user/me');
 	});
 });

@@ -3,6 +3,7 @@ import { clientIp, login, safeNext } from '#lib/server/auth/login.ts';
 import { verifyCaptchas } from '#lib/server/captcha.ts';
 import { translate } from '#lib/server/i18n/translate.ts';
 import type { Actions, PageServerLoad } from './$types';
+import { playerHome } from '#lib/server/themeSettings.ts';
 
 export const load: PageServerLoad = () => {
 	redirect(303, '/');
@@ -26,6 +27,6 @@ export const actions: Actions = {
 
 		// A login from another page (the shop's login window) goes back there; two-factor still asks for its code first.
 		const next = safeNext(form.get('next'));
-		redirect(303, next && result.redirect === '/user/me' ? next : result.redirect);
+		redirect(303, next && result.redirect === playerHome() ? next : result.redirect);
 	}
 };

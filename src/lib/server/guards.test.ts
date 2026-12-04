@@ -56,3 +56,10 @@ describe('access rules', () => {
 		expect(decideAccess(facts({ staffTwoFactor, user: { rank: 2, twoFactorEnabled: false } }))).toEqual({ kind: 'allow' });
 	});
 });
+
+describe("the theme's start page", () => {
+	it('sends a player who leaves the maintenance or ban page there', () => {
+		expect(decideAccess(facts({ path: '/banned', home: '/game/nitro' }))).toEqual({ kind: 'redirect', to: '/game/nitro' });
+		expect(decideAccess(facts({ path: '/banned' }))).toEqual({ kind: 'redirect', to: '/user/me' });
+	});
+});

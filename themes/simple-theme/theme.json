@@ -1,8 +1,9 @@
 {
 	"name": "simple-theme",
-	"description": "The Octane client's own login screen as the site's front page (login, register, forgot and reset password); every other page as Atom-Theme.",
+	"description": "The Octane client's own login screen as the site's front page (login, register, forgot and reset password); after logging in, players go straight into the hotel, as with the client itself; the other pages (shop, settings, ...) as Atom-Theme.",
 	"author": "Octane CMS",
 	"extends": "Atom-Theme",
+	"playerHome": "/game/nitro",
 	"settings": [
 		{
 			"key": "background",

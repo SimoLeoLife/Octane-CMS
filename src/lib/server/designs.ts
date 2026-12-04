@@ -61,7 +61,8 @@ export const ALL_THEMES = '*';
 export const forgetActiveDesign = (): void => forget('site-design:');
 
 export const COLOR = /^#[0-9a-fA-F]{6}$/;
-export const IMAGE = /^(https?:\/\/|\/)[^\s"'<>()\\]*$/;
+/** A picture: a full https/http address or a path on this site (not //host, which would be another site). */
+export const IMAGE = /^(https?:\/\/|\/(?!\/))[^\s"'<>()\\]*$/;
 
 /**
  * The design the theme wears now: of its live designs the one with the highest priority (the newest on a tie); null

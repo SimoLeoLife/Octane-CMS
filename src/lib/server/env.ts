@@ -61,6 +61,7 @@ export const env = {
 	get mailFromAddress() { return read('MAIL_FROM_ADDRESS', 'hello@example.com'); },
 	get mailFromName() { return read('MAIL_FROM_NAME', 'Hotel'); },
 	get passwordResetMinutes() { return Math.max(1, number('PASSWORD_RESET_TOKEN_TIME', 15)); },
+	// Captcha keys: only read once, by migration 47, to copy old .env keys into the housekeeping.
 	get turnstileSiteKey() { return read('TURNSTILE_SITE_KEY'); },
 	get turnstileSecretKey() { return read('TURNSTILE_SECRET_KEY'); },
 	get recaptchaSiteKey() { return read('GOOGLE_RECAPTCHA_SITE_KEY'); },

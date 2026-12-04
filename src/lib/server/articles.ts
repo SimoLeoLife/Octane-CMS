@@ -1,5 +1,6 @@
 import { sql } from 'kysely';
 import { db } from './database';
+import { memo } from './memo';
 
 export interface ArticleCard {
 	id: number;
@@ -19,9 +20,12 @@ export interface ArticleCard {
 const plain = (html: string) =>
 	html.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/\s+/g, ' ').trim();
 
-/** The newest articles that have an author, as AtomCMS' ArticleService::latestWithAuthor. */
+/**
+ * The newest articles that have an author, as AtomCMS' ArticleService::latestWithAuthor. The same list for every
+ * visitor (front page, Me, Community), so it is read at most once every 20 seconds: a new article shows within that.
+ */
 export const latestArticles = async (limit: number): Promise<ArticleCard[]> => {
-	const rows = await db()
+	const rows = await memo(`articles-latest:${limit}`, 20_000, () => db()
 		.selectFrom('website_articles as a')
 		.innerJoin('users as u', (join) => join.on(sql`u.id`, '=', sql`CAST(a.user_id AS UNSIGNED)`))
 		.select(['a.id', 'a.slug', 'a.title', 'a.image', 'a.short_story', 'a.created_at', 'u.username', 'u.look'])
@@ -29,7 +33,7 @@ export const latestArticles = async (limit: number): Promise<ArticleCard[]> => {
 		.orderBy('a.created_at', 'desc')
 		.orderBy('a.id', 'desc')
 		.limit(limit)
-		.execute();
+		.execute());
 
 	return rows.map((row) => ({
 		id: row.id,

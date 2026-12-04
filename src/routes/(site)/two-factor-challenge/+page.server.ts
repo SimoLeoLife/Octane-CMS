@@ -4,9 +4,10 @@ import { twoFactorWait, verifyTwoFactor } from '#lib/server/auth/twoFactor.ts';
 import { translate } from '#lib/server/i18n/translate.ts';
 import { hit } from '#lib/server/ratelimit.ts';
 import type { Actions, PageServerLoad } from './$types';
+import { playerHome } from '#lib/server/themeSettings.ts';
 
 export const load: PageServerLoad = ({ cookies, locals }) => {
-	if (locals.user) redirect(303, '/user/me');
+	if (locals.user) redirect(303, playerHome());
 	if (pendingTwoFactor(cookies) === null) redirect(303, '/');
 };
 
@@ -39,6 +40,6 @@ export const actions: Actions = {
 
 		clearPendingTwoFactor(event.cookies);
 		await completeLogin(event, userId, true);
-		redirect(303, '/user/me');
+		redirect(303, playerHome());
 	}
 };

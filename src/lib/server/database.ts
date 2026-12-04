@@ -56,7 +56,17 @@ export const db = (): Kysely<Database> => {
 export const ensureSchema = (): Promise<void> => {
 	schemaReady ??= import('./migrations')
 		.then(({ migrate }) => migrate(db()))
-		.then(() => undefined)
+		// The keys the CMS and the game server share (Turnstile): an empty side gets the other side's value.
+		.then(() => import('./sharedSettings'))
+		.then(({ mirrorSharedSettings }) =>
+			mirrorSharedSettings().catch((error) => {
+				console.warn('[settings] Could not mirror the keys shared with the emulator:', error instanceof Error ? error.message : error);
+				return [] as string[];
+			})
+		)
+		.then((filled) => {
+			if (filled.length > 0) console.info(`[settings] Filled in from the other side: ${filled.join(', ')}`);
+		})
 		.catch((error) => {
 			schemaReady = null;
 			throw error;

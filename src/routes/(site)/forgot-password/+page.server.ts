@@ -6,9 +6,10 @@ import { translate } from '#lib/server/i18n/translate.ts';
 import { mailConfigured } from '#lib/server/mail.ts';
 import { hit, ipBucket } from '#lib/server/ratelimit.ts';
 import type { Actions, PageServerLoad } from './$types';
+import { playerHome } from '#lib/server/themeSettings.ts';
 
 export const load: PageServerLoad = ({ locals, url }) => {
-	if (locals.user) redirect(303, '/user/me');
+	if (locals.user) redirect(303, playerHome());
 
 	return { expired: url.searchParams.has('expired'), mailConfigured: mailConfigured() };
 };

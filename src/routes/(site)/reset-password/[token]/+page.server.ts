@@ -5,9 +5,10 @@ import { resetPassword, resetTokenOwner } from '#lib/server/auth/passwordReset.t
 import { translate } from '#lib/server/i18n/translate.ts';
 import { hit, ipBucket } from '#lib/server/ratelimit.ts';
 import type { Actions, PageServerLoad } from './$types';
+import { playerHome } from '#lib/server/themeSettings.ts';
 
 export const load: PageServerLoad = async ({ locals, params }) => {
-	if (locals.user) redirect(303, '/user/me');
+	if (locals.user) redirect(303, playerHome());
 	if ((await resetTokenOwner(params.token)) === null) redirect(303, '/forgot-password?expired');
 };
 
