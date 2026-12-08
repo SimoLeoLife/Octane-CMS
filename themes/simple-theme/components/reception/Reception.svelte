@@ -87,7 +87,7 @@
 		{/if}
 	{/each}
 
-	<NewsWindow items={news} {dragHint} onread={(slug) => (reading = slug)} />
+	<NewsWindow items={news} {dragHint} />
 
 	<div class="login-language-picker octane-card-shell" use:draggable={'language'}>
 		<div class="login-language-header octane-card-header-shell login-drag-handle" title={dragHint}>
