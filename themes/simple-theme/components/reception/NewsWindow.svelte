@@ -88,6 +88,7 @@
 						{:else}
 							<span></span>
 						{/if}
+						<a href="/community/articles" class="news-more-link"><T text={t('More news')} /></a>
 						{#if items.length > 1}
 							<div class="news-pager">
 								<button type="button" class="arrow-btn" aria-label={t('Previous news')} onclick={previous}>&lsaquo;</button>

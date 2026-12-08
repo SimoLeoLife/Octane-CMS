@@ -26,3 +26,7 @@
 /* News pictures fill their frame (cropped at the sides or top and bottom as needed) instead of floating in it. */
 .octane-login-view .octane-login-card.octane-news-card .news-image img { width: 100%; height: 146px; max-height: none; object-fit: cover; }
 .octane-login-view .simple-article-image img { width: 100%; height: 240px; max-height: none; object-fit: cover; }
+
+/* "More news" in the Hotel News window: the 2010-style news page (/community/articles). */
+.octane-login-view .octane-news-card .news-more-link { color: rgb(29, 107, 143); font-size: 12px; text-decoration: underline; white-space: nowrap; }
+.octane-login-view .octane-news-card .news-more-link:hover { color: rgb(16, 62, 93); }
