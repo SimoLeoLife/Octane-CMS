@@ -114,7 +114,7 @@ export const meOverview = async (userId: number): Promise<MeOverview> => {
 		memo('me-featured-rooms', 30_000, () =>
 			sql<{ id: number; name: string; users: number; owner_name: string; look: string | null }>`
 				SELECT r.id, r.name, r.users, r.owner_name, u.look FROM rooms r LEFT JOIN users u ON u.id = r.owner_id
-				WHERE r.state <> 'invisible' ORDER BY r.users DESC, r.score DESC, r.id LIMIT 2`
+				WHERE r.state <> 'invisible' ORDER BY r.users DESC, r.score DESC, r.id DESC LIMIT 2`
 				.execute(db())
 				.then((result) => result.rows)
 		).catch(() => []),

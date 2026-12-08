@@ -860,8 +860,46 @@ export const MIGRATIONS: Migration[] = [
 			await sql`UPDATE website_settings SET \`comment\` = ${TURNSTILE_SWITCH} WHERE \`key\` = 'cloudflare_turnstile_enabled'`.execute(db);
 			await sql`UPDATE website_settings SET \`comment\` = ${RECAPTCHA_SWITCH} WHERE \`key\` = 'google_recaptcha_enabled'`.execute(db);
 		}
+	},
+	{
+		id: 48,
+		name: 'indexes for leaderboards, staff and room lists',
+		// Measured on a hotel with 100,000 players: the leaderboards, the staff page, the ranks and the online count
+		// read every player row without these (100-300 ms a time). An index the emulator already has (any index that
+		// starts with these columns) is not added twice; a table or column this emulator does not have is skipped.
+		up: async (db) => {
+			for (const [table, name, columns] of PAGE_INDEXES) await addIndex(db, table, name, columns);
+		}
 	}
 ];
+
+/** Indexes on the emulator's tables that the website's lists and counts need (migration 48). */
+const PAGE_INDEXES: [table: string, name: string, columns: string[]][] = [
+	['users', 'octane_users_rank', ['rank']],
+	['users', 'octane_users_online', ['online']],
+	['users', 'octane_users_credits', ['credits']],
+	['users_currency', 'octane_users_currency_type_amount', ['type', 'amount']],
+	['users_settings', 'octane_users_settings_respects', ['respects_received']],
+	['users_settings', 'octane_users_settings_online_time', ['online_time']],
+	['users_settings', 'octane_users_settings_achievement_score', ['achievement_score']],
+	['rooms', 'octane_rooms_users_score', ['users', 'score']],
+	['camera_web', 'octane_camera_web_visible', ['visible', 'id']]
+];
+
+/** Adds an index unless the table or a column is missing, or an index already starts with the same columns. */
+async function addIndex(db: Db, table: string, name: string, columns: string[]): Promise<void> {
+	const found = await sql<{ n: number }>`SELECT COUNT(*) AS n FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ${table} AND column_name IN (${sql.join(columns)})`.execute(db);
+	if (Number(found.rows[0]?.n) !== columns.length) return;
+
+	const indexes = await sql<{ index_name: string; cols: string }>`
+		SELECT index_name, GROUP_CONCAT(column_name ORDER BY seq_in_index) AS cols FROM information_schema.statistics
+		WHERE table_schema = DATABASE() AND table_name = ${table} GROUP BY index_name`.execute(db);
+	const wanted = columns.join(',');
+	if (indexes.rows.some((index) => index.index_name === name || `${index.cols},`.startsWith(`${wanted},`))) return;
+
+	// InnoDB builds it while the hotel keeps running (no lock on the table).
+	await run(db, `CREATE INDEX \`${name}\` ON \`${table}\` (${columns.map((column) => `\`${column}\``).join(', ')})`);
+}
 
 /** The stickers, backgrounds, notes and widgets a new hotel starts with (AtomCMS' home seeders); only into an empty home shop. */
 async function seedHomeItems(db: Db): Promise<void> {
