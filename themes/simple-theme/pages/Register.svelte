@@ -2,8 +2,11 @@
 	import { enhance } from '$app/forms';
 	import Captcha from '#lib/components/Captcha.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
+	import { newPasswordError } from '#lib/passwordStrength.ts';
 	import type { RegisterData, RegisterForm } from '#lib/theme.ts';
 	import Modal from '../components/reception/Modal.svelte';
+	import PasswordMatch from '../components/reception/PasswordMatch.svelte';
+	import PasswordRules from '../components/reception/PasswordRules.svelte';
 	import Reception from '../components/reception/Reception.svelte';
 	import T from '../components/reception/T.svelte';
 
@@ -60,8 +63,11 @@
 		event.preventDefault();
 		localError = null;
 		if (!credentialsValid) return;
-		if (password !== confirm) {
-			localError = t('The two passwords do not match.');
+		// The server's password rules are checked here already, so the player does not fill in the second step for nothing.
+		const problem = newPasswordError(password, confirm);
+		if (problem) {
+			localError = t(problem);
+			document.getElementById(problem === 'The two passwords do not match.' ? 'register-confirm' : 'register-password')?.focus();
 			return;
 		}
 		step = 'avatar';
@@ -85,7 +91,7 @@
 <Reception {data}>
 	<Modal title={t('Habbo Details')} titleId="register-dialog-title" closeLabel={t('Close')} dialogClass={step === 'avatar' ? 'dialog-avatar' : ''}>
 		{#if step === 'credentials'}
-			<form class="card-body octane-card-content-shell" autocomplete="on" onsubmit={next}>
+			<form class="card-body octane-card-content-shell" autocomplete="on" onsubmit={next} oninput={() => (localError = null)}>
 				<div class="register-intro octane-card-panel">
 					<T text={t("Let's create your account. Enter your email and pick a password.")} />
 				</div>
@@ -96,11 +102,13 @@
 				</div>
 				<div class="field">
 					<label for="register-password"><T text={t('Password')} /></label>
-					<input id="register-password" name="password" type="password" maxlength="128" autocomplete="new-password" bind:value={password} />
+					<input id="register-password" name="password" type="password" maxlength="128" autocomplete="new-password" bind:value={password} aria-describedby="register-password-rules" />
+					<PasswordRules id="register-password-rules" {password} />
 				</div>
 				<div class="field">
 					<label for="register-confirm"><T text={t('Confirm password')} /></label>
 					<input id="register-confirm" name="confirm" type="password" maxlength="128" autocomplete="new-password" bind:value={confirm} />
+					<PasswordMatch {password} repeat={confirm} />
 				</div>
 				{#if credentialsError}<div class="error-line">{credentialsError}</div>{/if}
 				<div class="step-footer">

@@ -5,6 +5,7 @@
 	import SocialLinks from '#theme/components/SocialLinks.svelte';
 	import Captcha from '#lib/components/Captcha.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
+	import { newPasswordError } from '#lib/passwordStrength.ts';
 	import type { RegisterData, RegisterForm } from '#lib/theme.ts';
 
 	/** Join for free: one-click sign-up, then name, email, password, look and the rules, with the hotel art beside it. */
@@ -16,6 +17,8 @@
 	let look = $state('');
 	let busy = $state(false);
 	let captcha = $state<{ reset: () => void }>();
+	// A password the server would refuse is not sent: the first rule it misses shows under the field.
+	let passwordError = $state<string | null>(null);
 
 	$effect(() => {
 		if (form?.values) {
@@ -43,7 +46,15 @@
 				method="POST"
 				class="hb-reg-form"
 				novalidate
-				use:enhance={() => {
+				oninput={() => (passwordError = null)}
+				use:enhance={({ formData, cancel }) => {
+					const problem = newPasswordError(String(formData.get('password') ?? ''), String(formData.get('password_confirmation') ?? ''));
+					passwordError = problem ? t()(problem) : null;
+					if (problem) {
+						cancel();
+						document.getElementById(problem === 'The two passwords do not match.' ? 'password_confirmation' : 'password')?.focus();
+						return;
+					}
 					busy = true;
 					return async ({ result, update }) => {
 						busy = false;
@@ -76,7 +87,7 @@
 				</fieldset>
 
 				<div class="hb-reg-box">
-					<PasswordFields error={errors.password ?? null} />
+					<PasswordFields error={passwordError ?? errors.password ?? null} />
 				</div>
 
 				<div class="hb-reg-box hb-reg-field" role="radiogroup" aria-labelledby="look-title">
