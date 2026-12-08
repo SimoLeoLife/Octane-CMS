@@ -15,13 +15,21 @@
 .octane-login-view .simple-article-text :where(img) { max-width: 100%; height: auto; image-rendering: pixelated; }
 .octane-login-view .simple-article-text :where(strong, b) { font-weight: 700; }
 .octane-login-view .simple-article-text :where(em, i) { font-style: italic; }
-/* One font, as in the news window: the client's pixel font for the title, the details and the whole text. */
+/*
+ * The news reads in Ubuntu, the font of the login boxes (Name of your Habbo, Password): the client's pixel font
+ * (Volter) stays for the window titles and buttons, but is hard to read in longer text.
+ */
+.octane-login-view .octane-news-card .news-headline,
+.octane-login-view .octane-news-card .news-text,
+.octane-login-view .octane-news-card .news-more-link,
 .octane-login-view .simple-article-title,
 .octane-login-view .simple-article-meta,
 .octane-login-view .simple-article-meta *,
 .octane-login-view .simple-article-text,
-.octane-login-view .simple-article-text * { font-family: Volter, "Volter (Goldfish)", monospace; }
-.octane-login-view .simple-article-title { font-size: 15px; }
+.octane-login-view .simple-article-text * { font-family: HabboAirUbuntu, UbuntuRegular, sans-serif; -webkit-font-smoothing: antialiased; letter-spacing: 0; }
+.octane-login-view .octane-news-card .news-headline { font-size: 16px; font-weight: 700; }
+.octane-login-view .octane-news-card .news-text { font-size: 13px; line-height: 1.45; }
+.octane-login-view .simple-article-title { font-size: 17px; font-weight: 700; }
 
 /* News pictures fill their frame (cropped at the sides or top and bottom as needed) instead of floating in it. */
 .octane-login-view .octane-login-card.octane-news-card .news-image img { width: 100%; height: 146px; max-height: none; object-fit: cover; }
