@@ -580,6 +580,39 @@ export interface ItemsTable {
 	item_id: number;
 }
 
+/** A poll: a draft is unseen, an open one takes votes between its dates, a closed one shows its results. */
+export interface OctaneCmsPollsTable {
+	id: Generated<number>;
+	title: string;
+	description: string | null;
+	status: 'draft' | 'active' | 'closed';
+	show_results: number;
+	starts_at: Date | null;
+	ends_at: Date | null;
+	created_by: number | null;
+	created_at: ColumnType<Date, never, never>;
+	updated_at: Date | null;
+}
+
+export interface OctaneCmsPollQuestionsTable {
+	id: Generated<number>;
+	poll_id: number;
+	question: string;
+	type: 'single' | 'multiple' | 'text';
+	/** The choices, one per line (empty for a free-text question). */
+	options: string;
+	sort_order: number;
+}
+
+/** One player's answer to one question: a choice, the choices one per line, or what they wrote. */
+export interface OctaneCmsPollVotesTable {
+	id: Generated<number>;
+	question_id: number;
+	user_id: number;
+	answer: string;
+	created_at: ColumnType<Date, never, never>;
+}
+
 export interface OctaneCmsAuditTable {
 	id: Generated<number>;
 	user_id: number;
@@ -973,6 +1006,9 @@ export interface Database {
 	website_rare_values: WebsiteRareValuesTable;
 	items: ItemsTable;
 	octane_cms_audit: OctaneCmsAuditTable;
+	octane_cms_polls: OctaneCmsPollsTable;
+	octane_cms_poll_questions: OctaneCmsPollQuestionsTable;
+	octane_cms_poll_votes: OctaneCmsPollVotesTable;
 	website_help_center_categories: WebsiteHelpCenterCategoriesTable;
 	octane_cms_help_sections: OctaneCmsHelpSectionsTable;
 	octane_cms_help_section_texts: OctaneCmsHelpSectionTextsTable;
