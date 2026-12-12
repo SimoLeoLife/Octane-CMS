@@ -14,6 +14,11 @@
 		closed: 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300'
 	};
 	const day = (iso: string) => formatDay(new Date(iso), data.locale);
+	/** A "one|many" text (Octane's plural keys), with :n filled in. */
+	const counted = (key: string, n: number) => {
+		const [one, many] = t()(key).split('|');
+		return (n === 1 ? one! : (many ?? one!)).replace(':n', String(n));
+	};
 </script>
 
 <svelte:head><title>{t()('Polls')} - {data.site.hotelName}</title></svelte:head>
@@ -23,11 +28,11 @@
 		<ul class="flex flex-col gap-2">
 			{#each data.polls as poll (poll.id)}
 				<li>
-					<a href={`/community/polls/${poll.id}`} class="flex flex-wrap items-center gap-3 rounded-lg border border-gray-200 p-3 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-900">
+					<a href={`/community/polls/${poll.id}`} class="flex flex-wrap items-center gap-3 rounded-lg border border-black/10 p-3 hover:bg-black/5 dark:border-white/10 dark:hover:bg-white/5">
 						<span class="min-w-0 flex-1">
 							<span class="block truncate font-semibold">{poll.title}</span>
-							<span class="block text-xs text-gray-500 dark:text-gray-400">
-								{t()(':n questions', { n: poll.questions })}
+							<span class="block text-xs opacity-70">
+								{counted(':n question|:n questions', poll.questions)}
 								{#if poll.phase === 'upcoming' && poll.startsAt} · {t()('Opens :date', { date: day(poll.startsAt) })}{:else if poll.endsAt} · {t()('Ends :date', { date: day(poll.endsAt) })}{/if}
 							</span>
 						</span>
@@ -35,7 +40,7 @@
 					</a>
 				</li>
 			{:else}
-				<li class="text-gray-500">{t()('No polls yet.')}</li>
+				<li class="opacity-70">{t()('No polls yet.')}</li>
 			{/each}
 		</ul>
 	</ContentCard>

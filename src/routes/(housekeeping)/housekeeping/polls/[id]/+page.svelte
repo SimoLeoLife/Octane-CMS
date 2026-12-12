@@ -16,6 +16,11 @@
 	 */
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 	const t = useTranslator();
+	/** A "one|many" text, with :n filled in. */
+	const counted = (key: string, n: number) => {
+		const [one, many] = t()(key).split('|');
+		return (n === 1 ? one! : (many ?? one!)).replace(':n', String(n));
+	};
 
 	type QuestionType = 'single' | 'multiple' | 'text';
 	interface Draft {
@@ -72,7 +77,7 @@
 	const saved = $derived(page.url.searchParams.has('saved') && !form ? t()('Poll saved.') : null);
 </script>
 
-<PageHead title={data.poll ? data.poll.title : t()('New poll')} subtitle={data.poll ? t()(':n players voted', { n: data.poll.voters }) : t()('Write the poll, then open it.')}>
+<PageHead title={data.poll ? data.poll.title : t()('New poll')} subtitle={data.poll ? counted(':n player voted|:n players voted', data.poll.voters) : t()('Write the poll, then open it.')}>
 	{#snippet actions()}
 		<a href="/housekeeping/polls" class="hk-btn">{t()('All polls')}</a>
 		{#if data.poll}
@@ -137,7 +142,7 @@
 			{#if result && result.answers > 0}
 				<div class="mt-4 flex flex-col gap-2 border-t pt-3" style="border-color: var(--hk-border)">
 					{#if result.type === 'text'}
-						<p class="hk-muted text-sm">{t()(':n written answers', { n: result.answers })}{#if result.answers > result.written.length} · {t()('the newest :n shown', { n: result.written.length })}{/if}</p>
+						<p class="hk-muted text-sm">{counted(':n written answer|:n written answers', result.answers)}{#if result.answers > result.written.length} · {t()('the newest :n shown', { n: result.written.length })}{/if}</p>
 						<ul class="hk-feed max-h-96 overflow-y-auto">
 							{#each result.written as answer, w (w)}
 								<li class="flex-col items-start">
