@@ -68,6 +68,7 @@
 		{
 			label: 'Moderation',
 			items: [
+				{ section: 'reports', label: 'Reports', icon: 'alert' },
 				{ section: 'bans', label: 'Bans', icon: 'bans' },
 				{ section: 'chatlogs', label: 'Chat logs', icon: 'chat' },
 				{ section: 'commands', label: 'Command log', icon: 'terminal' },
