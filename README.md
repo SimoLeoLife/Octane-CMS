@@ -22,6 +22,43 @@ Development: `npm run dev` (reads the same variables from the environment).
 | `npm run check` | type check (svelte-check) |
 | `npm test` | unit tests (Vitest) |
 | `npm run theme:new -- My-Theme` | start a theme (see [docs/THEMES.md](docs/THEMES.md)) |
+| `npm run theme:prune-css -- <theme> <file.css>` | leave out CSS rules no page uses (see [docs/THEMES.md](docs/THEMES.md)) |
+
+### Caching pictures behind a proxy
+
+Pictures and fonts in `static/` (`/assets/...`, `/images/...`, `/themes/...`) are served by the Node server with an
+ETag but no cache time, so browsers ask for them again on every page (a quick "not modified", but still a round trip
+each). The server cannot add one for these files, so set it in the proxy in front of it. Only pictures and fonts:
+`/octane/*.js` and the theme CSS keep their names between versions, and a cached old copy would outlive an update.
+
+Traefik v3 (file provider; with Docker labels use the same rule and header on the router and middleware):
+
+```yaml
+http:
+  routers:
+    octane-pictures:
+      rule: Host(`hotel.example.com`) && PathRegexp(`^/(assets|images|themes)/.+\.(png|gif|jpe?g|webp|svg|ico|woff2?)$`)
+      service: octane            # the service of your main Octane CMS router
+      middlewares: [octane-cache-pictures]
+      priority: 100              # before the main router
+      tls: {}                    # as on your main router
+  middlewares:
+    octane-cache-pictures:
+      headers:
+        customResponseHeaders:
+          Cache-Control: public, max-age=86400
+```
+
+Behind Cloudflare most of this is already done: without a cache time Cloudflare gives browsers its Browser Cache TTL
+(4 hours by default, Caching > Configuration).
+
+**A cache number per build.** Every `npm run build` gets a new cache number, and the site asks for its own static
+files with it: `/assets/games/lostmonkey/lm-logo.png?v=<number>`, in pages, scripts and the theme CSS alike. Cloudflare
+keeps a copy per address (query string included, the default "Standard" caching level), so after a deploy every
+picture and style sheet is fetched afresh, with no cache purge. The number is the build time; set `BUILD_ID` (in
+`.env` or the environment, e.g. `BUILD_ID=$(git rev-parse --short HEAD) npm run build`) to choose it. A file this
+server sends itself with a `?v=` is marked `max-age=31536000, immutable`. Not numbered: uploads (`/storage`), the
+game client's files and addresses a page puts together from the database.
 
 ## How it fits the hotel
 
@@ -38,6 +75,13 @@ Development: `npm run dev` (reads the same variables from the environment).
 - **Settings**: `website_settings` (hotel name, logo, header, RCON address, ...), read every 30 seconds.
 - **Files**: images, icons and the game page scripts are bundled (`static/assets`). Uploads live in `STORAGE_DIR`
   (`storage/`, served as `/storage/...`).
+- **Games** (Theme settings → Games): *Fast Food*, ported from the hotel's own game (Polaris `FastFoodMatch`, Octane
+  `FastFoodView`). It runs on this server (`src/lib/server/games/`); its pictures and sounds are in
+  `static/assets/games/fastfood/` (`sprites.png` with its atlas `sprites.json`: `{ "image"?, "width", "height",
+  "frames": { "name": [x, y, w, h, regX, regY] } }`). *Lost Monkey*, ported the same way (Polaris `LostMonkeyIsland`,
+  `CopyWriter`; Octane `LostMonkeyView`, `JungleJamGame`, `BananaDramaGame`, `CopyWriterView`): each player's island is
+  kept in `octane_cms_lostmonkey_islands`, its pictures are in `static/assets/games/lostmonkey/`. Scores:
+  `octane_cms_game_scores`.
 - **Badge drawer**: drawn badges are written as GIFs into `DRAWN_BADGES_DIR` (the hotel's badge folder) and wait in the
   housekeeping (Drawn badges) until staff publish them; publishing gives the badge and, with
   `NITRO_EXTERNAL_TEXTS_FILE`, writes its name into the client's texts. The price is the website settings

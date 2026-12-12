@@ -33,6 +33,13 @@
 			"help": "The bar with the logo at the top of every page."
 		},
 		{
+			"key": "help_articles",
+			"label": "Help articles",
+			"type": "toggle",
+			"default": "0",
+			"help": "The help center as a knowledge base: sections of help articles in every language (housekeeping: Help center → Help articles), search, Submit a request and My requests. Off: the help center shows the ticket boxes."
+		},
+		{
 			"key": "changelog",
 			"label": "Changelog",
 			"type": "toggle",
@@ -52,6 +59,13 @@
 			"type": "toggle",
 			"default": "1",
 			"help": "The /battle-pass page: seasons, missions and rewards (housekeeping: Battle pass). Off: the page is not there and its menu link is hidden."
+		},
+		{
+			"key": "games",
+			"label": "Games",
+			"type": "toggle",
+			"default": "1",
+			"help": "The /games page and the Games button in the game client: small games players play against each other on the website (Fast Food, Lost Monkey). Off: the pages are not there and the links are hidden."
 		},
 		{
 			"key": "achievements",

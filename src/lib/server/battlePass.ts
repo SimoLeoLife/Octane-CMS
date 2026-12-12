@@ -1,12 +1,12 @@
 import { sql } from 'kysely';
 import { CURRENCY_ICONS, FLAG_METRICS, levelOf, MISSION_METRICS, periodBounds, periodKey, REWARD_TYPES, rewardName, type MissionMetric, type MissionPeriod, type RewardType, type TierCurve } from '#lib/battlePass.ts';
-import { giveCurrency, spendOffline, SpendError, currencyTypeOf } from './currency';
+import { giveCurrency, spendingTransaction, spendOffline, SpendError, currencyTypeOf } from './currency';
 import { db } from './database';
 import { memo } from './memo';
 import { absolute, isDiscordWebhook, post, stamp } from './discordEvents';
 import { env } from './env';
 import { translate } from './i18n/translate';
-import { adjustCurrencyNow, alertUser, RconInsufficientFundsError, rconReachable, sendCommand } from './rcon';
+import { adjustCurrencyNow, alertUser, RconInsufficientFundsError, RconOutcomeUnknownError, rconReachable, sendCommand } from './rcon';
 import { settings } from './settings';
 import { themeValues } from './themeSettings';
 import { themeName } from '#lib/theme.ts';
@@ -376,13 +376,24 @@ export const claimMission = async (userId: number, missionId: number, now = new 
 
 // ---------------------------------------------------------------- rewards: claiming and delivery
 
+/**
+ * The hotel may have given the reward (or part of it) although no clear answer came back. Such a claim is kept for
+ * staff to look at ("review") instead of being opened again, so a slow hotel never hands a reward out twice.
+ */
+export class DeliveryUnknownError extends BattlePassError {
+	constructor() {
+		super('The hotel could not deliver this reward right now. Try again in a moment.');
+	}
+}
+
 /** Gives a reward in the game. Throws BattlePassError when the hotel could not take it (nothing was given then). */
 export const deliverReward = async (userId: number, reward: Pick<Reward, 'type' | 'value' | 'amount' | 'label'>, message: string): Promise<void> => {
 	const currency = currencyTypeOf(reward.type);
 	if (currency !== null) {
 		try {
 			await giveCurrency(userId, currency, reward.amount);
-		} catch {
+		} catch (error) {
+			if (error instanceof RconOutcomeUnknownError) throw new DeliveryUnknownError();
 			throw new BattlePassError('The hotel could not deliver this reward right now. Try again in a moment.');
 		}
 		return;
@@ -391,7 +402,10 @@ export const deliverReward = async (userId: number, reward: Pick<Reward, 'type' 
 	const live = await rconReachable();
 	const offline = async () => (await db().selectFrom('users').select('online').where('id', '=', userId).executeTakeFirst())?.online === '0';
 	const command = async (name: string, data: Record<string, unknown>) => {
-		const response = await sendCommand(name, data).catch(() => null);
+		const response = await sendCommand(name, data).catch((error: unknown) => {
+			if (error instanceof RconOutcomeUnknownError) throw new DeliveryUnknownError();
+			return null;
+		});
 		if (!response || response.status !== 0) throw new BattlePassError('The hotel could not deliver this reward right now. Try again in a moment.');
 	};
 
@@ -409,7 +423,14 @@ export const deliverReward = async (userId: number, reward: Pick<Reward, 'type' 
 			const itemId = Number(reward.value);
 			const count = Math.min(reward.amount, 25);
 			if (live) {
-				for (let n = 0; n < count; n++) await command('sendgift', { user_id: userId, itemid: itemId, message: message.slice(0, 120) });
+				for (let n = 0; n < count; n++) {
+					try {
+						await command('sendgift', { user_id: userId, itemid: itemId, message: message.slice(0, 120) });
+					} catch (error) {
+						// Some of the gifts already arrived: this is not a clean failure that may simply be tried again.
+						throw n > 0 ? new DeliveryUnknownError() : error;
+					}
+				}
 				return;
 			}
 			if (!(await offline())) break;
@@ -447,6 +468,11 @@ export const claimReward = async (userId: number, rewardId: number, message: str
 	try {
 		await deliverReward(userId, reward, message);
 	} catch (error) {
+		if (error instanceof DeliveryUnknownError) {
+			await db().updateTable('octane_cms_bp_claims').set({ status: 'review' }).where('reward_id', '=', rewardId).where('user_id', '=', userId).execute();
+			console.error(`[battle pass] reward ${rewardId} for user ${userId}: delivery outcome unknown, claim kept for review`);
+			throw error;
+		}
 		await db().deleteFrom('octane_cms_bp_claims').where('reward_id', '=', rewardId).where('user_id', '=', userId).execute();
 		throw error instanceof BattlePassError ? error : new BattlePassError('The hotel could not deliver this reward right now. Try again in a moment.');
 	}
@@ -533,14 +559,13 @@ const buyGoldNow = async (userId: number, now: Date): Promise<void> => {
 	}
 
 	try {
-		await db()
-			.transaction()
-			.execute(async (trx) => {
+		await spendingTransaction(userId, async (trx) => {
 				await spendOffline(trx, userId, type, season.goldPrice);
 				await setGold(season.id, userId, now, trx);
 			});
 	} catch (error) {
 		if (error instanceof SpendError) {
+			if (error.reason === 'busy') throw new BattlePassError('Another purchase is still being made. Please try again in a moment.');
 			throw new BattlePassError(error.reason === 'funds' ? 'You do not have enough :currency.' : 'The hotel cannot take payments right now. Leave the hotel and try again.', { currency: season.goldCurrency });
 		}
 		throw error;
@@ -674,10 +699,12 @@ export const awardSeasonPrizes = async (now = new Date()): Promise<number> => {
 		const reward = { type: (award.type in REWARD_TYPES ? award.type : 'credits') as RewardType, value: award.value, amount: Math.max(1, Number(award.amount)), label: award.label ?? '' };
 		try {
 			await deliverReward(award.user_id, reward, `${award.season}: #${award.rank}`);
-		} catch {
+		} catch (error) {
+			// The hotel may have taken part or all of it: sending again could give the prize twice, so staff check it.
+			const status = error instanceof DeliveryUnknownError ? 'review' : Number(award.attempts) + 1 >= PRIZE_ATTEMPTS ? 'failed' : 'pending';
 			await db()
 				.updateTable('octane_cms_bp_prize_awards')
-				.set({ attempts: Number(award.attempts) + 1, status: Number(award.attempts) + 1 >= PRIZE_ATTEMPTS ? 'failed' : 'pending' })
+				.set({ attempts: Number(award.attempts) + 1, status })
 				.where('prize_id', '=', award.prize_id)
 				.where('user_id', '=', award.user_id)
 				.execute();

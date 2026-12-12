@@ -10,7 +10,7 @@
 	import HeroLogin from '#theme/components/HeroLogin.svelte';
 	import NavIcon from '#theme/components/NavIcon.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
-	import { achievementsOn, battlePassOn, changelogOn, eventsOn, type LayoutData } from '#lib/theme.ts';
+	import { achievementsOn, battlePassOn, gamesOn, changelogOn, eventsOn, type LayoutData } from '#lib/theme.ts';
 	import type { Snippet } from 'svelte';
 
 	/**
@@ -19,6 +19,11 @@
 	 * page; the footer. Pages from Atom-Theme render inside `.hb-content` on a light background.
 	 */
 	let { data, children }: { data: LayoutData; children: Snippet } = $props();
+
+	// This theme has no dark look: drop the dark class a dark housekeeping leaves on <html> (housekeeping puts it back).
+	$effect(() => {
+		document.documentElement.classList.remove('dark');
+	});
 
 	const translate = useTranslator();
 	const t = $derived(translate());
@@ -36,7 +41,7 @@
 	/** This theme's settings (housekeeping: Theme settings). */
 	const look = $derived(data.themeSettings['habbo-template'] ?? {});
 
-	type Item = { href: string; label: string; icon: 'home' | 'community' | 'news' | 'shop' | 'trophy' | 'gem' | 'help' | 'chat' | 'cards' | 'ticket'; match: string };
+	type Item = { href: string; label: string; icon: 'home' | 'community' | 'news' | 'shop' | 'trophy' | 'gem' | 'help' | 'chat' | 'cards' | 'ticket' | 'game'; match: string };
 	const items = $derived<Item[]>(
 		data.user
 			? [
@@ -44,6 +49,7 @@
 					{ href: '/community', label: 'Community', icon: 'community', match: '/community' },
 					// Only while the battle pass is switched on (housekeeping: Theme settings).
 					...(battlePassOn(data.themeSettings) ? [{ href: '/battle-pass', label: 'Battle pass', icon: 'ticket', match: '/battle-pass' } as Item] : []),
+					...(gamesOn(data.themeSettings) ? [{ href: '/games', label: 'Games', icon: 'game', match: '/games' } as Item] : []),
 					{ href: '/shop', label: 'Shop', icon: 'shop', match: '/shop' },
 					{ href: '/leaderboard', label: 'Leaderboards', icon: 'trophy', match: '/leaderboard' },
 					{ href: '/values', label: 'Rare values', icon: 'gem', match: '/values' },
