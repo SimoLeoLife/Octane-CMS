@@ -982,6 +982,18 @@ export const MIGRATIONS: Migration[] = [
 				beta_code VARCHAR(255) NOT NULL DEFAULT '', referral_code VARCHAR(255) NOT NULL DEFAULT '', ip VARCHAR(45) NOT NULL,
 				created_at INT UNSIGNED NOT NULL, INDEX octane_cms_pending_registrations_mail (mail)`);
 		}
+	},
+	{
+		id: 58,
+		name: 'notifications',
+		// Notifications (notifications.ts) are things that already exist, seen from the player's side: nothing is written
+		// when something happens. Only what a player has read (one row per item, by its stable key) and the kinds they
+		// switched off are kept.
+		up: async (db) => {
+			await create(db, 'octane_cms_notification_reads', `user_id INT UNSIGNED NOT NULL, item_key VARCHAR(100) NOT NULL,
+				read_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (user_id, item_key)`);
+			await create(db, 'octane_cms_notification_settings', `user_id INT UNSIGNED NOT NULL PRIMARY KEY, muted VARCHAR(255) NOT NULL DEFAULT ''`);
+		}
 	}
 ];
 
