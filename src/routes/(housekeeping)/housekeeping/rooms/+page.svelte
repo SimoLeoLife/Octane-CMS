@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Empty from '#lib/housekeeping/Empty.svelte';
 	import Icon from '#lib/housekeeping/Icon.svelte';
+	import Pager from '#lib/housekeeping/Pager.svelte';
 	import PageHead from '#lib/housekeeping/PageHead.svelte';
 	import Panel from '#lib/housekeeping/Panel.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
@@ -9,13 +10,6 @@
 	let { data }: { data: PageData } = $props();
 	const t = useTranslator();
 	const DOOR: Record<string, string> = { open: 'Open', locked: 'Doorbell', password: 'Password', invisible: 'Invisible' };
-	const pageHref = (page: number) => {
-		const params = new URLSearchParams();
-		if (data.search.query) params.set('q', data.search.query);
-		if (data.search.occupied) params.set('occupied', '1');
-		params.set('page', String(page));
-		return `?${params}`;
-	};
 </script>
 
 <PageHead title={t()('Rooms')} subtitle={t()('Every room in the hotel. Changes go through the running emulator, so they also work with players inside.')} />
@@ -49,11 +43,5 @@
 			</table>
 		</div>
 	{/if}
-	{#if data.search.page > 1 || data.more}
-		<div class="hk-pager">
-			{#if data.search.page > 1}<a href={pageHref(data.search.page - 1)} class="hk-btn hk-btn-sm">&larr; {t()('Previous')}</a>{:else}<span></span>{/if}
-			<span>{t()('Page :n', { n: data.search.page })}</span>
-			{#if data.more}<a href={pageHref(data.search.page + 1)} class="hk-btn hk-btn-sm">{t()('Next')} &rarr;</a>{:else}<span></span>{/if}
-		</div>
-	{/if}
+	<Pager page={data.search.page} more={data.more} />
 </Panel>
