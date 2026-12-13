@@ -21,7 +21,6 @@ import { loadHiddenOnline } from '#lib/server/hiddenOnline.ts';
 import { startOnlineSampler } from '#lib/server/onlineHistory.ts';
 import { logError } from '#lib/server/errorLog.ts';
 
-
 /** Says at startup when an image folder is wrong, instead of every image quietly 404ing. */
 export const init: ServerInit = async () => {
 	for (const { variable, path, problem } of folderProblems()) {
