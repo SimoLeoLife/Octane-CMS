@@ -580,6 +580,24 @@ export interface ItemsTable {
 	item_id: number;
 }
 
+/** What a player has read of their notifications (notifications.ts), by the item's stable key. */
+export interface OctaneCmsNotificationReadsTable {
+	user_id: number;
+	item_key: string;
+	read_at: Generated<Date>;
+}
+
+/** The notification kinds a player switched off, comma separated. */
+export interface OctaneCmsNotificationSettingsTable {
+	user_id: number;
+	muted: Generated<string>;
+}
+
+/** Friend requests waiting for an answer (Polaris'). */
+export interface MessengerFriendrequestsTable {
+	id: Generated<number>;
+	user_to_id: number;
+	user_from_id: number;
 /** Players online, every five minutes (UTC), for the housekeeping's charts. */
 export interface OctaneCmsOnlineSamplesTable {
 	sampled_at: Date;
@@ -1002,6 +1020,9 @@ export interface Database {
 	website_rare_values: WebsiteRareValuesTable;
 	items: ItemsTable;
 	octane_cms_audit: OctaneCmsAuditTable;
+	octane_cms_notification_reads: OctaneCmsNotificationReadsTable;
+	octane_cms_notification_settings: OctaneCmsNotificationSettingsTable;
+	messenger_friendrequests: MessengerFriendrequestsTable;
 	octane_cms_online_samples: OctaneCmsOnlineSamplesTable;
 	website_help_center_categories: WebsiteHelpCenterCategoriesTable;
 	octane_cms_help_sections: OctaneCmsHelpSectionsTable;

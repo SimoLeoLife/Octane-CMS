@@ -985,6 +985,14 @@ export const MIGRATIONS: Migration[] = [
 	},
 	{
 		id: 58,
+		name: 'notifications',
+		// Notifications (notifications.ts) are things that already exist, seen from the player's side: nothing is written
+		// when something happens. Only what a player has read (one row per item, by its stable key) and the kinds they
+		// switched off are kept.
+		up: async (db) => {
+			await create(db, 'octane_cms_notification_reads', `user_id INT UNSIGNED NOT NULL, item_key VARCHAR(100) NOT NULL,
+				read_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (user_id, item_key)`);
+			await create(db, 'octane_cms_notification_settings', `user_id INT UNSIGNED NOT NULL PRIMARY KEY, muted VARCHAR(255) NOT NULL DEFAULT ''`);
 		name: 'online history and the system section',
 		// How many players were online, every five minutes (the emulator keeps no history): the housekeeping dashboard
 		// charts it. Every process samples; the row for a five minutes is shared, so two do not double it. Old rows go
