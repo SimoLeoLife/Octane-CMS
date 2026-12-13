@@ -1843,5 +1843,13 @@
     "Answer every question.": "Her soruyu cevapla.",
     "That answer does not fit this poll. Reload the page and try again.": "Bu cevap ankete uymuyor. Sayfayı yenileyip tekrar dene.",
     "That answer is too long.": "Cevap çok uzun.",
-    "Thanks for voting!": "Oy verdiğin için teşekkürler!"
+    "Thanks for voting!": "Oy verdiğin için teşekkürler!",
+    "More ways to top up": "Bakiye yüklemenin başka yolları",
+    "Pay by card": "Kartla öde",
+    "+ :bonus bonus": "+ :bonus bonus",
+    "You get :total on your balance": "Bakiyene :total eklenir",
+    "Another amount (1 to :max)": "Başka bir tutar (1 ile :max arası)",
+    "Card payments are handled by Stripe; the hotel never sees your card number.": "Kart ödemeleri Stripe tarafından işlenir; otel kart numaranı asla görmez.",
+    "Top-ups are not available right now.": "Bakiye yükleme şu anda kullanılamıyor.",
+    "This way of paying is not available right now.": "Bu ödeme yöntemi şu anda kullanılamıyor."
 }

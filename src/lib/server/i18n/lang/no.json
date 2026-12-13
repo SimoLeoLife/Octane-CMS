@@ -1843,5 +1843,13 @@
     "Answer every question.": "Svar på alle spørsmålene.",
     "That answer does not fit this poll. Reload the page and try again.": "Det svaret passer ikke til avstemningen. Last inn siden på nytt og prøv igjen.",
     "That answer is too long.": "Svaret er for langt.",
-    "Thanks for voting!": "Takk for at du stemte!"
+    "Thanks for voting!": "Takk for at du stemte!",
+    "More ways to top up": "Flere måter å fylle på",
+    "Pay by card": "Betal med kort",
+    "+ :bonus bonus": "+ :bonus i bonus",
+    "You get :total on your balance": "Du får :total på saldoen din",
+    "Another amount (1 to :max)": "Annet beløp (1 til :max)",
+    "Card payments are handled by Stripe; the hotel never sees your card number.": "Kortbetalinger håndteres av Stripe; hotellet ser aldri kortnummeret ditt.",
+    "Top-ups are not available right now.": "Påfylling er ikke tilgjengelig akkurat nå.",
+    "This way of paying is not available right now.": "Denne betalingsmåten er ikke tilgjengelig akkurat nå."
 }

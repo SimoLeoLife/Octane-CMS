@@ -1843,5 +1843,13 @@
     "Answer every question.": "Vastaa jokaiseen kysymykseen.",
     "That answer does not fit this poll. Reload the page and try again.": "Vastaus ei sovi tähän äänestykseen. Lataa sivu uudelleen ja yritä uudestaan.",
     "That answer is too long.": "Vastaus on liian pitkä.",
-    "Thanks for voting!": "Kiitos äänestäsi!"
+    "Thanks for voting!": "Kiitos äänestäsi!",
+    "More ways to top up": "Lisää tapoja ladata saldoa",
+    "Pay by card": "Maksa kortilla",
+    "+ :bonus bonus": "+ :bonus bonusta",
+    "You get :total on your balance": "Saat :total saldollesi",
+    "Another amount (1 to :max)": "Muu summa (1–:max)",
+    "Card payments are handled by Stripe; the hotel never sees your card number.": "Korttimaksut hoitaa Stripe; hotelli ei koskaan näe korttisi numeroa.",
+    "Top-ups are not available right now.": "Saldon lataus ei ole juuri nyt käytettävissä.",
+    "This way of paying is not available right now.": "Tämä maksutapa ei ole juuri nyt käytettävissä."
 }

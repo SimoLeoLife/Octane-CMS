@@ -2025,5 +2025,13 @@
     "Answer every question.": "Beantwoord elke vraag.",
     "That answer does not fit this poll. Reload the page and try again.": "Dat antwoord past niet bij deze poll. Laad de pagina opnieuw en probeer het nog eens.",
     "That answer is too long.": "Dat antwoord is te lang.",
-    "Thanks for voting!": "Bedankt voor je stem!"
+    "Thanks for voting!": "Bedankt voor je stem!",
+    "More ways to top up": "Meer manieren om op te waarderen",
+    "Pay by card": "Betalen met kaart",
+    "+ :bonus bonus": "+ :bonus bonus",
+    "You get :total on your balance": "Je krijgt :total op je saldo",
+    "Another amount (1 to :max)": "Ander bedrag (1 tot :max)",
+    "Card payments are handled by Stripe; the hotel never sees your card number.": "Kaartbetalingen worden door Stripe afgehandeld; het hotel ziet je kaartnummer nooit.",
+    "Top-ups are not available right now.": "Opwaarderen is nu niet beschikbaar.",
+    "This way of paying is not available right now.": "Deze betaalmethode is nu niet beschikbaar."
 }

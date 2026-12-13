@@ -1800,5 +1800,13 @@
     "All highscores": "All highscores",
     "Stars": "Stars",
     "Rounds won": "Rounds won",
-    "Notifications": "Notifications"
+    "Notifications": "Notifications",
+    "More ways to top up": "More ways to top up",
+    "Pay by card": "Pay by card",
+    "+ :bonus bonus": "+ :bonus bonus",
+    "You get :total on your balance": "You get :total on your balance",
+    "Another amount (1 to :max)": "Another amount (1 to :max)",
+    "Card payments are handled by Stripe; the hotel never sees your card number.": "Card payments are handled by Stripe; the hotel never sees your card number.",
+    "Top-ups are not available right now.": "Top-ups are not available right now.",
+    "This way of paying is not available right now.": "This way of paying is not available right now."
 }

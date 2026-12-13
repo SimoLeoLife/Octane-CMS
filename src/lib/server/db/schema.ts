@@ -600,6 +600,37 @@ export interface MessengerFriendrequestsTable {
 	user_from_id: number;
 }
 
+/** A top-up package: a price and a bonus on top, both cents of SHOP_CURRENCY. */
+export interface OctaneCmsTopupPackagesTable {
+	id: Generated<number>;
+	price: number;
+	bonus: Generated<number>;
+	position: Generated<number>;
+	active: Generated<number>;
+	created_at: Date | null;
+	updated_at: Date | null;
+}
+
+/** A Stripe Checkout top-up; reference is ours (client_reference_id), session_id and payment_intent are Stripe's. */
+export interface OctaneCmsStripePaymentsTable {
+	id: Generated<number>;
+	user_id: number;
+	reference: string;
+	session_id: string | null;
+	payment_intent: ColumnType<string | null, string | null | undefined, string | null>;
+	package_id: number | null;
+	/** Cents of `currency` paid. */
+	amount: number;
+	/** Cents of balance given on top. */
+	bonus: Generated<number>;
+	currency: string;
+	status: string;
+	description: ColumnType<string | null, string | null | undefined, string | null>;
+	credited_at: ColumnType<Date | null, Date | null | undefined, Date | null>;
+	created_at: Date | null;
+	updated_at: Date | null;
+}
+
 /** Players online, every five minutes (UTC), for the housekeeping's charts. */
 export interface OctaneCmsOnlineSamplesTable {
 	sampled_at: Date;
@@ -875,6 +906,9 @@ export interface WebsitePaypalTransactionsTable {
 	credited_at: ColumnType<Date | null, Date | null | undefined, Date | null>;
 	created_at: Date | null;
 	updated_at: Date | null;
+	/** Cents of balance given on top (a top-up package's bonus). */
+	bonus: Generated<number>;
+	package_id: ColumnType<number | null, number | null | undefined, number | null>;
 }
 
 export interface WebsiteUserTagsTable {
@@ -1058,6 +1092,8 @@ export interface Database {
 	octane_cms_notification_reads: OctaneCmsNotificationReadsTable;
 	octane_cms_notification_settings: OctaneCmsNotificationSettingsTable;
 	messenger_friendrequests: MessengerFriendrequestsTable;
+	octane_cms_topup_packages: OctaneCmsTopupPackagesTable;
+	octane_cms_stripe_payments: OctaneCmsStripePaymentsTable;
 	octane_cms_online_samples: OctaneCmsOnlineSamplesTable;
 	octane_cms_polls: OctaneCmsPollsTable;
 	octane_cms_poll_questions: OctaneCmsPollQuestionsTable;

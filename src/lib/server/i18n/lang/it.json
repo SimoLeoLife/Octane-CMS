@@ -1847,5 +1847,13 @@
     "Answer every question.": "Rispondi a ogni domanda.",
     "That answer does not fit this poll. Reload the page and try again.": "Questa risposta non corrisponde al sondaggio. Ricarica la pagina e riprova.",
     "That answer is too long.": "La risposta è troppo lunga.",
-    "Thanks for voting!": "Grazie per aver votato!"
+    "Thanks for voting!": "Grazie per aver votato!",
+    "More ways to top up": "Altri modi per ricaricare",
+    "Pay by card": "Paga con carta",
+    "+ :bonus bonus": "+ :bonus di bonus",
+    "You get :total on your balance": "Ricevi :total sul tuo saldo",
+    "Another amount (1 to :max)": "Altro importo (da 1 a :max)",
+    "Card payments are handled by Stripe; the hotel never sees your card number.": "I pagamenti con carta sono gestiti da Stripe; l'hotel non vede mai il numero della tua carta.",
+    "Top-ups are not available right now.": "Le ricariche non sono disponibili al momento.",
+    "This way of paying is not available right now.": "Questo metodo di pagamento non è disponibile al momento."
 }

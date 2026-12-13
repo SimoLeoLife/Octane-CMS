@@ -1027,6 +1027,25 @@ export const MIGRATIONS: Migration[] = [
 			await sql`INSERT IGNORE INTO website_permissions (permission, min_rank, description, created_at, updated_at)
 				VALUES ('housekeeping_polls', '6', 'Lowest rank that writes, opens and closes polls and reads their answers', NOW(), NOW())`.execute(db);
 		}
+	},
+	{
+		id: 61,
+		name: 'stripe and top-up packages',
+		// Stripe top-ups (stripe.ts) next to PayPal's, and top-up packages (topup.ts): fixed prices with a bonus on top, paid
+		// with either. A payment copies its package's price and bonus, so a package can change without changing payments.
+		up: async (db) => {
+			await create(db, 'octane_cms_topup_packages', `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, price INT UNSIGNED NOT NULL, bonus INT UNSIGNED NOT NULL DEFAULT 0,
+				position INT UNSIGNED NOT NULL DEFAULT 0, active TINYINT(1) NOT NULL DEFAULT 1, ${stamps}`);
+			await create(db, 'octane_cms_stripe_payments', `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, user_id INT UNSIGNED NOT NULL, reference CHAR(36) NOT NULL,
+				session_id VARCHAR(255) NULL, payment_intent VARCHAR(255) NULL, package_id INT UNSIGNED NULL, amount INT UNSIGNED NOT NULL,
+				bonus INT UNSIGNED NOT NULL DEFAULT 0, currency CHAR(3) NOT NULL, status VARCHAR(16) NOT NULL, description VARCHAR(500) NULL,
+				credited_at DATETIME NULL, ${stamps}, UNIQUE KEY octane_cms_stripe_payments_reference (reference),
+				UNIQUE KEY octane_cms_stripe_payments_session (session_id), UNIQUE KEY octane_cms_stripe_payments_intent (payment_intent),
+				KEY octane_cms_stripe_payments_user (user_id), KEY octane_cms_stripe_payments_status (status)`);
+			// A PayPal top-up from a package carries the package's bonus too.
+			await addColumn(db, 'website_paypal_transactions', 'bonus', 'INT UNSIGNED NOT NULL DEFAULT 0');
+			await addColumn(db, 'website_paypal_transactions', 'package_id', 'INT UNSIGNED NULL');
+		}
 	}
 ];
 
