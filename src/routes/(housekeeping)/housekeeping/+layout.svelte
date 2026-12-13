@@ -100,6 +100,7 @@
 			items: [
 				{ section: 'settings', label: 'Website settings', icon: 'settings' },
 				{ section: 'themes', label: 'Theme settings', icon: 'image' },
+				{ section: 'permissions', label: 'Permissions', icon: 'security' },
 				{ section: 'security', label: 'Word filter & beta codes', icon: 'security' },
 				{ section: 'audit', label: 'Housekeeping log', icon: 'audit' },
 				{ section: 'system', label: 'Status & errors', icon: 'server' }
