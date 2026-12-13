@@ -23,6 +23,8 @@ export const SECTIONS = {
 	logo: 'generate_logo',
 	tickets: 'manage_website_tickets',
 	chatlogs: 'housekeeping_chatlogs',
+	// A report is judged on the chat around it: who may not read chat logs may not read reports either.
+	reports: 'housekeeping_chatlogs',
 	commands: 'housekeeping_commandlogs',
 	photos: 'housekeeping_photos',
 	ranks: 'housekeeping_ranks',
@@ -32,6 +34,7 @@ export const SECTIONS = {
 	ads: 'housekeeping_ads',
 	audit: 'housekeeping_audit',
 	polls: 'housekeeping_polls'
+	system: 'housekeeping_system'
 } as const;
 
 export type Section = keyof typeof SECTIONS;

@@ -69,6 +69,7 @@
 		{
 			label: 'Moderation',
 			items: [
+				{ section: 'reports', label: 'Reports', icon: 'alert' },
 				{ section: 'bans', label: 'Bans', icon: 'bans' },
 				{ section: 'chatlogs', label: 'Chat logs', icon: 'chat' },
 				{ section: 'commands', label: 'Command log', icon: 'terminal' },
@@ -100,7 +101,8 @@
 				{ section: 'settings', label: 'Website settings', icon: 'settings' },
 				{ section: 'themes', label: 'Theme settings', icon: 'image' },
 				{ section: 'security', label: 'Word filter & beta codes', icon: 'security' },
-				{ section: 'audit', label: 'Housekeeping log', icon: 'audit' }
+				{ section: 'audit', label: 'Housekeeping log', icon: 'audit' },
+				{ section: 'system', label: 'Status & errors', icon: 'server' }
 			]
 		}
 	];
