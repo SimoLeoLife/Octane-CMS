@@ -1027,6 +1027,16 @@ export const MIGRATIONS: Migration[] = [
 			await sql`INSERT IGNORE INTO website_permissions (permission, min_rank, description, created_at, updated_at)
 				VALUES ('housekeeping_polls', '6', 'Lowest rank that writes, opens and closes polls and reads their answers', NOW(), NOW())`.execute(db);
 		}
+	},
+	{
+		id: 61,
+		name: 'mail verification links',
+		// A player checks their mail address from their account settings (auth/mailVerification.ts): one link per player,
+		// only its hash stored, for the address it was sent to.
+		up: async (db) => {
+			await create(db, 'octane_cms_mail_verifications', `user_id INT NOT NULL PRIMARY KEY, mail VARCHAR(255) NOT NULL, token CHAR(64) NOT NULL,
+				created_at INT UNSIGNED NOT NULL, UNIQUE KEY octane_cms_mail_verifications_token (token)`);
+		}
 	}
 ];
 

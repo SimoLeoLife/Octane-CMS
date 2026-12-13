@@ -250,3 +250,7 @@ import type { actions as pollActions, load as pollLoad } from '../routes/(site)/
 export type PollsData = LayoutData & Loaded<typeof pollsLoad>;
 export type PollData = LayoutData & Loaded<typeof pollLoad>;
 export type PollForm = ActionResult<typeof pollActions.default> | null;
+
+import type { load as verifyMailLoad } from '../routes/(site)/verify-mail/[token]/+page.server';
+
+export type VerifyMailData = LayoutData & Loaded<typeof verifyMailLoad>;

@@ -601,6 +601,14 @@ export interface MessengerFriendrequestsTable {
 }
 
 /** Players online, every five minutes (UTC), for the housekeeping's charts. */
+/** A mail verification link per player (only its hash); see auth/mailVerification.ts. */
+export interface OctaneCmsMailVerificationsTable {
+	user_id: number;
+	mail: string;
+	token: string;
+	created_at: number;
+}
+
 export interface OctaneCmsOnlineSamplesTable {
 	sampled_at: Date;
 	online: number;
@@ -1059,6 +1067,7 @@ export interface Database {
 	octane_cms_notification_settings: OctaneCmsNotificationSettingsTable;
 	messenger_friendrequests: MessengerFriendrequestsTable;
 	octane_cms_online_samples: OctaneCmsOnlineSamplesTable;
+	octane_cms_mail_verifications: OctaneCmsMailVerificationsTable;
 	octane_cms_polls: OctaneCmsPollsTable;
 	octane_cms_poll_questions: OctaneCmsPollQuestionsTable;
 	octane_cms_poll_votes: OctaneCmsPollVotesTable;
