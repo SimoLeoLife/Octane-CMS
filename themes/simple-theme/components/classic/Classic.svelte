@@ -52,6 +52,7 @@
 				...(data.user ? [{ href: '/community', label: 'Community' }] : []),
 				...(eventsOn(data.themeSettings) ? [{ href: '/community/events', label: 'Events' }] : []),
 				{ href: '/community/photos', label: 'Photos' },
+				{ href: '/community/polls', label: 'Polls' },
 				{ href: '/community/rooms', label: 'Rooms' },
 				{ href: '/community/staff', label: 'Staff', also: ['/community/staff-applications', '/community/vacancies'] },
 				{ href: '/community/teams', label: 'Teams', also: ['/community/team-applications'] },
