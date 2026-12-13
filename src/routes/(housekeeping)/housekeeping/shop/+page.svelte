@@ -7,4 +7,4 @@
 	const t = useTranslator();
 </script>
 
-<SectionIndex title={t()('Shop')} subtitle={t()('Categories, items, packages, vouchers and PayPal top-ups.')} icon="shop" resources={data.resources} extra={[{ href: '/housekeeping/shop/paypal', title: 'PayPal top-ups' }]} />
+<SectionIndex title={t()('Shop')} subtitle={t()('Categories, items, packages, vouchers, PayPal top-ups and the exchange.')} icon="shop" resources={data.resources} extra={[{ href: '/housekeeping/shop/paypal', title: 'PayPal top-ups' }, { href: '/housekeeping/shop/exchange', title: 'Exchange' }]} />

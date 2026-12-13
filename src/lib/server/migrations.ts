@@ -1027,6 +1027,24 @@ export const MIGRATIONS: Migration[] = [
 			await sql`INSERT IGNORE INTO website_permissions (permission, min_rank, description, created_at, updated_at)
 				VALUES ('housekeeping_polls', '6', 'Lowest rank that writes, opens and closes polls and reads their answers', NOW(), NOW())`.execute(db);
 		}
+	},
+	{
+		id: 61,
+		name: 'points and diamonds exchange',
+		// The exchange (exchange.ts, exchangeMarket.ts): one pool of points and diamonds whose ratio is the rate, every trade,
+		// and the rate each hour for the charts. It starts closed; staff open it in Housekeeping → Shop → Exchange.
+		up: async (db) => {
+			await create(db, 'octane_cms_exchange', `id TINYINT UNSIGNED PRIMARY KEY, enabled TINYINT(1) NOT NULL DEFAULT 0, reserve_points DOUBLE NOT NULL,
+				reserve_diamonds DOUBLE NOT NULL, fee_bps SMALLINT UNSIGNED NOT NULL, target_rate DOUBLE NOT NULL, floor_rate DOUBLE NOT NULL,
+				ceiling_rate DOUBLE NOT NULL, drift_bps SMALLINT UNSIGNED NOT NULL, daily_limit INT UNSIGNED NOT NULL, drifted_at DATETIME(3) NOT NULL`);
+			await create(db, 'octane_cms_exchange_trades', `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, user_id INT UNSIGNED NOT NULL, side ENUM('buy', 'sell') NOT NULL,
+				amount_in INT UNSIGNED NOT NULL, amount_out INT UNSIGNED NOT NULL, fee INT UNSIGNED NOT NULL, rate_after DOUBLE NOT NULL,
+				created_at DATETIME(3) NOT NULL, KEY octane_cms_exchange_trades_user (user_id, created_at), KEY octane_cms_exchange_trades_time (created_at)`);
+			await create(db, 'octane_cms_exchange_rates', 'hour DATETIME NOT NULL PRIMARY KEY, rate DOUBLE NOT NULL');
+			// 100 points a diamond, 1% fee, between 50 and 200, a tenth of the way back each day, 1 000 diamonds a player a day.
+			await sql`INSERT IGNORE INTO octane_cms_exchange (id, enabled, reserve_points, reserve_diamonds, fee_bps, target_rate, floor_rate, ceiling_rate, drift_bps, daily_limit, drifted_at)
+				VALUES (1, 0, 1000000, 10000, 100, 100, 50, 200, 1000, 1000, UTC_TIMESTAMP(3))`.execute(db);
+		}
 	}
 ];
 
