@@ -10,6 +10,7 @@
 		{ href: '/community/photos', label: 'Photos' },
 		{ href: '/community/polls', label: 'Polls' },
 		{ href: '/community/rooms', label: 'Rooms' },
+		{ href: '/community/groups', label: 'Groups' },
 		{ href: '/community/fansites', label: 'Fansites' },
 		{ href: '/community/articles', label: 'News' }
 	] as const;

@@ -88,6 +88,7 @@
 		{
 			label: 'Hotel',
 			items: [
+				{ section: 'groups', label: 'Groups', icon: 'users' },
 				{ section: 'ranks', label: 'Ranks', icon: 'ranks' },
 				{ section: 'achievements', label: 'Achievements', icon: 'trophy' },
 				{ section: 'wordfilter', label: 'Hotel chat filter', icon: 'filter' },
