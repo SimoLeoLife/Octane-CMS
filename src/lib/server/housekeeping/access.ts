@@ -16,6 +16,7 @@ export const SECTIONS = {
 	applications: 'housekeeping_applications',
 	security: 'housekeeping_security',
 	payments: 'housekeeping_payments',
+	economy: 'housekeeping_economy',
 	shop: 'housekeeping_shop',
 	homes: 'housekeeping_homes',
 	battlepass: 'housekeeping_battlepass',

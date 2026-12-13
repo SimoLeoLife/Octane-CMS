@@ -1027,6 +1027,18 @@ export const MIGRATIONS: Migration[] = [
 			await sql`INSERT IGNORE INTO website_permissions (permission, min_rank, description, created_at, updated_at)
 				VALUES ('housekeeping_polls', '6', 'Lowest rank that writes, opens and closes polls and reads their answers', NOW(), NOW())`.execute(db);
 		}
+	},
+	{
+		id: 61,
+		name: 'economy overview',
+		// Housekeeping → Economy (housekeeping/economy.ts): each currency's supply at the start of every UTC day, written by
+		// the online sampler, since the emulator keeps no history. Type -1 is credits (on users).
+		up: async (db) => {
+			await create(db, 'octane_cms_economy_days', `day DATE NOT NULL, type SMALLINT NOT NULL, holders INT UNSIGNED NOT NULL DEFAULT 0,
+				total BIGINT NOT NULL DEFAULT 0, staff BIGINT NOT NULL DEFAULT 0, PRIMARY KEY (day, type)`);
+			await sql`INSERT IGNORE INTO website_permissions (permission, min_rank, description, created_at, updated_at)
+				VALUES ('housekeeping_economy', '6', 'Lowest rank that reads how much of each currency exists and who holds it', NOW(), NOW())`.execute(db);
+		}
 	}
 ];
 
