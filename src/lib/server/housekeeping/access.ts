@@ -36,6 +36,7 @@ export const SECTIONS = {
 	ads: 'housekeeping_ads',
 	audit: 'housekeeping_audit',
 	polls: 'housekeeping_polls',
+	navigator: 'housekeeping_navigator',
 	rooms: 'housekeeping_rooms',
 	system: 'housekeeping_system'
 } as const;

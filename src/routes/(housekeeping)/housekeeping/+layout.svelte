@@ -89,6 +89,7 @@
 		{
 			label: 'Hotel',
 			items: [
+				{ section: 'navigator', label: 'Navigator', icon: 'compass' },
 				{ section: 'rooms', label: 'Rooms', icon: 'door' },
 				{ section: 'ranks', label: 'Ranks', icon: 'ranks' },
 				{ section: 'achievements', label: 'Achievements', icon: 'trophy' },

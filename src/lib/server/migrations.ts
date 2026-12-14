@@ -1030,6 +1030,11 @@ export const MIGRATIONS: Migration[] = [
 	},
 	{
 		id: 61,
+		name: 'navigator in the housekeeping',
+		// Housekeeping → Navigator (housekeeping/navigator.ts): room categories and featured room lists.
+		up: async (db) => {
+			await sql`INSERT IGNORE INTO website_permissions (permission, min_rank, description, created_at, updated_at)
+				VALUES ('housekeeping_navigator', '6', 'Lowest rank that edits the navigator categories and featured rooms', NOW(), NOW())`.execute(db);
 		name: 'rooms in the housekeeping',
 		// Housekeeping → Rooms (housekeeping/rooms.ts): search every room and change one through the running emulator.
 		up: async (db) => {
