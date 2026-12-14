@@ -50,6 +50,7 @@
 	const communityLinks = $derived([
 		{ href: '/community', title: t('Community overview'), text: t('Everything in one place'), icon: '⌂' },
 		{ href: '/community/rooms', title: t('Explore rooms'), text: t('The public hotel navigator'), icon: '▦' },
+		{ href: '/community/groups', title: t('Groups'), text: t('Players who team up'), icon: '◈' },
 		{ href: '/community/photos', title: t('Photos'), text: t('Moments from the hotel'), icon: '▧' },
 		{ href: '/community/polls', title: t('Polls'), text: t('Share your opinion'), icon: '☑' },
 		{ href: '/community/groups', title: t('Groups'), text: t('Find a group to join'), icon: '❖' },
@@ -68,6 +69,7 @@
 		...(look.changelog === '1' ? [{ href: '/changelog', title: t('Changelog'), text: t("What's new on the website"), icon: '↻' }] : [])
 	]);
 	const communityActive = $derived(['/community', '/community/rooms', '/community/photos', '/community/polls', '/community/staff', '/community/teams', '/community/vacancies', '/community/staff-applications', '/community/team-applications', '/community/fansites', '/community/events', '/community/groups'].some((prefix) => prefix === '/community' ? path === prefix : is(prefix)));
+	const communityActive = $derived(['/community', '/community/rooms', '/community/groups', '/community/photos', '/community/polls', '/community/staff', '/community/teams', '/community/vacancies', '/community/staff-applications', '/community/team-applications', '/community/fansites', '/community/events'].some((prefix) => prefix === '/community' ? path === prefix : is(prefix)));
 	const extrasActive = $derived(['/values', '/collectibles', '/draw-badge', '/community/tags', '/changelog'].some(is));
 	const helpHref = $derived(data.user ? '/help-center' : '/help-center/rules');
 

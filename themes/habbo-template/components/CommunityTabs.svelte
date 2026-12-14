@@ -27,6 +27,6 @@
 
 <nav class="hb-tabs hb-condensed col-span-12" aria-label={t()('Community')}>
 	{#each tabs as tab (tab.href)}
-		<a href={tab.href} aria-current={page.url.pathname === tab.href ? 'page' : undefined}>{t()(tab.label)}</a>
+		<a href={tab.href} aria-current={page.url.pathname === tab.href || (tab.href === '/community/groups' && page.url.pathname.startsWith('/community/groups/')) ? 'page' : undefined}>{t()(tab.label)}</a>
 	{/each}
 </nav>

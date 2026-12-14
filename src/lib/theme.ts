@@ -258,3 +258,11 @@ export type HotelGroupsData = LayoutData & Loaded<typeof hotelGroupsLoad>;
 export type HotelGroupData = LayoutData & Loaded<typeof hotelGroupLoad>;
 export type HotelGroupThreadData = LayoutData & Loaded<typeof hotelGroupThreadLoad>;
 export type PollForm = ActionResult<typeof pollActions.default> | null;
+
+import type { load as groupsLoad } from '../routes/(site)/community/groups/+page.server';
+import type { load as groupLoad } from '../routes/(site)/community/groups/[id]/+page.server';
+import type { load as groupThreadLoad } from '../routes/(site)/community/groups/[id]/thread/[thread]/+page.server';
+
+export type GroupsData = LayoutData & Loaded<typeof groupsLoad>;
+export type GroupData = LayoutData & Loaded<typeof groupLoad>;
+export type GroupThreadData = LayoutData & Loaded<typeof groupThreadLoad>;
