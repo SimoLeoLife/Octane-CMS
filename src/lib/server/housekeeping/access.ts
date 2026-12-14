@@ -10,13 +10,16 @@ export const SECTIONS = {
 	settings: 'housekeeping_settings',
 	themes: 'housekeeping_settings',
 	permissions: 'housekeeping_settings',
+	languages: 'housekeeping_settings',
 	articles: 'housekeeping_articles',
 	users: 'housekeeping_users',
+	addresses: 'housekeeping_users',
 	bans: 'housekeeping_bans',
 	community: 'housekeeping_community',
 	applications: 'housekeeping_applications',
 	security: 'housekeeping_security',
 	payments: 'housekeeping_payments',
+	economy: 'housekeeping_economy',
 	shop: 'housekeeping_shop',
 	homes: 'housekeeping_homes',
 	battlepass: 'housekeeping_battlepass',
@@ -35,6 +38,10 @@ export const SECTIONS = {
 	ads: 'housekeeping_ads',
 	audit: 'housekeeping_audit',
 	polls: 'housekeeping_polls',
+	groups: 'housekeeping_groups',
+	prizes: 'housekeeping_event_prizes',
+	navigator: 'housekeeping_navigator',
+	rooms: 'housekeeping_rooms',
 	system: 'housekeeping_system'
 } as const;
 
