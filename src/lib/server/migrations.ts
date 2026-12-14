@@ -1030,6 +1030,11 @@ export const MIGRATIONS: Migration[] = [
 	},
 	{
 		id: 61,
+		name: 'groups in the housekeeping',
+		// Housekeeping → Groups (groups.ts): every group, its members and its whole forum, hidden posts included.
+		up: async (db) => {
+			await sql`INSERT IGNORE INTO website_permissions (permission, min_rank, description, created_at, updated_at)
+				VALUES ('housekeeping_groups', '5', 'Lowest rank that reads every group, its members and its forum (hidden posts too)', NOW(), NOW())`.execute(db);
 		name: 'event prizes',
 		// Housekeeping → Event prizes (housekeeping/eventPrizes.ts): what each finishing position wins, and the winners with
 		// what reached them. A winner row is written before anything is handed over (one per position and one per player),

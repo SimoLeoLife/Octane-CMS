@@ -90,6 +90,7 @@
 		{
 			label: 'Hotel',
 			items: [
+				{ section: 'groups', label: 'Groups', icon: 'users' },
 				{ section: 'navigator', label: 'Navigator', icon: 'compass' },
 				{ section: 'rooms', label: 'Rooms', icon: 'door' },
 				{ section: 'ranks', label: 'Ranks', icon: 'ranks' },
