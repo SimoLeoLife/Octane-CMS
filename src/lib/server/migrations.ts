@@ -1043,6 +1043,16 @@ export const MIGRATIONS: Migration[] = [
 				UNIQUE KEY octane_cms_event_winners_user (event_id, user_id), INDEX octane_cms_event_winners_player (user_id)`);
 			await sql`INSERT IGNORE INTO website_permissions (permission, min_rank, description, created_at, updated_at)
 				VALUES ('housekeeping_event_prizes', '6', 'Lowest rank that sets event prizes and hands them to winners', NOW(), NOW())`.execute(db);
+		name: 'navigator in the housekeeping',
+		// Housekeeping → Navigator (housekeeping/navigator.ts): room categories and featured room lists.
+		up: async (db) => {
+			await sql`INSERT IGNORE INTO website_permissions (permission, min_rank, description, created_at, updated_at)
+				VALUES ('housekeeping_navigator', '6', 'Lowest rank that edits the navigator categories and featured rooms', NOW(), NOW())`.execute(db);
+		name: 'rooms in the housekeeping',
+		// Housekeeping → Rooms (housekeeping/rooms.ts): search every room and change one through the running emulator.
+		up: async (db) => {
+			await sql`INSERT IGNORE INTO website_permissions (permission, min_rank, description, created_at, updated_at)
+				VALUES ('housekeeping_rooms', '5', 'Lowest rank that changes, empties and deletes rooms', NOW(), NOW())`.execute(db);
 		}
 	}
 ];
