@@ -63,8 +63,8 @@
 			label: 'Players',
 			items: [
 				{ section: 'users', label: 'Players', icon: 'users' },
-				{ section: 'online', label: 'Online now', icon: 'online' },
 				{ section: 'addresses', label: 'Multi-accounts', icon: 'search' },
+				{ section: 'online', label: 'Online now', icon: 'online' },
 				{ section: 'applications', label: 'Applications', icon: 'applications' },
 				{ section: 'tickets', label: 'Help tickets', icon: 'inbox' }
 			]
@@ -92,9 +92,9 @@
 		{
 			label: 'Hotel',
 			items: [
-				{ section: 'groups', label: 'Groups', icon: 'users' },
-				{ section: 'navigator', label: 'Navigator', icon: 'compass' },
 				{ section: 'rooms', label: 'Rooms', icon: 'door' },
+				{ section: 'navigator', label: 'Navigator', icon: 'compass' },
+				{ section: 'groups', label: 'Groups', icon: 'users' },
 				{ section: 'ranks', label: 'Ranks', icon: 'ranks' },
 				{ section: 'achievements', label: 'Achievements', icon: 'trophy' },
 				{ section: 'wordfilter', label: 'Hotel chat filter', icon: 'filter' },
@@ -107,8 +107,8 @@
 			items: [
 				{ section: 'settings', label: 'Website settings', icon: 'settings' },
 				{ section: 'themes', label: 'Theme settings', icon: 'image' },
-				{ section: 'permissions', label: 'Permissions', icon: 'security' },
 				{ section: 'languages', label: 'Languages', icon: 'settings' },
+				{ section: 'permissions', label: 'Permissions', icon: 'security' },
 				{ section: 'security', label: 'Word filter & beta codes', icon: 'security' },
 				{ section: 'audit', label: 'Housekeeping log', icon: 'audit' },
 				{ section: 'system', label: 'Status & errors', icon: 'server' }

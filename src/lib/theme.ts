@@ -234,10 +234,16 @@ export type FansitesData = LayoutData & Loaded<typeof fansitesLoad>;
 
 import type { actions as prepaidActions, load as prepaidLoad } from '../routes/(site)/shop/prepaid/+page.server';
 import type { load as shopHistoryLoad } from '../routes/(site)/shop/history/+page.server';
+import type { load as shopTopupLoad } from '../routes/(site)/shop/topup/+page.server';
+import type { actions as exchangeActions, load as shopExchangeLoad } from '../routes/(site)/shop/exchange/+page.server';
 
 export type ShopPrepaidData = LayoutData & Loaded<typeof prepaidLoad>;
 export type ShopPrepaidForm = ActionResult<typeof prepaidActions.voucher> | null;
 export type ShopHistoryData = LayoutData & Loaded<typeof shopHistoryLoad>;
+export type ShopTopupData = LayoutData & Loaded<typeof shopTopupLoad>;
+/** Shop → Exchange: points for diamonds and back. */
+export type ShopExchangeData = LayoutData & Loaded<typeof shopExchangeLoad>;
+export type ShopExchangeForm = ActionResult<typeof exchangeActions.trade> | null;
 
 import type { load as collectiblesLoad } from '../routes/(site)/collectibles/[[slug]]/+page.server';
 
@@ -262,10 +268,3 @@ export type PollForm = ActionResult<typeof pollActions.default> | null;
 import type { load as verifyMailLoad } from '../routes/(site)/verify-mail/[token]/+page.server';
 
 export type VerifyMailData = LayoutData & Loaded<typeof verifyMailLoad>;
-import type { load as groupsLoad } from '../routes/(site)/community/groups/+page.server';
-import type { load as groupLoad } from '../routes/(site)/community/groups/[id]/+page.server';
-import type { load as groupThreadLoad } from '../routes/(site)/community/groups/[id]/thread/[thread]/+page.server';
-
-export type GroupsData = LayoutData & Loaded<typeof groupsLoad>;
-export type GroupData = LayoutData & Loaded<typeof groupLoad>;
-export type GroupThreadData = LayoutData & Loaded<typeof groupThreadLoad>;
