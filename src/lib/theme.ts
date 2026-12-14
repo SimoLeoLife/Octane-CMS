@@ -259,6 +259,9 @@ export type HotelGroupData = LayoutData & Loaded<typeof hotelGroupLoad>;
 export type HotelGroupThreadData = LayoutData & Loaded<typeof hotelGroupThreadLoad>;
 export type PollForm = ActionResult<typeof pollActions.default> | null;
 
+import type { load as verifyMailLoad } from '../routes/(site)/verify-mail/[token]/+page.server';
+
+export type VerifyMailData = LayoutData & Loaded<typeof verifyMailLoad>;
 import type { load as groupsLoad } from '../routes/(site)/community/groups/+page.server';
 import type { load as groupLoad } from '../routes/(site)/community/groups/[id]/+page.server';
 import type { load as groupThreadLoad } from '../routes/(site)/community/groups/[id]/thread/[thread]/+page.server';

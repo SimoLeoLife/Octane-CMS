@@ -652,6 +652,12 @@ export interface NavigatorPublicsTable {
 }
 
 /** Players online, every five minutes (UTC), for the housekeeping's charts. */
+/** A mail verification link per player (only its hash); see auth/mailVerification.ts. */
+export interface OctaneCmsMailVerificationsTable {
+	user_id: number;
+	mail: string;
+	token: string;
+	created_at: number;
 /** Each currency's supply at the start of a UTC day (type -1 is credits); see housekeeping/economy.ts. */
 export interface OctaneCmsEconomyDaysTable {
 	day: Date;
@@ -1124,6 +1130,7 @@ export interface Database {
 	navigator_publiccats: NavigatorPubliccatsTable;
 	navigator_publics: NavigatorPublicsTable;
 	octane_cms_online_samples: OctaneCmsOnlineSamplesTable;
+	octane_cms_mail_verifications: OctaneCmsMailVerificationsTable;
 	octane_cms_economy_days: OctaneCmsEconomyDaysTable;
 	octane_cms_polls: OctaneCmsPollsTable;
 	octane_cms_poll_questions: OctaneCmsPollQuestionsTable;

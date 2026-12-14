@@ -1030,6 +1030,12 @@ export const MIGRATIONS: Migration[] = [
 	},
 	{
 		id: 61,
+		name: 'mail verification links',
+		// A player checks their mail address from their account settings (auth/mailVerification.ts): one link per player,
+		// only its hash stored, for the address it was sent to.
+		up: async (db) => {
+			await create(db, 'octane_cms_mail_verifications', `user_id INT NOT NULL PRIMARY KEY, mail VARCHAR(255) NOT NULL, token CHAR(64) NOT NULL,
+				created_at INT UNSIGNED NOT NULL, UNIQUE KEY octane_cms_mail_verifications_token (token)`);
 		name: 'economy overview',
 		// Housekeeping → Economy (housekeeping/economy.ts): each currency's supply at the start of every UTC day, written by
 		// the online sampler, since the emulator keeps no history. Type -1 is credits (on users).
