@@ -9,8 +9,10 @@ export const SECTIONS = {
 	dashboard: null,
 	settings: 'housekeeping_settings',
 	themes: 'housekeeping_settings',
+	languages: 'housekeeping_settings',
 	articles: 'housekeeping_articles',
 	users: 'housekeeping_users',
+	addresses: 'housekeeping_users',
 	bans: 'housekeeping_bans',
 	community: 'housekeeping_community',
 	applications: 'housekeeping_applications',
@@ -35,6 +37,7 @@ export const SECTIONS = {
 	audit: 'housekeeping_audit',
 	polls: 'housekeeping_polls',
 	navigator: 'housekeeping_navigator',
+	rooms: 'housekeeping_rooms',
 	system: 'housekeeping_system'
 } as const;
 
