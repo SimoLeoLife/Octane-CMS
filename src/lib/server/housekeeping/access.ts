@@ -9,6 +9,7 @@ export const SECTIONS = {
 	dashboard: null,
 	settings: 'housekeeping_settings',
 	themes: 'housekeeping_settings',
+	permissions: 'housekeeping_settings',
 	languages: 'housekeeping_settings',
 	articles: 'housekeeping_articles',
 	users: 'housekeeping_users',
