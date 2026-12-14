@@ -600,6 +600,26 @@ export interface MessengerFriendrequestsTable {
 	user_from_id: number;
 }
 
+/** One part of what a finishing position of an event wins: an amount of a currency (-1 credits) or a badge. */
+export interface OctaneCmsEventPrizesTable {
+	id: Generated<number>;
+	event_id: number;
+	position: number;
+	currency_type: number | null;
+	amount: Generated<number>;
+	badge_code: string | null;
+}
+
+/** A winner of an event: the prize as it was then (JSON) and the parts the emulator did not hand over (JSON). */
+export interface OctaneCmsEventWinnersTable {
+	id: Generated<number>;
+	event_id: number;
+	position: number;
+	user_id: number;
+	prize: string;
+	missed: Generated<string>;
+	awarded_by: number;
+	created_at: Generated<Date>;
 /** The emulator's room categories; caption_save is the key the client keeps each player's list mode under. */
 export interface NavigatorFlatcatsTable {
 	id: Generated<number>;
@@ -1089,6 +1109,8 @@ export interface Database {
 	octane_cms_notification_reads: OctaneCmsNotificationReadsTable;
 	octane_cms_notification_settings: OctaneCmsNotificationSettingsTable;
 	messenger_friendrequests: MessengerFriendrequestsTable;
+	octane_cms_event_prizes: OctaneCmsEventPrizesTable;
+	octane_cms_event_winners: OctaneCmsEventWinnersTable;
 	navigator_flatcats: NavigatorFlatcatsTable;
 	navigator_publiccats: NavigatorPubliccatsTable;
 	navigator_publics: NavigatorPublicsTable;
