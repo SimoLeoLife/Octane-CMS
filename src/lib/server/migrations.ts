@@ -1130,6 +1130,15 @@ export const MIGRATIONS: Migration[] = [
 			await sql`INSERT IGNORE INTO octane_cms_exchange (id, enabled, reserve_points, reserve_diamonds, fee_bps, target_rate, floor_rate, ceiling_rate, drift_bps, daily_limit, drifted_at)
 				VALUES (1, 0, 1000000, 10000, 100, 100, 50, 200, 1000, 1000, UTC_TIMESTAMP(3))`.execute(db);
 		}
+	},
+	{
+		id: 69,
+		name: 'staff ticket replies',
+		// Whether a reply's writer managed tickets when they wrote it (tickets.ts isStaffReply): a staff member's reply on
+		// a ticket of their own is marked as staff. NULL for older replies, which keep the old rule.
+		up: async (db) => {
+			await addColumn(db, 'website_help_center_ticket_replies', 'staff', 'TINYINT(1) NULL');
+		}
 	}
 ];
 
