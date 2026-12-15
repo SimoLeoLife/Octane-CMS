@@ -612,6 +612,58 @@
 	font-size: clamp(14px, 1.05vw, 18px);
 }
 
+/*
+ * Below a wide screen a full menu drops its icons (as on a tablet) and keeps its small words, so it stays on one
+ * line; where even that does not fit, it opens from the Menu button as on a phone, never in two rows.
+ */
+@media (max-width: 1365px) {
+	.hb-nav-many svg {
+		display: none;
+	}
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+	.hb-nav.hb-nav-many a {
+		min-height: 56px;
+		font-size: 14px;
+	}
+}
+
+@media (min-width: 768px) and (max-width: 999px) {
+	.hb-nav.hb-nav-many .hb-nav-toggle {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		width: 100%;
+		min-height: 52px;
+		font-size: 18px;
+		text-transform: uppercase;
+		color: var(--hb-nav-text);
+	}
+
+	.hb-nav.hb-nav-many ul {
+		display: none;
+		flex-direction: column;
+		flex-wrap: nowrap;
+		padding-bottom: 8px;
+	}
+
+	.hb-nav.hb-nav-many[data-open='true'] ul {
+		display: flex;
+	}
+
+	.hb-nav.hb-nav-many a {
+		min-height: 46px;
+		border-bottom: none;
+		border-left: 4px solid transparent;
+		font-size: 17px;
+	}
+
+	.hb-nav.hb-nav-many a[aria-current='page'] {
+		border-left-color: #1e8ad6;
+	}
+}
+
 .hb-nav a:hover,
 .hb-nav a[aria-current='page'] {
 	color: #0b4f80;
