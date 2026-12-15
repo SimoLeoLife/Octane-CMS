@@ -4,6 +4,7 @@ import type { Database } from './db/schema';
 import defaultHomeItems from './homes/defaultItems.json';
 import { themeDesignSeeds } from './themeSettings';
 import { env } from './env';
+import { rankChangeFromAudit } from './housekeeping/rankHistory';
 
 /** What the captcha switches say in the housekeeping. */
 const TURNSTILE_SWITCH = '1 = Cloudflare Turnstile on the login, register and application forms (needs both its keys)';
@@ -1129,6 +1130,26 @@ export const MIGRATIONS: Migration[] = [
 			// 100 points a diamond, 1% fee, between 50 and 200, a tenth of the way back each day, 1 000 diamonds a player a day.
 			await sql`INSERT IGNORE INTO octane_cms_exchange (id, enabled, reserve_points, reserve_diamonds, fee_bps, target_rate, floor_rate, ceiling_rate, drift_bps, daily_limit, drifted_at)
 				VALUES (1, 0, 1000000, 10000, 100, 100, 50, 200, 1000, 1000, UTC_TIMESTAMP(3))`.execute(db);
+		}
+	},
+	{
+		id: 69,
+		name: 'rank history',
+		// Every rank change made in the housekeeping (housekeeping/rankHistory.ts), for the player page's Ranks tab. The
+		// changes the audit log already holds are copied in, without a reason (they were made before it was asked).
+		up: async (db) => {
+			await create(db, 'octane_cms_rank_changes', `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, user_id INT UNSIGNED NOT NULL,
+				from_rank INT NOT NULL, to_rank INT NOT NULL, actor_id INT UNSIGNED NULL, reason VARCHAR(255) NULL,
+				created_at DATETIME(3) NOT NULL, KEY octane_cms_rank_changes_user (user_id, id)`);
+
+			const copied = await db.selectFrom('octane_cms_rank_changes').select((eb) => eb.fn.countAll<number>().as('n')).executeTakeFirst();
+			if (Number(copied?.n) > 0) return;
+
+			const rows = await db.selectFrom('octane_cms_audit').select(['user_id', 'target', 'details', 'created_at']).where('action', '=', 'user.update').orderBy('id').execute();
+			for (const row of rows) {
+				const change = rankChangeFromAudit(row);
+				if (change) await db.insertInto('octane_cms_rank_changes').values({ user_id: change.userId, from_rank: change.from, to_rank: change.to, actor_id: change.actorId, reason: null, created_at: row.created_at }).execute();
+			}
 		}
 	}
 ];

@@ -3,6 +3,7 @@ import { endOtherSessions } from '../auth/session';
 import { db, now } from '../database';
 import { dispatchCommand, rconReachable, sendCommand } from '../rcon';
 import { mailChanged } from '../auth/mailVerification';
+import { recordRankChange, REASON_MAX } from './rankHistory';
 
 export const searchUsers = async (query: string) => {
 	const term = query.trim().slice(0, 50);
@@ -47,7 +48,7 @@ export const ensureBelow = (actorRank: number, targetRank: number): void => {
 	if (targetRank >= actorRank) throw new StaffActionError('You can only change players of a lower rank than your own.');
 };
 
-export const updateUser = async (actor: { id: number; rank: number }, id: number, input: { rank: number; motto: string; mail: string }) => {
+export const updateUser = async (actor: { id: number; rank: number }, id: number, input: { rank: number; motto: string; mail: string; reason?: string }) => {
 	const target = await userForEdit(id);
 
 	if (!target) throw new StaffActionError('This player does not exist.');
@@ -55,6 +56,7 @@ export const updateUser = async (actor: { id: number; rank: number }, id: number
 	// A rank below one's own (the owner may also make co-owners): a rank equal to one's own would make a peer that
 	// can no longer be changed or banned.
 	if (input.rank !== target.rank && (input.rank > actor.rank || (input.rank === actor.rank && !(await isTopRank(actor.rank))) || target.id === actor.id)) throw new StaffActionError('You cannot give a rank above your own, or change your own rank.');
+	if ((input.reason ?? '').length > REASON_MAX) throw new StaffActionError('The reason may be at most 255 characters.');
 	if (input.motto.length > 127) throw new StaffActionError('The motto may be at most 127 characters.');
 	// One's own address is changed in the account settings, which ask for the password: here a stolen staff session
 	// could set its own address and then reset the password.
@@ -74,6 +76,8 @@ export const updateUser = async (actor: { id: number; rank: number }, id: number
 		} else {
 			await db().updateTable('users').set({ rank: input.rank }).where('id', '=', id).execute();
 		}
+
+		await recordRankChange({ userId: id, from: target.rank, to: input.rank, actorId: actor.id, reason: input.reason ?? null });
 	}
 
 	if (input.motto !== target.motto) {
@@ -86,7 +90,9 @@ export const updateUser = async (actor: { id: number; rank: number }, id: number
 		await mailChanged(id);
 	}
 
-	return { from: { rank: target.rank, motto: target.motto, mail: target.mail }, to: input };
+	const { reason, ...to } = input;
+
+	return { from: { rank: target.rank, motto: target.motto, mail: target.mail }, to, ...(reason && input.rank !== target.rank ? { reason } : {}) };
 };
 
 export const resetTwoFactor = async (id: number) => {

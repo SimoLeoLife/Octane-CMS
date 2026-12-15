@@ -14,7 +14,7 @@
 	const when = (seconds: number) => (seconds > 0 ? formatDateTime(new Date(seconds * 1000), data.locale) : '–');
 	const keep = () => async ({ update }: { update: (options?: { reset?: boolean }) => Promise<void> }) => update({ reset: false });
 	const VIA: Record<string, string> = { current: 'Same IP now', registered: 'Same sign-up IP', session: 'Same website IP' };
-	const TAB_LABEL: Record<string, string> = { rooms: 'Rooms', tickets: 'Help tickets', reports: 'Reports', shop: 'Shop', sessions: 'Website sign-ins' };
+	const TAB_LABEL: Record<string, string> = { rooms: 'Rooms', tickets: 'Help tickets', reports: 'Reports', shop: 'Shop', sessions: 'Website sign-ins', ranks: 'Rank history' };
 	const KIND: Record<string, string> = { purchase: 'Purchase', 'gift-sent': 'Gift sent', 'gift-received': 'Gift received', voucher: 'Voucher', topup: 'Top-up' };
 	const cents = (n: number | null) => (n === null ? '–' : (n / 100).toLocaleString(data.locale, { minimumFractionDigits: 2 }));
 	const date = (iso: string | null) => (iso ? formatDateTime(new Date(iso), data.locale) : '–');
@@ -63,6 +63,7 @@
 					</label>
 					<label class="hk-field"><span class="hk-label">{t()('Mail')}</span><input name="mail" type="email" value={player.mail ?? ''} class="hk-input" /></label>
 					<label class="hk-field hk-span"><span class="hk-label">{t()('Motto')}</span><input name="motto" value={player.motto} maxlength="127" class="hk-input" /></label>
+					<label class="hk-field hk-span"><span class="hk-label">{t()('Reason for a rank change')}</span><input name="reason" maxlength="255" placeholder={t()('Optional; kept in the rank history')} class="hk-input" /></label>
 				</fieldset>
 				{#snippet footer()}<button class="hk-btn hk-btn-primary" disabled={!data.canEdit}>{t()('Save')}</button>{/snippet}
 			</Panel>
@@ -240,6 +241,19 @@
 						<button class="hk-btn hk-btn-danger hk-btn-sm">{t()('Sign out everywhere')}</button>
 					</form>
 				{/if}
+			{:else if data.activity.tab === 'ranks'}
+				{#if data.activity.ranks.length === 0}<p class="hk-muted p-4 text-sm">{t()('No rank changes made in the housekeeping.')}</p>{:else}
+					<div class="hk-table-wrap"><table class="hk-table">
+						<thead><tr><th>{t()('Change')}</th><th>{t()('By')}</th><th>{t()('Reason')}</th><th>{t()('When')}</th></tr></thead>
+						<tbody>{#each data.activity.ranks as change (change.id)}<tr>
+							<td><span class={['hk-badge', change.promotion ? 'hk-badge-green' : 'hk-badge-red']}>{change.promotion ? t()('Promoted') : t()('Demoted')}</span> {change.from.name ?? change.from.id} → <strong>{change.to.name ?? change.to.id}</strong></td>
+							<td>{#if change.actor}<a href={`/housekeeping/users/${change.actor.id}`}>{change.actor.username}</a>{:else}–{/if}</td>
+							<td class="text-sm">{change.reason ?? '–'}</td>
+							<td class="text-xs whitespace-nowrap">{date(change.at)}</td>
+						</tr>{/each}</tbody>
+					</table></div>
+				{/if}
+				<p class="hk-muted px-4 pb-4 text-xs">{t()('Rank changes made in the hotel itself are not listed here.')}</p>
 			{/if}
 		</Panel>
 	</div>
