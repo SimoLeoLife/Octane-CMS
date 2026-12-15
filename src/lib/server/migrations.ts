@@ -1151,6 +1151,19 @@ export const MIGRATIONS: Migration[] = [
 				if (change) await db.insertInto('octane_cms_rank_changes').values({ user_id: change.userId, from_rank: change.from, to_rank: change.to, actor_id: change.actorId, reason: null, created_at: row.created_at }).execute();
 			}
 		}
+	},
+	{
+		id: 70,
+		name: 'timed ranks',
+		// A rank given for a time (housekeeping/rankChanges.ts) and the rank to go back to; the server's minute timer
+		// puts the player back when it ends. The rank history notes until when a timed rank was given.
+		up: async (db) => {
+			await create(db, 'octane_cms_timed_ranks', `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, user_id INT UNSIGNED NOT NULL,
+				rank_id INT NOT NULL, return_rank INT NOT NULL, expires_at DATETIME(3) NOT NULL, actor_id INT UNSIGNED NULL,
+				created_at DATETIME(3) NOT NULL, ended_at DATETIME(3) NULL, ended_how VARCHAR(20) NULL,
+				KEY octane_cms_timed_ranks_due (ended_at, expires_at), KEY octane_cms_timed_ranks_user (user_id, ended_at)`);
+			await addColumn(db, 'octane_cms_rank_changes', 'until_at', 'DATETIME(3) NULL');
+		}
 	}
 ];
 

@@ -747,7 +747,20 @@ export interface OctaneCmsRankChangesTable {
 	to_rank: number;
 	actor_id: number | null;
 	reason: string | null;
+	until_at: ColumnType<Date | null, Date | null | undefined, Date | null>;
 	created_at: Date;
+}
+
+export interface OctaneCmsTimedRanksTable {
+	id: Generated<number>;
+	user_id: number;
+	rank_id: number;
+	return_rank: number;
+	expires_at: Date;
+	actor_id: number | null;
+	created_at: Date;
+	ended_at: ColumnType<Date | null, Date | null | undefined, Date | null>;
+	ended_how: ColumnType<string | null, string | null | undefined, string | null>;
 }
 
 export interface OctaneCmsAuditTable {
@@ -1206,6 +1219,7 @@ export interface Database {
 	items: ItemsTable;
 	octane_cms_audit: OctaneCmsAuditTable;
 	octane_cms_rank_changes: OctaneCmsRankChangesTable;
+	octane_cms_timed_ranks: OctaneCmsTimedRanksTable;
 	octane_cms_notification_reads: OctaneCmsNotificationReadsTable;
 	octane_cms_notification_settings: OctaneCmsNotificationSettingsTable;
 	messenger_friendrequests: MessengerFriendrequestsTable;
