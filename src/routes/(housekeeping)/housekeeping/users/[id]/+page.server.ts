@@ -16,7 +16,7 @@ import type { Section } from '#lib/server/housekeeping/access.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 /** The housekeeping section an activity tab belongs to: who cannot open that section does not get the tab. */
-const TAB_SECTION: Record<Tab, Section> = { rooms: 'users', tickets: 'tickets', reports: 'reports', shop: 'shop', sessions: 'users' };
+const TAB_SECTION: Record<Tab, Section> = { rooms: 'users', tickets: 'tickets', reports: 'reports', shop: 'shop', sessions: 'users', ranks: 'users' };
 
 export const load: PageServerLoad = async ({ params, locals, url }) => {
 	const user = await userForEdit(Number(params.id) || 0);
@@ -187,7 +187,8 @@ export const actions: Actions = {
 			const change = await updateUser(actor(event), id(event), {
 				rank: Number(form.get('rank')) || 0,
 				motto: String(form.get('motto') ?? '').trim(),
-				mail: String(form.get('mail') ?? '').trim()
+				mail: String(form.get('mail') ?? '').trim(),
+				reason: String(form.get('reason') ?? '').trim()
 			});
 			await audit(event, 'user.update', id(event), change);
 		} catch (problem) {

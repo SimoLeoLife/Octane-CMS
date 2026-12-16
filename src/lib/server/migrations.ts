@@ -4,6 +4,7 @@ import type { Database } from './db/schema';
 import defaultHomeItems from './homes/defaultItems.json';
 import { themeDesignSeeds } from './themeSettings';
 import { env } from './env';
+import { rankChangeFromAudit } from './housekeeping/rankHistory';
 
 /** What the captcha switches say in the housekeeping. */
 const TURNSTILE_SWITCH = '1 = Cloudflare Turnstile on the login, register and application forms (needs both its keys)';
@@ -1133,6 +1134,22 @@ export const MIGRATIONS: Migration[] = [
 	},
 	{
 		id: 69,
+		name: 'rank history',
+		// Every rank change made in the housekeeping (housekeeping/rankHistory.ts), for the player page's Ranks tab. The
+		// changes the audit log already holds are copied in, without a reason (they were made before it was asked).
+		up: async (db) => {
+			await create(db, 'octane_cms_rank_changes', `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, user_id INT UNSIGNED NOT NULL,
+				from_rank INT NOT NULL, to_rank INT NOT NULL, actor_id INT UNSIGNED NULL, reason VARCHAR(255) NULL,
+				created_at DATETIME(3) NOT NULL, KEY octane_cms_rank_changes_user (user_id, id)`);
+
+			const copied = await db.selectFrom('octane_cms_rank_changes').select((eb) => eb.fn.countAll<number>().as('n')).executeTakeFirst();
+			if (Number(copied?.n) > 0) return;
+
+			const rows = await db.selectFrom('octane_cms_audit').select(['user_id', 'target', 'details', 'created_at']).where('action', '=', 'user.update').orderBy('id').execute();
+			for (const row of rows) {
+				const change = rankChangeFromAudit(row);
+				if (change) await db.insertInto('octane_cms_rank_changes').values({ user_id: change.userId, from_rank: change.from, to_rank: change.to, actor_id: change.actorId, reason: null, created_at: row.created_at }).execute();
+			}
 		name: 'staff ticket replies',
 		// Whether a reply's writer managed tickets when they wrote it (tickets.ts isStaffReply): a staff member's reply on
 		// a ticket of their own is marked as staff. NULL for older replies, which keep the old rule.

@@ -740,6 +740,16 @@ export interface OctaneCmsPollVotesTable {
 	created_at: ColumnType<Date, never, never>;
 }
 
+export interface OctaneCmsRankChangesTable {
+	id: Generated<number>;
+	user_id: number;
+	from_rank: number;
+	to_rank: number;
+	actor_id: number | null;
+	reason: string | null;
+	created_at: Date;
+}
+
 export interface OctaneCmsAuditTable {
 	id: Generated<number>;
 	user_id: number;
@@ -1197,6 +1207,7 @@ export interface Database {
 	website_rare_values: WebsiteRareValuesTable;
 	items: ItemsTable;
 	octane_cms_audit: OctaneCmsAuditTable;
+	octane_cms_rank_changes: OctaneCmsRankChangesTable;
 	octane_cms_notification_reads: OctaneCmsNotificationReadsTable;
 	octane_cms_notification_settings: OctaneCmsNotificationSettingsTable;
 	messenger_friendrequests: MessengerFriendrequestsTable;
