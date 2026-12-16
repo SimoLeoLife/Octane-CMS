@@ -41,32 +41,41 @@
 	<div class="hk-alert hk-alert-info mb-5"><Icon name="info" /><span>{t()(':name is :rank, not below your rank: you can look at this page but not change anything.', { name: player.username, rank: rankName(player.rank) })}</span></div>
 {/if}
 
-<div class="grid grid-cols-1 gap-5 xl:grid-cols-3 xl:items-start">
-	<Panel title={t()('Profile')}>
-		<div class="mb-4 flex items-center gap-4">
-			<img src={`${data.site.avatarImager}${player.look}&direction=2&head_direction=3`} alt="" class="h-[110px] w-16 object-none" />
-			<div class="flex flex-col gap-2">
+<section class="hk-card">
+	<div class="hk-card-body flex flex-col gap-5 md:flex-row md:items-center">
+		<img src={`${data.site.avatarImager}${player.look}&direction=2&head_direction=3`} alt="" class="h-[110px] w-16 shrink-0 object-none" />
+		<div class="flex min-w-0 flex-1 flex-col gap-3">
+			<div class="flex flex-wrap gap-2">
 				<span class="hk-badge hk-badge-blue">{rankName(player.rank)}{timed ? ` · ${t()('until')} ${date(timed.expiresAt)}` : ''}</span>
 				<span class={['hk-badge', player.online ? 'hk-badge-green' : '']}><span class="hk-dot"></span>{player.online ? t()('Online') : t()('Offline')}</span>
 				<span class={['hk-badge', player.twoFactor ? 'hk-badge-blue' : '']}>{t()('Two-factor')}: {player.twoFactor ? t()('on') : t()('off')}</span>
 				{#if player.ban}<span class="hk-badge hk-badge-red">{t()('Banned')}</span>{/if}
+				{#each data.roles?.has ?? [] as role (role.id)}<span class="hk-badge"><span class="mr-1 inline-block h-2 w-2 rounded-full" style:background-color={role.color ?? 'currentColor'}></span>{role.name}</span>{/each}
 			</div>
+			<dl class="grid grid-cols-2 gap-x-6 gap-y-2 text-sm lg:grid-cols-4">
+				<div><dt class="hk-muted text-xs">{t()('Registered')}</dt><dd>{when(player.account_created)}</dd></div>
+				<div><dt class="hk-muted text-xs">{t()('Last online')}</dt><dd>{player.online ? t()('Now') : player.last_online > 0 ? when(player.last_online) : t()('Never')}</dd></div>
+				<div><dt class="hk-muted text-xs">{t()('IP address')}</dt><dd class="hk-mono">{player.ip_current}</dd></div>
+				<div><dt class="hk-muted text-xs">{t()('Registered from')}</dt><dd class="hk-mono">{player.ip_register}</dd></div>
+			</dl>
 		</div>
-		<dl class="hk-dl">
-			<dt>{t()('Credits')}</dt><dd>{player.credits.toLocaleString(data.locale)}</dd>
-			<dt>{t()('Registered')}</dt><dd>{when(player.account_created)}</dd>
-			<dt>{t()('Last online')}</dt><dd>{player.online ? t()('Now') : player.last_online > 0 ? when(player.last_online) : t()('Never')}</dd>
-			<dt>{t()('IP address')}</dt><dd class="hk-mono">{player.ip_current}</dd>
-			<dt>{t()('Registered from')}</dt><dd class="hk-mono">{player.ip_register}</dd>
-		</dl>
 		{#if player.twoFactor && data.canEdit}
-			<form method="POST" action="?/resetTwoFactor" use:enhance class="mt-4">
+			<form method="POST" action="?/resetTwoFactor" use:enhance class="md:self-start">
 				<button class="hk-btn hk-btn-sm">{t()('Switch off two-factor (lost phone)')}</button>
 			</form>
 		{/if}
-	</Panel>
+	</div>
+</section>
 
-	<div class="xl:col-span-2">
+<div class="hk-stats">
+	{#each data.wallet?.currencies ?? [{ type: -1, name: 'Credits', amount: player.credits }] as currency (currency.type)}
+		<div class="hk-stat"><div><p class="hk-stat-label">{t()(currency.name)}</p><p class="hk-stat-value">{currency.amount.toLocaleString(data.locale)}</p></div></div>
+	{/each}
+	{#if data.canShop}<div class="hk-stat"><div><p class="hk-stat-label">{t()('Shop balance')}</p><p class="hk-stat-value">{data.balance}</p></div></div>{/if}
+</div>
+
+<div class="grid grid-cols-1 gap-x-5 xl:grid-cols-2 xl:items-start">
+	<div>
 		{#if !mayRank}
 			<Panel title={t()('Rank')}>
 				<dl class="hk-dl">
@@ -102,7 +111,6 @@
 			</Panel>
 		</form>
 		{/if}
-
 		{#if data.roles}
 			{@const missing = data.roles.all.filter((role) => !data.roles?.has.some((has) => has.id === role.id))}
 			<Panel title={t()('Website roles')} subtitle={t()('Extra website permissions apart from the rank. Made in Housekeeping → Website roles.')}>
@@ -126,7 +134,6 @@
 				{/if}
 			</Panel>
 		{/if}
-
 		{#if data.canEdit}
 			<form method="POST" action="?/update" use:enhance={keep}>
 				<Panel title={t()('Account')}>
@@ -145,9 +152,36 @@
 				</dl>
 			</Panel>
 		{/if}
-
-		{#if data.canShop}
-			<Panel title={t()('Shop balance')} subtitle={data.mayMoney ? `${t()('Current balance')}: ${data.balance}` : ''}>
+		{#if data.canBadges && !data.canEdit}
+			<Panel title={t()('Badges')} subtitle={t()(':n badges', { n: data.badges.length })}>
+				<div class="flex flex-wrap gap-2">
+					{#each data.badges as code (code)}<span class="hk-badge-chip" title={code}><img src={`${data.site.badgesPath}${code}.gif`} alt={code} loading="lazy" /></span>{:else}<p class="hk-muted">{t()('No badges yet.')}</p>{/each}
+				</div>
+			</Panel>
+		{/if}
+		{#if data.canBadges && data.canEdit}
+			<Panel title={t()('Badges')} subtitle={t()(':n badges', { n: data.badges.length })}>
+				<div class="mb-4 flex flex-wrap gap-2">
+					{#each data.badges as code (code)}
+						<form method="POST" action="?/takeBadge" use:enhance={({ cancel }) => { if (!confirm(t()('Take :code away?').replace(':code', code))) cancel(); }} class="hk-badge-chip" title={code}>
+							<input type="hidden" name="code" value={code} />
+							<img src={`${data.site.badgesPath}${code}.gif`} alt={code} loading="lazy" />
+							<button class="hk-badge-chip-remove" aria-label={`${t()('Take away')} ${code}`}>&times;</button>
+						</form>
+					{:else}
+						<p class="hk-muted">{t()('No badges yet.')}</p>
+					{/each}
+				</div>
+				<form method="POST" action="?/giveBadge" use:enhance class="hk-toolbar">
+					<input name="code" required maxlength="32" pattern="[A-Za-z0-9_\-]+" placeholder={t()('Badge code')} aria-label={t()('Badge code')} class="hk-input hk-mono max-w-48" />
+					<button class="hk-btn hk-btn-primary">{t()('Give badge')}</button>
+				</form>
+			</Panel>
+		{/if}
+	</div>
+	<div>
+		{#if data.canShop && data.mayMoney}
+			<Panel title={t()('Shop balance')} subtitle={t()('Add with a positive amount, take with a negative one.')}>
 				{#if !data.mayMoney}<p class="text-lg font-semibold">{data.balance}</p>{:else}
 					<form method="POST" action="?/balance" use:enhance class="hk-toolbar">
 						<input name="amount" inputmode="decimal" placeholder="5.00 / -2.50" aria-label={t()('Change')} class="hk-input max-w-48" />
@@ -156,8 +190,7 @@
 				{/if}
 			</Panel>
 		{/if}
-
-		{#if data.wallet}
+		{#if data.wallet && data.mayMoney}
 			<Panel title={t()('Hotel currencies')} subtitle={!data.mayMoney ? '' : data.wallet.online ? t()('The player is in the hotel: changes go through the emulator and show at once.') : t()('Give with a whole number; take never goes below zero.')} flush>
 				<div class="hk-table-wrap">
 					<table class="hk-table">
@@ -182,39 +215,9 @@
 				</div>
 			</Panel>
 		{/if}
-
-		{#if data.canBadges && !data.canEdit}
-			<Panel title={t()('Badges')} subtitle={t()(':n badges', { n: data.badges.length })}>
-				<div class="flex flex-wrap gap-2">
-					{#each data.badges as code (code)}<span class="hk-badge-chip" title={code}><img src={`${data.site.badgesPath}${code}.gif`} alt={code} loading="lazy" /></span>{:else}<p class="hk-muted">{t()('No badges yet.')}</p>{/each}
-				</div>
-			</Panel>
-		{/if}
-
-		{#if data.canBadges && data.canEdit}
-			<Panel title={t()('Badges')} subtitle={t()(':n badges', { n: data.badges.length })}>
-				<div class="mb-4 flex flex-wrap gap-2">
-					{#each data.badges as code (code)}
-						<form method="POST" action="?/takeBadge" use:enhance={({ cancel }) => { if (!confirm(t()('Take :code away?').replace(':code', code))) cancel(); }} class="hk-badge-chip" title={code}>
-							<input type="hidden" name="code" value={code} />
-							<img src={`${data.site.badgesPath}${code}.gif`} alt={code} loading="lazy" />
-							<button class="hk-badge-chip-remove" aria-label={`${t()('Take away')} ${code}`}>&times;</button>
-						</form>
-					{:else}
-						<p class="hk-muted">{t()('No badges yet.')}</p>
-					{/each}
-				</div>
-				<form method="POST" action="?/giveBadge" use:enhance class="hk-toolbar">
-					<input name="code" required maxlength="32" pattern="[A-Za-z0-9_\-]+" placeholder={t()('Badge code')} aria-label={t()('Badge code')} class="hk-input hk-mono max-w-48" />
-					<button class="hk-btn hk-btn-primary">{t()('Give badge')}</button>
-				</form>
-			</Panel>
-		{/if}
-
 		{#if player.ban && !(data.canBan && data.canEdit && player.id !== data.user?.id)}
-			<div class="hk-alert hk-alert-error"><Icon name="alert" /><span>{t()('Banned until')} {when(player.ban.expires)} ({player.ban.type}): <p class="inline">{player.ban.reason}</p></span></div>
+			<div class="hk-alert hk-alert-error mb-5"><Icon name="alert" /><span>{t()('Banned until')} {when(player.ban.expires)} ({player.ban.type}): <p class="inline">{player.ban.reason}</p></span></div>
 		{/if}
-
 		{#if data.canBan && data.canEdit && player.id !== data.user?.id}
 			<Panel title={t()('Ban')}>
 				{#if player.ban}
@@ -230,41 +233,38 @@
 				{/if}
 			</Panel>
 		{/if}
-	</div>
-</div>
-
-<div class="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-2 xl:items-start">
-	{#if data.live !== null}
-		<Panel title={t()('In the hotel now')} subtitle={data.live ? t()('Acts on the player in the game at once, through the emulator.') : t()('The emulator cannot be reached right now.')}>
-			<div class="flex flex-col gap-4">
-				<form method="POST" action="?/kick" use:enhance={({ cancel }) => { if (!confirm(t()('Send :name out of the hotel?', { name: player.username }))) cancel(); }}>
-					<button class="hk-btn" disabled={!data.live}>{t()('Kick out of the hotel')}</button>
-				</form>
-				<form method="POST" action="?/alert" use:enhance={keep} class="flex flex-col gap-2">
-					<label class="hk-field"><span class="hk-label">{t()('Alert')}</span><textarea name="message" required maxlength="500" class="hk-input" placeholder={t()('Shown to the player in a pop-up')}></textarea></label>
-					<button class="hk-btn self-start" disabled={!data.live}>{t()('Send the alert')}</button>
-				</form>
-				<form method="POST" action="?/mute" use:enhance class="flex flex-wrap items-end gap-2">
-					<label class="hk-field"><span class="hk-label">{t()('Mute for (minutes)')}</span><input name="minutes" type="number" min="1" max={data.muteMax} value="10" class="hk-input w-32" /></label>
-					<button class="hk-btn" disabled={!data.live}>{t()('Mute')}</button>
-				</form>
-			</div>
-		</Panel>
-	{/if}
-	<Panel title={t()('Accounts on the same addresses')} subtitle={t()('Sharing an address is not proof: families, schools and mobile networks share one too.')} flush>
-		{#if data.shared.length === 0}
-			<p class="hk-muted p-4 text-sm">{t()('No other account on these addresses.')}</p>
-		{:else}
-			<ul class="hk-feed">
-				{#each data.shared as other (other.id)}
-					<li>
-						<a href={`/housekeeping/users/${other.id}`} class="font-semibold">{other.username}</a>
-						<span class="flex flex-wrap gap-1">{#each other.via as via (via)}<span class="hk-badge">{t()(VIA[via] ?? via)}</span>{/each}{#if other.online}<span class="hk-badge hk-badge-green">{t()('Online')}</span>{/if}</span>
-					</li>
-				{/each}
-			</ul>
+		{#if data.live !== null}
+			<Panel title={t()('In the hotel now')} subtitle={data.live ? t()('Acts on the player in the game at once, through the emulator.') : t()('The emulator cannot be reached right now.')}>
+				<div class="flex flex-col gap-4">
+					<form method="POST" action="?/kick" use:enhance={({ cancel }) => { if (!confirm(t()('Send :name out of the hotel?', { name: player.username }))) cancel(); }}>
+						<button class="hk-btn" disabled={!data.live}>{t()('Kick out of the hotel')}</button>
+					</form>
+					<form method="POST" action="?/alert" use:enhance={keep} class="flex flex-col gap-2">
+						<label class="hk-field"><span class="hk-label">{t()('Alert')}</span><textarea name="message" required maxlength="500" class="hk-input" placeholder={t()('Shown to the player in a pop-up')}></textarea></label>
+						<button class="hk-btn self-start" disabled={!data.live}>{t()('Send the alert')}</button>
+					</form>
+					<form method="POST" action="?/mute" use:enhance class="flex flex-wrap items-end gap-2">
+						<label class="hk-field"><span class="hk-label">{t()('Mute for (minutes)')}</span><input name="minutes" type="number" min="1" max={data.muteMax} value="10" class="hk-input w-32" /></label>
+						<button class="hk-btn" disabled={!data.live}>{t()('Mute')}</button>
+					</form>
+				</div>
+			</Panel>
 		{/if}
-	</Panel>
+		<Panel title={t()('Accounts on the same addresses')} subtitle={t()('Sharing an address is not proof: families, schools and mobile networks share one too.')} flush>
+			{#if data.shared.length === 0}
+				<p class="hk-muted p-4 text-sm">{t()('No other account on these addresses.')}</p>
+			{:else}
+				<ul class="hk-feed">
+					{#each data.shared as other (other.id)}
+						<li>
+							<a href={`/housekeeping/users/${other.id}`} class="font-semibold">{other.username}</a>
+							<span class="flex flex-wrap gap-1">{#each other.via as via (via)}<span class="hk-badge">{t()(VIA[via] ?? via)}</span>{/each}{#if other.online}<span class="hk-badge hk-badge-green">{t()('Online')}</span>{/if}</span>
+						</li>
+					{/each}
+				</ul>
+			{/if}
+		</Panel>
+	</div>
 </div>
 
 {#if data.tabs.length > 0}
