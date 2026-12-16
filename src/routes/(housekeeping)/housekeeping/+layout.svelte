@@ -66,7 +66,8 @@
 				{ section: 'addresses', label: 'Multi-accounts', icon: 'search' },
 				{ section: 'online', label: 'Online now', icon: 'online' },
 				{ section: 'applications', label: 'Applications', icon: 'applications' },
-				{ section: 'tickets', label: 'Help tickets', icon: 'inbox' }
+				{ section: 'tickets', label: 'Help tickets', icon: 'inbox' },
+				{ section: 'roles', label: 'Website roles', icon: 'ranks' }
 			]
 		},
 		{
