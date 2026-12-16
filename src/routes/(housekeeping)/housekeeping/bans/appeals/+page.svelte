@@ -56,27 +56,25 @@
 			</div>
 		{/if}
 
-		{#snippet footer()}
-			{#if appeal.mayDecide}
-				<form method="POST" use:enhance class="flex w-full flex-col gap-3">
-					<input type="hidden" name="id" value={appeal.id} />
-					<label class="hk-label" for={`reply-${appeal.id}`}>{t()('Answer for the player (optional)')}</label>
-					<textarea id={`reply-${appeal.id}`} name="reply" rows="3" maxlength={data.replyMax} class="hk-input h-auto py-2"></textarea>
-					<div class="flex flex-wrap items-center justify-end gap-2">
-						<label class="hk-help" for={`retry-${appeal.id}`}>{t()('If rejected, may appeal again')}</label>
-						<select id={`retry-${appeal.id}`} name="retry" class="hk-input w-auto">
-							{#each data.retryDays as days (days)}
-								<option value={days}>{days === 0 ? t()('never') : t()('after :n days', { n: days })}</option>
-							{/each}
-						</select>
-						<button formaction="?/reject" class="hk-btn">{t()('Reject')}</button>
-						<button formaction="?/accept" class="hk-btn hk-btn-success">{t()('Accept and lift the ban')}</button>
-					</div>
-				</form>
-			{:else if appeal.status === 'pending'}
-				<span class="hk-help">{t()('Only staff above this player\'s rank can answer.')}</span>
-			{/if}
-		{/snippet}
+		{#if appeal.mayDecide}
+			<form method="POST" use:enhance class="mt-4 flex flex-col gap-3 border-t border-[var(--hk-border)] pt-4">
+				<input type="hidden" name="id" value={appeal.id} />
+				<label class="hk-label" for={`reply-${appeal.id}`}>{t()('Answer for the player (optional)')}</label>
+				<textarea id={`reply-${appeal.id}`} name="reply" rows="3" maxlength={data.replyMax} class="hk-input h-auto py-2"></textarea>
+				<div class="flex flex-wrap items-center justify-end gap-2">
+					<label class="hk-help" for={`retry-${appeal.id}`}>{t()('If rejected, may appeal again')}</label>
+					<select id={`retry-${appeal.id}`} name="retry" class="hk-input w-auto">
+						{#each data.retryDays as days (days)}
+							<option value={days}>{days === 0 ? t()('never') : t()('after :n days', { n: days })}</option>
+						{/each}
+					</select>
+					<button formaction="?/reject" class="hk-btn">{t()('Reject')}</button>
+					<button formaction="?/accept" class="hk-btn hk-btn-success">{t()('Accept and lift the ban')}</button>
+				</div>
+			</form>
+		{:else if appeal.status === 'pending'}
+			<p class="hk-help mt-4">{t()('Only staff above this player\'s rank can answer.')}</p>
+		{/if}
 	</Panel>
 {:else}
 	<div class="hk-card"><Empty text={t()('No appeals here.')} /></div>
