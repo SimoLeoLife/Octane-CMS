@@ -89,6 +89,30 @@
 			</Panel>
 		</form>
 
+		{#if data.roles}
+			{@const missing = data.roles.all.filter((role) => !data.roles?.has.some((has) => has.id === role.id))}
+			<Panel title={t()('Website roles')} subtitle={t()('Extra website permissions apart from the rank. Made in Housekeeping → Website roles.')}>
+				<div class="mb-3 flex flex-wrap gap-2">
+					{#each data.roles.has as role (role.id)}
+						<form method="POST" action="?/roleRemove" use:enhance class="hk-badge inline-flex items-center gap-1.5">
+							<input type="hidden" name="role_id" value={role.id} />
+							<span class="inline-block h-2.5 w-2.5 rounded-full" style:background-color={role.color ?? 'currentColor'}></span>
+							<a href={`/housekeeping/roles/${role.id}`}>{role.name}</a>
+							{#if mayRank}<button class="hk-badge-chip-remove" aria-label={`${t()('Take away')} ${role.name}`}>&times;</button>{/if}
+						</form>
+					{:else}
+						<p class="hk-muted text-sm">{t()('No website roles.')}</p>
+					{/each}
+				</div>
+				{#if mayRank && missing.length > 0}
+					<form method="POST" action="?/roleAdd" use:enhance class="hk-toolbar">
+						<select name="role_id" class="hk-input max-w-64" aria-label={t()('Role')}>{#each missing as role (role.id)}<option value={role.id}>{role.name}</option>{/each}</select>
+						<button class="hk-btn hk-btn-primary">{t()('Give the role')}</button>
+					</form>
+				{/if}
+			</Panel>
+		{/if}
+
 		<form method="POST" action="?/update" use:enhance={keep}>
 			<Panel title={t()('Account')} subtitle={data.canEdit ? '' : t()('You can only change players of a lower rank than your own.')}>
 				<fieldset disabled={!data.canEdit} class="hk-form-grid hk-two">
