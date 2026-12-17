@@ -28,7 +28,8 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 	const tabs: Tab[] = [];
 	for (const tab of TABS) if (await canUse(locals.user, TAB_SECTION[tab])) tabs.push(tab);
 	const requested = readTab(url.searchParams.get('tab'));
-	const tab = requested && tabs.includes(requested) ? requested : null;
+	// Without ?tab= the first tab opens, so the page never ends on an empty panel.
+	const tab = requested && tabs.includes(requested) ? requested : (tabs[0] ?? null);
 
 	return {
 		player: { ...user, two_factor_confirmed_at: undefined },
@@ -46,6 +47,8 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 		maxChange: MAX_CHANGE,
 		balance: money(await shopBalance(user.id), locals.locale),
 		canEdit: user.id === locals.user!.id || user.rank < locals.user!.rank,
+		// Shop balance and hotel currencies: one's own only for the owner (as the actions check).
+		mayMoney: user.id === locals.user!.id ? await isTopRank(locals.user!.rank) : user.rank < locals.user!.rank,
 		shared: await sharedAccounts(user),
 		// Kick, alert and mute: for who may ban, on a player below their rank who is in the hotel now.
 		live: (await canUse(locals.user, 'bans')) && user.rank < locals.user!.rank && user.online ? await rconReachable() : null,
