@@ -765,6 +765,16 @@ export interface OctaneCmsBanAppealsTable {
 	decided_at: number | null;
 }
 
+/** A staff member's note on a player (housekeeping/staffNotes.ts). */
+export interface OctaneCmsStaffNotesTable {
+	id: Generated<number>;
+	user_id: number;
+	author_id: number;
+	body: string;
+	pinned: ColumnType<number, number | undefined, number>;
+	created_at: number;
+}
+
 export interface OctaneCmsTimedRanksTable {
 	id: Generated<number>;
 	user_id: number;
@@ -1256,6 +1266,7 @@ export interface Database {
 	octane_cms_audit: OctaneCmsAuditTable;
 	octane_cms_rank_changes: OctaneCmsRankChangesTable;
 	octane_cms_ban_appeals: OctaneCmsBanAppealsTable;
+	octane_cms_staff_notes: OctaneCmsStaffNotesTable;
 	octane_cms_timed_ranks: OctaneCmsTimedRanksTable;
 	octane_cms_roles: OctaneCmsRolesTable;
 	octane_cms_role_permissions: OctaneCmsRolePermissionsTable;
